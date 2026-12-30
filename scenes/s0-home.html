@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>場景 0 · 家裡（預覽）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Noto+Sans+TC:wght@400;700;900&family=Noto+Serif+TC:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../src/engine.css">
+<script src="../src/engine.js"></script>
+</head>
+<!-- 預覽時從這個場景開始。想直接測試最終提問：在網址最後加上 #final（例如 s0-home.html#final） -->
+<body data-preview="s0">
+<div id="stage">
+<!-- SCENE:START -->
+<!-- =================================================================
+  場景 0：家裡（開場 ＆ 最終結局）｜負責：組員 1
+  - 開場：醒來 → 拿到空白集章卡 → 走出家門 → 場景 1
+  - 最終提問（從場景 6 逃出後回來）：「你想要這樣的世界嗎？」
+      想   → 畫面重置，回到家裡重新醒來
+      不想 → 轉場到「美麗世界」（下面的 #end）
+  文字都可以直接改；有 ✏️ 的地方是最常需要改的。
+================================================================== -->
+<section class="scene" id="s0">
+  <!-- 窗外的天空與城市（會隨滑鼠移動，有景深感） -->
+  <div class="layer" data-depth="1.2">
+    <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="s0-sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#1d1444"/><stop offset=".45" stop-color="#a3326e"/>
+          <stop offset=".72" stop-color="#ff7a4d"/><stop offset="1" stop-color="#ffc47c"/>
+        </linearGradient>
+        <radialGradient id="s0-sun"><stop offset="0" stop-color="#fff4d6"/><stop offset=".35" stop-color="#ffd08a"/><stop offset="1" stop-color="#ff8a3d" stop-opacity="0"/></radialGradient>
+        <pattern id="s0-win" width="18" height="22" patternUnits="userSpaceOnUse"><rect width="18" height="22" fill="#2a1840"/><rect x="4" y="5" width="7" height="9" fill="#ffb36b" opacity=".55"/></pattern>
+        <pattern id="s0-win2" width="14" height="18" patternUnits="userSpaceOnUse"><rect width="14" height="18" fill="#170d29"/><rect x="3" y="4" width="5" height="7" fill="#29e0ff" opacity=".45"/></pattern>
+      </defs>
+      <rect width="1600" height="900" fill="url(#s0-sky)"/>
+      <circle cx="860" cy="560" r="260" fill="url(#s0-sun)"/>
+      <circle cx="860" cy="560" r="70" fill="#fff1cf"/>
+      <!-- 遠方大樓 -->
+      <g fill="#6b2f68" opacity=".75">
+        <path d="M380 620V420h40v-60h30v60h50V330h18l10-50 10 50h18v290zM560 620V380h70v240zM650 620V300l40-40 40 40v320zM760 620V450h90v170zM1000 620V340h60v-50h20v50h40v280zM1140 620V420h80v200z"/>
+      </g>
+      <!-- 中景大樓（有窗戶燈） -->
+      <g>
+        <path d="M400 640V470h110v170z" fill="url(#s0-win)"/>
+        <path d="M540 640V360l30-30h60l30 30v280z" fill="url(#s0-win2)"/>
+        <path d="M700 640V420h130v220z" fill="url(#s0-win)"/>
+        <path d="M940 640V250h24V180h12v70h24v390z" fill="url(#s0-win2)"/>
+        <path d="M1040 640V400h150v240z" fill="url(#s0-win)"/>
+        <path d="M1160 640V330h60v310z" fill="url(#s0-win2)"/>
+        <rect x="946" y="300" width="48" height="6" fill="#ff3d7f"/>
+        <rect x="946" y="330" width="48" height="3" fill="#ff3d7f" opacity=".6"/>
+      </g>
+      <!-- 空中的飛天車流 -->
+      <g class="s0-traffic">
+        <rect x="0" y="250" width="16" height="4" rx="2" fill="#fff"/><rect x="120" y="262" width="12" height="3" rx="2" fill="#ffd23f"/>
+        <rect x="260" y="246" width="14" height="4" rx="2" fill="#fff"/><rect x="420" y="258" width="12" height="3" rx="2" fill="#28e1ff"/>
+      </g>
+      <g class="s0-traffic slow">
+        <rect x="0" y="200" width="10" height="3" rx="1.5" fill="#ff3d7f"/><rect x="200" y="206" width="10" height="3" rx="1.5" fill="#fff"/>
+        <rect x="380" y="198" width="10" height="3" rx="1.5" fill="#28e1ff"/>
+      </g>
+    </svg>
+  </div>
+
+  <!-- 房間（前景） -->
+  <div class="layer s0-room" data-depth=".25">
+    <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="s0-wall" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#121729"/><stop offset=".5" stop-color="#2a2340"/><stop offset="1" stop-color="#121729"/>
+        </linearGradient>
+        <radialGradient id="s0-glow" cx=".5" cy=".4" r=".6"><stop offset="0" stop-color="#ff8a5a" stop-opacity=".35"/><stop offset="1" stop-color="#ff8a5a" stop-opacity="0"/></radialGradient>
+        <linearGradient id="s0-floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#241f36"/><stop offset="1" stop-color="#0b0c15"/></linearGradient>
+        <linearGradient id="s0-blanket" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7aa2"/><stop offset="1" stop-color="#6b3f8f"/></linearGradient>
+      </defs>
+      <!-- 牆（中間挖一個窗） -->
+      <path fill-rule="evenodd" fill="url(#s0-wall)" d="M0 0H1600V900H0Z M400 90H1220V600H400Z"/>
+      <rect width="1600" height="900" fill="url(#s0-glow)"/>
+      <!-- 窗框 -->
+      <g fill="none" stroke="#0b0e19" stroke-width="16">
+        <rect x="400" y="90" width="820" height="510"/><path d="M673 90v510M946 90v510M400 430h820"/>
+      </g>
+      <polygon points="450,110 560,110 470,420 420,420" fill="#fff" opacity=".06"/>
+      <polygon points="1000,110 1060,110 980,420 950,420" fill="#fff" opacity=".05"/>
+      <!-- 地板與晨光 -->
+      <rect y="690" width="1600" height="210" fill="url(#s0-floor)"/>
+      <polygon points="430,700 1190,700 1400,900 260,900" fill="#ff9b5c" opacity=".16"/>
+      <!-- 牆上螢幕 -->
+      <rect x="60" y="160" width="290" height="210" rx="10" fill="#08131f" stroke="#28e1ff" stroke-opacity=".6" stroke-width="3"/>
+      <rect x="60" y="160" width="290" height="210" rx="10" fill="#28e1ff" opacity=".05"/>
+      <!-- 床 -->
+      <rect x="30" y="640" width="540" height="110" rx="14" fill="#1a2035"/>
+      <rect x="30" y="748" width="540" height="4" fill="#28e1ff" opacity=".8"/>
+      <rect x="30" y="590" width="540" height="70" rx="20" fill="#d8d2e8"/>
+      <path d="M180 600c80-20 250-30 390 0v60H180z" fill="url(#s0-blanket)"/>
+      <ellipse cx="100" cy="600" rx="62" ry="24" fill="#f1ecf8"/>
+      <!-- 床頭櫃 + 集章卡 -->
+      <rect x="600" y="650" width="150" height="100" rx="8" fill="#1f2640"/>
+      <rect x="600" y="650" width="150" height="8" fill="#2f3a5e"/>
+      <g class="s0-card"><rect x="640" y="634" width="64" height="16" rx="2" fill="#fff5f8"/><rect x="644" y="638" width="10" height="8" rx="4" fill="none" stroke="#ff3d7f" stroke-width="1.5"/></g>
+      <!-- 門 -->
+      <rect x="1290" y="200" width="220" height="560" fill="#0d111c"/>
+      <rect x="1290" y="200" width="220" height="560" fill="none" stroke="#ff3d7f" stroke-width="4" class="s0-doorglow"/>
+      <rect x="1315" y="230" width="170" height="500" fill="#151a2a"/>
+      <rect x="1470" y="470" width="6" height="40" rx="3" fill="#ffd23f"/>
+      <!-- 牆上時鐘 -->
+      <text x="1400" y="160" text-anchor="middle" font-family="Anton, sans-serif" font-size="48" fill="#ff3d7f" opacity=".85" letter-spacing="4">06:59</text>
+    </svg>
+  </div>
+
+  <!-- 牆上新聞螢幕（HTML，方便改字） -->
+  <div class="s0-screen svg-only" aria-hidden="true">
+    <div class="s0-screen-head">CITY NEWS · 城市快訊</div>
+    <div class="s0-ticker"><div class="s0-ticker-in">
+      <!-- 🥚 彩蛋：每則新聞都偷偷對應一篇課堂文本 -->
+      <p>Data Earth 平台將於年底停止服務，舊型數位寵物請盡速移轉</p>
+      <p>Remem 生活記錄 v9 上線：「從此不會再記錯任何一件事」</p>
+      <p>某台 NDR 系列家用機器人出現異常：堅持要自己雕刻木頭</p>
+      <p>往龍山方向的列車今日照常發車，請旅客準時搭乘</p>
+      <p>神秘工作室 Omega 本週再推三部爆紅影集，創作者身分仍成謎</p>
+      <p>中央空調系統提醒您：為了您的健康，請勿自行開窗</p>
+    </div></div>
+  </div>
+
+  <!-- 最終提問用的畫面 -->
+  <div class="s0-question" aria-live="polite">
+    <div class="s0-q-kick">FINAL QUESTION</div>
+    <div class="s0-q-text">你想要這樣的世界嗎？</div>
+  </div>
+
+  <!-- 📷 寫實畫面 1：躺在床上，看著天花板（assets/s0-wake.jpg） -->
+  <div class="view" data-name="wake" data-motion="lying">
+    <img class="photo" src="../assets/s0-wake.jpg" alt="">
+  </div>
+
+  <!-- 📷 寫實畫面 2：坐起來，看見整個房間（assets/s0-room.jpg）
+       換成照片後，請在預覽模式按 E，把圓圈拖到照片上對應的東西 -->
+  <div class="view" data-name="room">
+    <img class="photo" src="../assets/s0-room.jpg" alt="">
+    <button class="hotspot" style="left:12.8%;top:29%" data-label="新聞螢幕"
+      data-say="牆上的新聞螢幕不停地捲動。|每一則都很重要，又好像每一則都跟你沒什麼關係。"></button>
+    <button class="hotspot" style="left:50.6%;top:33%" data-label="窗外"
+      data-say="整座城市在晨光裡閃閃發亮。|天空中的飛天車排成整齊的隊伍，一台也沒有脫隊。"></button>
+    <button class="hotspot" style="left:20%;top:66%" data-label="床"
+      data-say="你剛剛躺著的床。|床單的觸感很陌生。"></button>
+    <button class="hotspot relic" style="left:42%;top:69%" data-label="空白的卡片" data-act="takeCard" data-lock="card"></button>
+    <button class="hotspot exit" style="left:87.5%;top:53%" data-label="走出家門" data-act="leave" data-lock="door"></button>
+  </div>
+</section>
+
+<!-- =================================================================
+  結局：美麗世界（選「不想」之後）
+================================================================== -->
+<section class="scene" id="end">
+  <div class="layer" data-depth=".6">
+    <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="end-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc8ff"/><stop offset=".6" stop-color="#cfeaff"/><stop offset="1" stop-color="#fff0c9"/></linearGradient>
+        <radialGradient id="end-sun"><stop offset="0" stop-color="#fffbe8"/><stop offset=".3" stop-color="#fff0b3"/><stop offset="1" stop-color="#ffd56b" stop-opacity="0"/></radialGradient>
+      </defs>
+      <rect width="1600" height="900" fill="url(#end-sky)"/>
+      <g class="end-rays" style="transform-origin:300px 200px">
+        <g fill="#fff7d1" opacity=".35">
+          <polygon points="300,200 1600,40 1600,140"/><polygon points="300,200 1600,330 1600,430"/>
+          <polygon points="300,200 1300,900 1100,900"/><polygon points="300,200 700,900 560,900"/>
+          <polygon points="300,200 1600,620 1600,720"/>
+        </g>
+      </g>
+      <circle cx="300" cy="200" r="260" fill="url(#end-sun)"/>
+      <circle cx="300" cy="200" r="70" fill="#fffdf2"/>
+      <g class="end-clouds" fill="#fff">
+        <g opacity=".9"><ellipse cx="900" cy="170" rx="120" ry="34"/><ellipse cx="960" cy="150" rx="70" ry="40"/><ellipse cx="850" cy="160" rx="60" ry="30"/></g>
+        <g opacity=".75"><ellipse cx="1350" cy="260" rx="100" ry="26"/><ellipse cx="1390" cy="244" rx="55" ry="30"/></g>
+      </g>
+    </svg>
+  </div>
+  <div class="layer" data-depth=".2">
+    <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <path d="M0 560C200 500 380 520 560 560S960 610 1180 540 1500 500 1600 520V900H0z" fill="#8fd081"/>
+      <path d="M0 650C260 600 460 640 700 660S1150 620 1400 640 1600 660 1600 660V900H0z" fill="#5fb15f"/>
+      <path d="M0 760C300 720 600 760 900 770S1400 740 1600 750V900H0z" fill="#3c8c4b"/>
+      <path d="M760 900C780 820 820 760 900 700" stroke="#e9d6a6" stroke-width="40" fill="none" stroke-linecap="round"/>
+      <!-- 小房子 -->
+      <g transform="translate(1060 560)"><rect width="70" height="50" fill="#fff6e6"/><polygon points="-8,0 35,-34 78,0" fill="#e0664b"/><rect x="26" y="24" width="18" height="26" fill="#8a5a3c"/></g>
+      <g transform="translate(1180 585) scale(.8)"><rect width="70" height="50" fill="#fff6e6"/><polygon points="-8,0 35,-34 78,0" fill="#d9894b"/><rect x="10" y="14" width="16" height="14" fill="#9fd2ff"/></g>
+      <!-- 樹 -->
+      <g fill="#2f7d45"><circle cx="300" cy="600" r="46"/><circle cx="340" cy="580" r="38"/><rect x="312" y="620" width="12" height="50" fill="#6b4a2f"/></g>
+      <g fill="#3a8f4e"><circle cx="1400" cy="610" r="40"/><rect x="1394" y="640" width="12" height="40" fill="#6b4a2f"/></g>
+      <!-- 鳥 -->
+      <g fill="none" stroke="#3a4a5c" stroke-width="3" stroke-linecap="round" class="end-birds">
+        <path d="M1000 300q12-12 24 0q12-12 24 0"/><path d="M1080 270q9-9 18 0q9-9 18 0"/>
+      </g>
+    </svg>
+  </div>
+  <!-- 📷 寫實畫面：我們現在的美麗世界（assets/end-world.jpg） -->
+  <div class="view" data-name="main"><img class="photo" src="../assets/end-world.jpg" alt=""></div>
+  <div class="end-text">
+    <div class="end-kick">THE BEAUTIFUL WORLD</div>
+    <h1 class="end-title">美麗世界</h1>
+    <!-- ✏️ 結局文字（組員 1 可改） -->
+    <p class="end-line">歡迎回到我們現在的世界。</p>
+    <button class="btn" type="button" onclick="location.reload()">再玩一次</button>
+    <div class="end-credit">小說文類 · 第一組</div>
+  </div>
+</section>
+
+<style>
+#s0 .s0-traffic { animation: s0-fly 9s linear infinite; }
+#s0 .s0-traffic.slow { animation-duration: 16s; animation-direction: reverse; }
+@keyframes s0-fly { from { transform: translateX(-500px); } to { transform: translateX(1700px); } }
+#s0 .s0-doorglow { animation: s0-glow 2.4s ease-in-out infinite; }
+@keyframes s0-glow { 50% { stroke-opacity: .35; } }
+#s0 .s0-screen { position: absolute; left: 4.3%; top: 18.6%; width: 17.4%; height: 22%; padding: .8cqw; color: #bff4ff; overflow: hidden; font-size: max(10px, .95cqw); }
+#s0 .s0-screen-head { font-family: var(--display); letter-spacing: .15em; color: #28e1ff; margin-bottom: .4em; }
+#s0 .s0-ticker { height: 78%; overflow: hidden; mask-image: linear-gradient(transparent, #000 20%, #000 80%, transparent); }
+#s0 .s0-ticker-in { animation: s0-scroll 26s linear infinite; }
+#s0 .s0-ticker p { margin: 0 0 .8em; line-height: 1.45; }
+@keyframes s0-scroll { from { transform: translateY(0); } to { transform: translateY(-50%); } }
+#s0 .s0-question { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; z-index: 4; pointer-events: none; }
+#s0.final .s0-question { display: flex; animation: s0-q 2s ease both; }
+#s0.final .view, #s0.final .layer { filter: brightness(.25) saturate(.3) hue-rotate(180deg); transition: filter 1.5s; }
+#s0.final .s0-screen { opacity: .2; }
+#s0 .s0-q-kick { font: 1.4cqw var(--display); letter-spacing: .5em; color: var(--pink); }
+#s0 .s0-q-text { font-weight: 900; font-size: 5.4cqw; margin-top: .3em; text-shadow: 0 0 40px rgba(255,61,127,.5); margin-bottom: 18cqh; }
+@keyframes s0-q { from { opacity: 0; letter-spacing: .4em; } to { opacity: 1; letter-spacing: 0; } }
+
+#end .end-rays { animation: end-spin 60s linear infinite; }
+@keyframes end-spin { to { transform: rotate(360deg); } }
+#end .end-clouds { animation: end-drift 40s linear infinite alternate; }
+@keyframes end-drift { to { transform: translateX(-160px); } }
+#end .end-birds { animation: end-bird 14s ease-in-out infinite alternate; }
+@keyframes end-bird { to { transform: translate(-260px, -40px); } }
+#end .end-text { position: absolute; left: 0; right: 0; top: 18%; text-align: center; color: #2a3340; z-index: 5; animation: end-in 2.5s 1s ease both; }
+#end .end-kick { font: 1.3cqw var(--display); letter-spacing: .5em; color: #c0602e; }
+#end .end-title { font-family: var(--serif); font-weight: 600; font-size: 7cqw; margin: .1em 0 .2em; color: #2a3340; text-shadow: 0 2px 30px rgba(255,255,255,.8); }
+#end .end-line { font-family: var(--serif); font-size: max(15px, 1.8cqw); margin: 0 0 1.6em; }
+#end .end-credit { margin-top: 2.4em; font-size: max(12px, 1cqw); color: #4f5b6a; letter-spacing: .2em; }
+@keyframes end-in { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
+#s0.final .hotspot { display: none; }
+</style>
+
+<script>
+Game.scene('s0', {
+  title: '家裡',
+  en: 'HOME · 06:59',
+  color: '#ff7a4d',
+  tip: '移動滑鼠可以轉頭看看四周；點發光的圓圈就能互動。',
+  objective: '',
+  eyesClosed: (opts) => opts.mode !== 'final',   // 開場時眼睛是閉著的
+
+  async enter(g, opts) {
+    const el = document.getElementById('s0');
+
+    // ---------- 最終提問（從場景 6 回來時） ----------
+    if (opts.mode === 'final') {
+      el.classList.add('final');
+      g.objective('');
+      await g.view('room', { ms: 20, blur: 0 });
+      await g.wait(2200);
+      const answer = await g.choose([
+        { label: '想', value: 'yes' },
+        { label: '不想', value: 'no', danger: true },
+      ]);
+      if (answer === 'yes') {
+        await g.resetLoop({ title: '世界重置', sub: 'RESETTING WORLD · 回到家裡' });
+      } else {
+        await g.goto('end', { loaderNum: 'EPILOGUE', loaderTitle: '美麗世界', loaderSub: 'THE BEAUTIFUL WORLD', loaderTime: 1800 });
+      }
+      return;
+    }
+
+    // ---------- 開場：第一人稱，從床上朦朧睜開眼 ----------
+    el.classList.remove('final');
+    g.objective('');
+    g.eyes(0, 0);          // 眼睛先閉著
+    g.blur(20, 0);         // 視線很模糊
+    await g.wait(900);
+    // ✏️ 開場文字（眼睛還沒睜開）
+    await g.say('……');
+    await g.eyes(0.28, 2400);            // 慢慢睜開一條縫
+    await g.eyes(0.04, 600);             // 又閉上
+    g.blur(10, 1800);
+    await g.eyes(0.6, 1800);             // 再睜開一點
+    await g.say('好亮……');
+    await g.blink(1);
+    g.blur(2, 1600);
+    await g.eyes(1, 1600);               // 完全睜開
+    g.blur(0, 1200);
+    if (g.hasPhoto('wake')) {            // 躺著轉頭看看四周
+      await g.look(22, 45, 2400);
+      await g.look(80, 42, 2600);
+      await g.look(50, 50, 1400);
+    }
+    // ✏️ 發現自己穿越了
+    await g.say([
+      '這裡……是哪裡？',
+      '這不是你記得的房間。',
+    ]);
+    await g.choose(['坐起來']);
+    await g.view('room', { from: 'up', ms: 1400, blur: 8 });
+    await g.say([
+      '窗外是一座你從來沒有見過的城市。',
+      '你好像……來到了未來。',
+    ]);
+    g.objective('看看四周，找到床頭櫃上的卡片');
+    g.unlock('card');
+  },
+
+  actions: {
+    async takeCard(g, el) {
+      // ✏️ 集章卡的說明
+      await g.modal(`
+        <div class="kicker">ITEM · 道具</div>
+        <h3>空白集章卡</h3>
+        <p>一張空白的卡片，上面有六個圓形的空格。<br>不知道是誰放在這裡的。</p>
+        <button class="btn" type="button" data-close>收下</button>`);
+      el.classList.remove('unlocked');
+      g.giveCard();
+      g.toast('右上角可以隨時打開集章卡');
+      g.objective('走出家門');
+      g.unlock('door');
+    },
+    async leave(g) {
+      await g.say('門外，城市的早晨正在發光。');
+      await g.goto('s1');
+    },
+  },
+});
+
+Game.scene('end', {
+  title: '',
+  num: 'EPILOGUE',
+  en: 'THE BEAUTIFUL WORLD',
+  color: '#ffc45c',
+  noHud: true,
+});
+</script>
+<!-- SCENE:END -->
+</div>
+</body>
+</html>

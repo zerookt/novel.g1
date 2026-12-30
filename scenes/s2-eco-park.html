@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>場景 2 · 生態公園（預覽）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Noto+Sans+TC:wght@400;700;900&family=Noto+Serif+TC:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../src/engine.css">
+<script src="../src/engine.js"></script>
+</head>
+<body data-preview="s2">
+<div id="stage">
+<!-- SCENE:START -->
+<!-- =================================================================
+  場景 2：生態公園（隱藏被破壞的礦坑水源）｜負責：組員 3
+  - 表面上是為了維持數位寵物運作而建的科技水景公園，
+    仔細看卻發現水源混濁、地面藏著枯竭的管線與礦坑遺址
+  - 遺物：一瓶清澈但貼著泛黃標籤的溪水／生鏽的礦工頭燈
+  - 印章：水滴／葉子章（第 2 枚）
+  - 下一站：離開公園天色漸暗 → 旁邊的旅館（場景 3）
+  ✏️ = 最常需要改的文字；🥚 = 課堂文本彩蛋（不影響劇情）
+================================================================== -->
+<section class="scene" id="s2">
+  <!-- 天空與遠景 -->
+  <div class="layer" data-depth="1">
+    <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="s2-sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#241845"/><stop offset=".5" stop-color="#c34f7a"/><stop offset=".8" stop-color="#ff9a52"/><stop offset="1" stop-color="#ffc27a"/>
+        </linearGradient>
+      </defs>
+      <rect width="1600" height="900" fill="url(#s2-sky)"/>
+      <circle cx="420" cy="470" r="80" fill="#ffd9a0" opacity=".85"/>
+      <!-- 算力中心與冷卻塔 -->
+      <g fill="#1b1430">
+        <rect x="860" y="300" width="440" height="260"/>
+        <path d="M900 300l20-120h70l20 120zM1030 300l20-150h80l20 150z"/>
+      </g>
+      <g fill="#28e1ff" opacity=".8">
+        <rect x="880" y="360" width="400" height="4"/><rect x="880" y="420" width="400" height="4"/><rect x="880" y="480" width="400" height="4"/>
+      </g>
+      <g fill="#fff" class="s2-steam">
+        <ellipse cx="955" cy="160" rx="50" ry="30" opacity=".35"/><ellipse cx="1090" cy="130" rx="60" ry="34" opacity=".35"/>
+        <ellipse cx="980" cy="110" rx="40" ry="24" opacity=".2"/><ellipse cx="1120" cy="80" rx="50" ry="28" opacity=".2"/>
+      </g>
+      <text x="1080" y="540" text-anchor="middle" font-family="Anton, sans-serif" font-size="28" fill="#28e1ff" letter-spacing="6" opacity=".9">COMPUTE CENTER 03</text>
+      <!-- 遠方的旅館（下一站） -->
+      <g transform="translate(1440 250)">
+        <rect width="140" height="320" fill="#120d22"/>
+        <g fill="#ffd9a0" opacity=".7"><rect x="20" y="40" width="20" height="14"/><rect x="60" y="40" width="20" height="14"/><rect x="100" y="80" width="20" height="14"/><rect x="20" y="120" width="20" height="14"/><rect x="60" y="160" width="20" height="14"/><rect x="100" y="200" width="20" height="14"/></g>
+        <text x="70" y="24" text-anchor="middle" font-family="Anton, sans-serif" font-size="22" fill="#9fd8ff" letter-spacing="4">HOTEL</text>
+      </g>
+    </svg>
+  </div>
+
+  <!-- 公園本體 -->
+  <div class="layer" data-depth=".35">
+    <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="s2-ground" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d4a4f"/><stop offset="1" stop-color="#0c1d22"/></linearGradient>
+        <linearGradient id="s2-water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5c6a3a"/><stop offset="1" stop-color="#2c2a18"/></linearGradient>
+        <linearGradient id="s2-holo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#28e1ff" stop-opacity=".9"/><stop offset="1" stop-color="#28e1ff" stop-opacity="0"/></linearGradient>
+      </defs>
+      <path d="M0 560Q400 530 800 560T1600 550V900H0z" fill="url(#s2-ground)"/>
+      <!-- 科技樹（太陽能樹） -->
+      <g>
+        <g transform="translate(130 560)"><rect x="-6" y="-120" width="12" height="120" fill="#0f2b30"/><polygon points="-70,-110 0,-240 70,-110" fill="#1fbfa6" opacity=".85"/><polygon points="-50,-170 0,-260 50,-170" fill="#7ff5d9" opacity=".6"/></g>
+        <g transform="translate(780 570) scale(.8)"><rect x="-6" y="-120" width="12" height="120" fill="#0f2b30"/><polygon points="-70,-110 0,-240 70,-110" fill="#1fbfa6" opacity=".85"/></g>
+      </g>
+      <!-- 全像噴泉 -->
+      <g transform="translate(470 620)">
+        <ellipse cx="0" cy="40" rx="200" ry="40" fill="#0d2a33" stroke="#28e1ff" stroke-width="4"/>
+        <g fill="none" stroke="#28e1ff" stroke-width="5" stroke-linecap="round" class="s2-arc">
+          <path d="M-150 30Q-80-260 0-10"/><path d="M150 30Q80-260 0-10"/><path d="M-90 30Q-30-200 30 20"/><path d="M90 30Q30-200-30 20"/>
+        </g>
+        <rect x="-6" y="-200" width="12" height="230" fill="url(#s2-holo)"/>
+      </g>
+      <!-- 🥚 告示牌（Atlas of AI：雲端其實是由石頭、水和電做成的） -->
+      <g transform="translate(720 620)">
+        <rect x="-4" y="0" width="8" height="80" fill="#333"/>
+        <rect x="-90" y="-60" width="180" height="70" rx="4" fill="#e8f3f2"/>
+        <text x="0" y="-32" text-anchor="middle" font-family="Noto Sans TC, sans-serif" font-size="15" font-weight="700" fill="#0c3b3f">本公園冷卻水由地下水脈供應</text>
+        <text x="0" y="-10" text-anchor="middle" font-family="Noto Sans TC, sans-serif" font-size="13" fill="#4a6b6d">— 算力中心 03 敬上 —</text>
+      </g>
+      <!-- 混濁的水池 -->
+      <ellipse cx="560" cy="800" rx="460" ry="70" fill="url(#s2-water)"/>
+      <g stroke="#8fa060" stroke-width="2" opacity=".5" class="s2-ripple"><path d="M260 790h80M500 815h120M760 795h70"/></g>
+      <ellipse cx="560" cy="790" rx="300" ry="22" fill="#28e1ff" opacity=".12"/>
+      <!-- 龜裂的地面與裸露的管線 -->
+      <g stroke="#0a1416" stroke-width="3" fill="none"><path d="M1080 660l40 30 20-20 50 40M1150 700l-10 60M1200 710l60 20"/></g>
+      <g fill="#7a5a43" stroke="#3b2a1d" stroke-width="3">
+        <rect x="1040" y="700" width="260" height="26" rx="13"/><rect x="1110" y="760" width="200" height="22" rx="11"/>
+        <circle cx="1300" cy="713" r="18"/>
+      </g>
+      <g fill="#a3492e" opacity=".7"><circle cx="1080" cy="708" r="5"/><circle cx="1190" cy="770" r="6"/><circle cx="1250" cy="716" r="4"/></g>
+      <!-- 礦坑入口 -->
+      <g transform="translate(1340 560)">
+        <path d="M0 220V60Q0 0 90 0T180 60v160z" fill="#07090b"/>
+        <g fill="#6b4a2f"><rect x="-14" y="20" width="22" height="200"/><rect x="172" y="20" width="22" height="200"/><rect x="-24" y="0" width="228" height="26"/></g>
+        <rect x="40" y="-60" width="110" height="44" fill="#c9a24a" transform="rotate(-6 95 -38)"/>
+        <text x="92" y="-30" text-anchor="middle" font-family="Noto Sans TC, sans-serif" font-size="18" font-weight="900" fill="#3b2a12" transform="rotate(-6 95 -38)">第 7 坑道</text>
+      </g>
+    </svg>
+  </div>
+
+  <!-- 📷 寫實畫面（assets/s2-park.jpg）。換成照片後，在預覽模式按 E 把圓圈拖到對應的東西上 -->
+  <div class="view">
+  <img class="photo" src="../assets/s2-park.jpg" alt="">
+  <!-- 熱點 -->
+  <button class="hotspot" style="left:29.4%;top:55%" data-label="全像噴泉"
+    data-say="噴泉在夕陽下閃著藍光，美得像廣告。|仔細看，那些水柱只是光。"></button>
+  <button class="hotspot" style="left:45%;top:66%" data-label="告示牌"
+    data-say="「本公園冷卻水由地下水脈供應。」|原來這座公園真正的工作，是替後面那棟算力中心降溫。"></button>
+  <button class="hotspot" style="left:24%;top:88%" data-label="水池"
+    data-say="池水是混濁的黃綠色，聞起來有一股鐵鏽味。|藍色的投影光蓋在水面上，讓它看起來很乾淨。"></button>
+  <button class="hotspot" style="left:73%;top:80%" data-label="裸露的管線"
+    data-say="地面裂開了，底下露出一截截生鏽的管線。|管子是乾的，裡面早就沒有水了。"></button>
+  <button class="hotspot" style="left:88.8%;top:76%" data-label="礦坑入口" data-act="mine"></button>
+  <button class="hotspot relic" style="left:81%;top:74%" data-label="管線旁的瓶子" data-act="relic" data-lock="relic"></button>
+  <button class="hotspot exit" style="left:94.5%;top:44%" data-label="去旅館休息" data-act="leave" data-lock="exit"></button>
+  </div>
+
+  <div class="s2-dusk" aria-hidden="true"></div>
+</section>
+
+<style>
+#s2 .s2-steam { animation: s2-steam 6s ease-in-out infinite; }
+@keyframes s2-steam { 50% { transform: translate(20px, -20px); opacity: .6; } }
+#s2 .s2-arc path { stroke-dasharray: 30 18; animation: s2-flow 1.2s linear infinite; filter: drop-shadow(0 0 8px #28e1ff); }
+@keyframes s2-flow { to { stroke-dashoffset: -48; } }
+#s2 .s2-ripple { animation: s2-ripple 3s ease-in-out infinite; }
+@keyframes s2-ripple { 50% { transform: translateX(14px); opacity: .2; } }
+#s2 .s2-dusk { position: absolute; inset: 0; background: #0b0820; opacity: 0; pointer-events: none; transition: opacity 3s ease; z-index: 3; }
+#s2.dusk .s2-dusk { opacity: .55; }
+</style>
+
+<script>
+Game.scene('s2', {
+  title: '生態公園',
+  en: 'ECO PARK',
+  color: '#1fbfa6',
+  tip: '漂亮的東西不一定是真的。多點點看。',
+  objective: '在公園裡散步',
+
+  async enter(g) {
+    document.getElementById('s2').classList.remove('dusk');
+    // ✏️ 進場文字
+    await g.say([
+      '這座科技水景公園，是為了維持數位寵物運作而建的。',
+      '噴泉、樹、水池，每一樣都在發光。',
+    ]);
+    g.objective('仔細看看這座公園');
+  },
+
+  actions: {
+    async mine(g) {
+      // 🥚 Atlas of AI：AI 的「雲」，其實建在礦坑、水和能源上
+      await g.say([
+        '一個被木頭封住一半的礦坑入口，招牌寫著「第 7 坑道」。',
+        '裡面吹出冰冷的風。這裡曾經挖出了什麼，讓城市的雲端可以運轉？',
+      ]);
+      if (!g.hasStamp(2)) {
+        g.unlock('relic');
+        g.objective('管線旁邊好像有東西在反光');
+      }
+    },
+    async relic(g, el) {
+      // ✏️ 遺物內容（企劃：一瓶清澈但貼著泛黃標籤的溪水／生鏽的礦工頭燈）
+      await g.relic({
+        name: '貼著泛黃標籤的溪水',
+        emoji: '🫙',
+        img: '../assets/s2-relic.jpg',   // 📷 遺物照片（沒有的話會顯示上面的 emoji）
+        desc: '瓶子裡的水清澈得不可思議。標籤已經泛黃，字跡寫著一條河的名字。',
+        memory: [
+          '以前，這裡有一條乾淨的河。',
+          '後來，河水被抽去冷卻機器，山被挖開，換成了算力。',
+          '這瓶水，是那條河留下來的最後一點樣子。',
+        ],
+      });
+      el.classList.remove('unlocked');
+      await g.stamp(2);
+      document.getElementById('s2').classList.add('dusk');
+      await g.say('離開公園的時候，天色漸漸暗了下來。');
+      g.objective('走進旁邊的旅館休息');
+      g.unlock('exit');
+    },
+    async leave(g) {
+      await g.goto('s3');
+    },
+  },
+});
+</script>
+<!-- SCENE:END -->
+</div>
+</body>
+</html>

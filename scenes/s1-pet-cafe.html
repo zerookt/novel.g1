@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>場景 1 · 數位寵物咖啡廳（預覽）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Noto+Sans+TC:wght@400;700;900&family=Noto+Serif+TC:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../src/engine.css">
+<script src="../src/engine.js"></script>
+</head>
+<body data-preview="s1">
+<div id="stage">
+<!-- SCENE:START -->
+<!-- =================================================================
+  場景 1：數位寵物咖啡廳｜負責：組員 2
+  - 城市裡最療癒的咖啡廳，到處是永遠不會生病、不會死掉、完美服從的數位寵物（Digients）
+  - 遺物：被啃咬到變形的舊狗玩具／掉毛的寵物項圈
+  - 印章：寵物腳印章（第 1 枚）
+  - 下一站：咖啡廳後門 → 生態公園（場景 2）
+  ✏️ = 最常需要改的文字；🥚 = 課堂文本彩蛋（不影響劇情）
+================================================================== -->
+<section class="scene" id="s1">
+  <div class="layer" data-depth=".5">
+    <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="s1-wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a0f2e"/><stop offset="1" stop-color="#2e1640"/></linearGradient>
+        <radialGradient id="s1-pinkglow" cx=".35" cy=".2" r=".5"><stop offset="0" stop-color="#ff3d7f" stop-opacity=".45"/><stop offset="1" stop-color="#ff3d7f" stop-opacity="0"/></radialGradient>
+        <radialGradient id="s1-cyanglow" cx=".85" cy=".35" r=".4"><stop offset="0" stop-color="#28e1ff" stop-opacity=".3"/><stop offset="1" stop-color="#28e1ff" stop-opacity="0"/></radialGradient>
+        <pattern id="s1-tile" width="80" height="40" patternUnits="userSpaceOnUse"><rect width="80" height="40" fill="none" stroke="#3a2152" stroke-width="2"/></pattern>
+        <linearGradient id="s1-park" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a3d"/><stop offset=".6" stop-color="#7a3d8f"/><stop offset="1" stop-color="#1f5a6a"/></linearGradient>
+      </defs>
+      <rect width="1600" height="900" fill="url(#s1-wall)"/>
+      <rect width="1600" height="560" fill="url(#s1-tile)" opacity=".6"/>
+      <rect width="1600" height="900" fill="url(#s1-pinkglow)"/>
+      <rect width="1600" height="900" fill="url(#s1-cyanglow)"/>
+      <!-- 後門窗：看得到外面的公園 -->
+      <rect x="1250" y="150" width="270" height="420" rx="135" fill="url(#s1-park)"/>
+      <g fill="#28e1ff" opacity=".7"><path d="M1300 560q40-120 85-160q45 40 85 160z" opacity=".35"/><ellipse cx="1385" cy="540" rx="90" ry="14" opacity=".5"/></g>
+      <rect x="1250" y="150" width="270" height="420" rx="135" fill="none" stroke="#28e1ff" stroke-width="6" class="s1-door"/>
+      <!-- 霓虹招牌 -->
+      <g class="s1-neon">
+        <text x="760" y="190" text-anchor="middle" font-family="Anton, sans-serif" font-size="100" fill="none" stroke="#ff3d7f" stroke-width="5" letter-spacing="8">DIGIENT CAFÉ</text>
+        <text x="760" y="190" text-anchor="middle" font-family="Anton, sans-serif" font-size="100" fill="#ff3d7f" opacity=".25" letter-spacing="8">DIGIENT CAFÉ</text>
+      </g>
+      <!-- 🥚 菜單板：Blue Gamma 的公司口號（The Lifecycle of Software Objects） -->
+      <rect x="120" y="240" width="330" height="250" rx="8" fill="#0d0a18" stroke="#ffd23f" stroke-opacity=".6" stroke-width="3"/>
+      <text x="285" y="285" text-anchor="middle" font-family="Anton, sans-serif" font-size="26" fill="#ffd23f" letter-spacing="3">MENU</text>
+      <g font-family="Noto Sans TC, sans-serif" font-size="18" fill="#f4e9ff">
+        <text x="150" y="330">完美拿鐵 ……… 120</text>
+        <text x="150" y="365">永不融化冰淇淋 … 90</text>
+        <text x="150" y="400">陪伴時數（30分）… 150</text>
+      </g>
+      <text x="285" y="455" text-anchor="middle" font-family="Noto Sans TC, sans-serif" font-size="15" fill="#ff8fb8">「所有猴子的樂趣，沒有丟大便的煩惱」</text>
+      <!-- 吧檯 -->
+      <path d="M0 620H1180V900H0z" fill="#140b22"/>
+      <rect x="0" y="600" width="1180" height="26" fill="#3b1d55"/>
+      <rect x="0" y="624" width="1180" height="4" fill="#ff3d7f" opacity=".8"/>
+      <g transform="translate(760 470)">
+        <rect width="150" height="130" rx="12" fill="#cfd5e6"/><rect x="18" y="20" width="114" height="40" rx="6" fill="#0d1220"/>
+        <text x="75" y="48" text-anchor="middle" font-family="Anton, sans-serif" font-size="20" fill="#28e1ff">READY</text>
+        <rect x="55" y="85" width="40" height="45" fill="#8a91a8"/>
+      </g>
+      <!-- 咖啡杯 -->
+      <g transform="translate(980 560)"><rect width="46" height="40" rx="6" fill="#fff"/><path d="M46 10h10a10 10 0 0 1 0 20H46" fill="none" stroke="#fff" stroke-width="6"/><path d="M14-8q6-10 0-20M28-8q6-10 0-20" stroke="#fff" stroke-opacity=".5" stroke-width="3" fill="none" class="s1-steam"/></g>
+      <!-- 桌子 -->
+      <g transform="translate(300 700)"><ellipse cx="0" cy="0" rx="150" ry="28" fill="#2c1840"/><rect x="-8" y="0" width="16" height="200" fill="#1c0f2b"/></g>
+      <!-- 角落的失物箱 -->
+      <g transform="translate(1060 760)">
+        <rect width="150" height="90" rx="6" fill="#3a2a1d"/><rect width="150" height="16" fill="#4d3825"/>
+        <text x="75" y="60" text-anchor="middle" font-family="Noto Sans TC, sans-serif" font-size="18" fill="#d9b98c">失物招領</text>
+      </g>
+      <!-- 地板 -->
+      <rect y="860" width="1600" height="40" fill="#0b0613"/>
+    </svg>
+  </div>
+
+  <!-- 數位寵物（全像投影） -->
+  <div class="layer s1-pets" data-depth="1">
+    <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <g fill="none" stroke="#28e1ff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+        <!-- 貓 -->
+        <g class="s1-pet a" transform="translate(560 690)">
+          <path d="M0 0q0-50 50-50q50 0 50 50z" fill="#28e1ff" fill-opacity=".12"/>
+          <circle cx="80" cy="-60" r="28" fill="#28e1ff" fill-opacity=".12"/><path d="M60-82l4-22 14 14M100-82l-4-22-14 14"/>
+          <path d="M0 0q-30-10-20-50"/><circle cx="72" cy="-62" r="3" fill="#28e1ff"/><circle cx="90" cy="-62" r="3" fill="#28e1ff"/>
+        </g>
+        <!-- 狗 -->
+        <g class="s1-pet b" transform="translate(180 600)">
+          <path d="M0 0h110v-40q0-20-20-20H20Q0-60 0-40z" fill="#28e1ff" fill-opacity=".12"/>
+          <circle cx="120" cy="-70" r="30" fill="#28e1ff" fill-opacity=".12"/><path d="M100-90q-14 10-10 34M140-90q14 10 10 34"/>
+          <path d="M10 0v30M95 0v30M0-40q-25-25-10-40"/><circle cx="112" cy="-72" r="3" fill="#28e1ff"/><circle cx="130" cy="-72" r="3" fill="#28e1ff"/>
+        </g>
+        <!-- 🥚 熊貓 Marco & Polo -->
+        <g class="s1-pet c" transform="translate(1260 760)" stroke="#ff8fd0">
+          <circle cx="0" cy="-40" r="34" fill="#ff8fd0" fill-opacity=".12"/><circle cx="-24" cy="-70" r="10"/><circle cx="24" cy="-70" r="10"/>
+          <ellipse cx="-12" cy="-42" rx="7" ry="9" fill="#ff8fd0" fill-opacity=".5"/><ellipse cx="12" cy="-42" rx="7" ry="9" fill="#ff8fd0" fill-opacity=".5"/>
+          <circle cx="80" cy="-30" r="26" fill="#ff8fd0" fill-opacity=".12"/><circle cx="62" cy="-52" r="8"/><circle cx="98" cy="-52" r="8"/>
+        </g>
+        <!-- 🥚 銅色機器人 Jax -->
+        <g class="s1-pet d" transform="translate(880 420)" stroke="#ffb36b">
+          <rect x="-26" y="-60" width="52" height="44" rx="10" fill="#ffb36b" fill-opacity=".15"/>
+          <circle cx="-10" cy="-38" r="5" fill="#ffb36b"/><circle cx="10" cy="-38" r="5" fill="#ffb36b"/>
+          <path d="M0-60v-14"/><circle cx="0" cy="-78" r="4" fill="#ffb36b"/>
+          <rect x="-20" y="-12" width="40" height="40" rx="6" fill="#ffb36b" fill-opacity=".1"/>
+          <path d="M-20 0l-18 16M20 0l18 16"/>
+        </g>
+      </g>
+    </svg>
+  </div>
+
+  <div class="s1-sign svg-only" aria-hidden="true">本店寵物每晚自動回溯至最佳狀態</div>
+
+  <!-- 📷 寫實畫面（assets/s1-cafe.jpg）。換成照片後，在預覽模式按 E 把圓圈拖到對應的東西上 -->
+  <div class="view">
+  <img class="photo" src="../assets/s1-cafe.jpg" alt="">
+  <!-- 熱點 -->
+  <button class="hotspot" style="left:13.5%;top:59%" data-label="數位寵物" data-act="pet"></button>
+  <button class="hotspot" style="left:38%;top:68%" data-label="小貓"
+    data-say="小貓用全像投影的身體蹭了蹭你的手。|牠不會老，也不會生病。你說什麼，牠就做什麼。"></button>
+  <button class="hotspot" style="left:17.8%;top:41%" data-label="菜單板"
+    data-say="菜單最下面寫著一行小字：|「所有猴子的樂趣，沒有丟大便的煩惱。」"></button>
+  <button class="hotspot" style="left:55%;top:40%" data-label="銅色機器人"
+    data-say="一隻銅色的小機器人坐在吧檯上，頭頂的燈一閃一閃。|牠的名牌上寫著：JAX。"></button>
+  <button class="hotspot" style="left:84%;top:75%" data-label="熊貓"
+    data-say="兩隻一模一樣的熊貓靠在一起。|名牌寫著 MARCO 和 POLO，看起來誰也不想離開誰。"></button>
+  <button class="hotspot relic" style="left:70.5%;top:86%" data-label="失物招領箱" data-act="relic"></button>
+  <button class="hotspot exit" style="left:86.5%;top:40%" data-label="後門 → 生態公園" data-act="leave" data-lock="exit"></button>
+  </div>
+</section>
+
+<style>
+#s1 .s1-neon { animation: s1-flicker 5s infinite; }
+@keyframes s1-flicker { 0%, 18%, 22%, 62%, 64%, 100% { opacity: 1; } 20%, 63% { opacity: .35; } }
+#s1 .s1-door { animation: s1-pulse 2.6s ease-in-out infinite; }
+@keyframes s1-pulse { 50% { stroke-opacity: .3; } }
+#s1 .s1-steam { animation: s1-steam 2.2s ease-in-out infinite; }
+@keyframes s1-steam { 50% { transform: translateY(-6px); opacity: .3; } }
+#s1 .s1-pet { animation: s1-float 3.4s ease-in-out infinite; filter: drop-shadow(0 0 8px rgba(40,225,255,.7)); }
+#s1 .s1-pet.b { animation-delay: -1s; }
+#s1 .s1-pet.c { animation-delay: -2s; }
+#s1 .s1-pet.d { animation-duration: 2.6s; }
+@keyframes s1-float { 50% { translate: 0 -12px; } }
+#s1 .s1-pets svg { mix-blend-mode: screen; }
+#s1 .s1-sign {
+  position: absolute; right: 3%; top: 69%; font-size: max(10px, .85cqw); color: #9ff1ff;
+  border: 1px solid rgba(40,225,255,.4); padding: .3em .7em; background: rgba(5,20,30,.6);
+}
+</style>
+
+<script>
+Game.scene('s1', {
+  title: '數位寵物咖啡廳',
+  en: 'DIGIENT CAFÉ',
+  color: '#ff3d7f',
+  tip: '藍色圓圈代表「過去的遺物」，撿起它就能看見過去。',
+  objective: '在咖啡廳裡逛逛',
+
+  async enter(g) {
+    // ✏️ 進場文字
+    await g.say([
+      '這是城市裡最療癒的咖啡廳。',
+      '到處都是數位寵物。牠們永遠不會生病、不會死掉，而且完美地服從。',
+    ]);
+    g.objective('四處看看，找找有沒有不屬於這裡的東西');
+  },
+
+  actions: {
+    async pet(g) {
+      // 🥚 數位寵物沒有真正的觸感（只有一個「摩擦係數」）
+      await g.say([
+        '你伸手摸了摸那隻小狗。',
+        '牠很開心地搖尾巴，可是你的手指什麼也沒感覺到。',
+        '系統::觸感模擬：摩擦係數 0.4。請盡情享受。',
+      ]);
+    },
+    async relic(g) {
+      if (g.hasStamp(1)) return g.say('失物箱裡已經沒有別的東西了。');
+      await g.say('失物招領箱的最底下，壓著一個灰撲撲的東西。');
+      // ✏️ 遺物內容（企劃：被啃咬到變形的舊狗玩具／掉毛的寵物項圈）
+      await g.relic({
+        name: '被啃咬到變形的舊狗玩具',
+        emoji: '🧸',
+        img: '../assets/s1-relic.jpg',   // 📷 遺物照片（沒有的話會顯示上面的 emoji）
+        desc: '布料被咬得破破爛爛，還有一點口水乾掉的痕跡。',
+        memory: [
+          '以前的寵物會老，也會生病。',
+          '牠們會咬壞拖鞋、把沙發抓得亂七八糟。',
+          '可是牠們窩在你腳邊的時候，是暖的。',
+        ],
+      });
+      await g.stamp(1);
+      g.objective('從後門離開，前往生態公園');
+      g.unlock('exit');
+    },
+    async leave(g) {
+      await g.say('推開後門，外面就是供給這間店電力與散熱的生態公園。');
+      await g.goto('s2');
+    },
+  },
+});
+</script>
+<!-- SCENE:END -->
+</div>
+</body>
+</html>

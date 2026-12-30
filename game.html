@@ -1,230 +1,2629 @@
 <!doctype html>
 <html lang="zh-Hant">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>互動小說 · 第一組</title>
-  <meta name="description" content="小說文類第一組：分支選擇互動小說">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --bg: #f7f3ec;
-      --surface: #fffdf8;
-      --text: #2b2622;
-      --muted: #6f655b;
-      --accent: #8c3b2e;
-      --line: #e2d9cc;
-      --max: 680px;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #1c1917;
-        --surface: #26221f;
-        --text: #ece6dd;
-        --muted: #a89e92;
-        --accent: #d98b74;
-        --line: #3a342f;
+<!-- ⚠ 這個檔案由 build.js 自動產生，請不要直接修改！要改場景請改 scenes/ 資料夾，再執行 node build.js -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>未來城市 · 第一組互動遊戲</title>
+<meta name="description" content="小說文類第一組期末互動遊戲：走訪六個未來場景、撿拾過去的遺物、集滿印章。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Noto+Sans+TC:wght@400;700;900&family=Noto+Serif+TC:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* =====================================================================
+ * engine.css — 共用樣式（HUD、對話框、集章卡、載入畫面…）
+ * 一般組員「不需要」修改。場景自己的樣式請寫在各自的場景檔，
+ * 並一律用 #s1、#s2… 開頭，避免影響到別人的場景。
+ * ===================================================================== */
+:root {
+  --ink: #07080c;
+  --panel: rgba(9, 11, 18, .84);
+  --line: rgba(255, 255, 255, .14);
+  --text: #f4f1ea;
+  --muted: #a9aab5;
+  --sun: #ff8a3d;
+  --pink: #ff3d7f;
+  --cyan: #28e1ff;
+  --yellow: #ffd23f;
+  --violet: #8b5cff;
+  --paper: #efe4cc;
+  --font: "Noto Sans TC", system-ui, sans-serif;
+  --display: "Anton", "Noto Sans TC", Impact, sans-serif;
+  --serif: "Noto Serif TC", serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; background: #000; color: var(--text); font-family: var(--font); overflow: hidden; }
+body { display: grid; place-items: center; }
+
+/* ---------- 舞台：固定 16:9，自動縮放 ---------- */
+#stage {
+  position: relative;
+  width: min(100vw, 177.78vh);
+  height: min(56.25vw, 100vh);
+  overflow: hidden;
+  container-type: size;
+  background: var(--ink);
+  user-select: none;
+  -webkit-user-select: none;
+}
+#stage.shake { animation: shake .5s cubic-bezier(.36,.07,.19,.97); }
+@keyframes shake {
+  10%, 90% { transform: translate(-2px, 1px); }
+  20%, 80% { transform: translate(4px, -2px); }
+  30%, 50%, 70% { transform: translate(-6px, 2px); }
+  40%, 60% { transform: translate(6px, -1px); }
+}
+
+/* ---------- 場景與圖層 ---------- */
+.scene { position: absolute; inset: 0; display: none; overflow: hidden; }
+.scene.active { display: block; animation: sceneIn .9s ease both; }
+@keyframes sceneIn { from { opacity: 0; transform: scale(1.03); } to { opacity: 1; transform: none; } }
+.layer { position: absolute; inset: -3%; transition: transform .6s cubic-bezier(.2,.7,.2,1); will-change: transform; }
+.layer > svg, .art > svg { width: 100%; height: 100%; display: block; }
+.art { position: absolute; inset: 0; }
+
+/* ---------- 寫實照片畫面（.view） ---------- */
+.scene.active { filter: blur(var(--blur, 0px)); transition: filter var(--blur-ms, 600ms) ease; }
+.view { position: absolute; inset: 0; z-index: 2; }
+.view:not(.active) { display: none; }
+.view > img.photo { display: none; }
+.view.has-photo { inset: auto; left: 50%; top: 50%; transform: translate(-50%, -50%); will-change: transform; }
+.view.has-photo > img.photo { display: block; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.scene.photo-on .layer, .scene.photo-on .svg-only { display: none !important; }
+/* 寫實調色：暗部帶一點藍、亮部帶一點暖，再加一點景深感 */
+.scene.photo-on::after {
+  content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 45%, transparent 45%, rgba(4,6,12,.55) 100%),
+    linear-gradient(180deg, rgba(10,14,30,.25), transparent 30%, transparent 70%, rgba(10,6,4,.35));
+}
+
+/* ---------- 眼皮（第一人稱睜眼／眨眼） ---------- */
+#eyes { position: absolute; inset: 0; z-index: 29; pointer-events: none; --open: 0; --lid-ms: 1200ms; }
+#eyes .lid {
+  position: absolute; left: -15%; right: -15%; height: calc((1 - var(--open)) * 56% + 2%);
+  background: #000; transition: height var(--lid-ms) cubic-bezier(.45,.05,.3,1);
+  box-shadow: 0 0 6cqw 5cqw #000;
+}
+#eyes .top { top: -2%; border-radius: 0 0 50% 50% / 0 0 100% 100%; }
+#eyes .bot { bottom: -2%; border-radius: 50% 50% 0 0 / 100% 100% 0 0; }
+
+/* ---------- 熱點編輯器（預覽模式按 E） ---------- */
+#stage.editing .hotspot { pointer-events: auto !important; opacity: 1 !important; cursor: move; }
+#stage.editing .hotspot[data-lock] { display: block; }
+#stage.editing .hs-label { opacity: 1; }
+#editPanel {
+  position: absolute; left: 1cqw; bottom: 1cqh; z-index: 62; max-width: 60%; max-height: 40%; overflow: auto;
+  background: rgba(0,0,0,.88); border: 1px solid var(--yellow); padding: .8em 1em; font-size: 12px; line-height: 1.7; user-select: text; -webkit-user-select: text;
+}
+#editPanel code { color: var(--yellow); }
+
+/* 底片顆粒 + 暗角 + 閃光 */
+#fx {
+  position: absolute; inset: 0; z-index: 15; pointer-events: none;
+  background:
+    radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.55) 100%),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .5 0'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='.35'/></svg>");
+  mix-blend-mode: overlay;
+}
+#fx::after { content: ""; position: absolute; inset: 0; background: var(--flash, #fff); opacity: 0; }
+#fx.flash::after { animation: flash .7s ease-out; }
+@keyframes flash { 0% { opacity: .9; } 100% { opacity: 0; } }
+
+/* ---------- 熱點（可點的東西） ---------- */
+.hotspot {
+  position: absolute; z-index: 6;
+  transform: translate(-50%, -50%);
+  width: max(26px, 2.8cqw); height: max(26px, 2.8cqw);
+  padding: 0; border: 0; border-radius: 50%;
+  background: transparent; cursor: pointer;
+  --c: var(--yellow);
+}
+.hotspot::before {
+  content: ""; position: absolute; inset: 0; border-radius: 50%;
+  border: 2px solid var(--c); box-shadow: 0 0 14px var(--c);
+  animation: ping 1.8s ease-out infinite;
+}
+.hotspot::after {
+  content: ""; position: absolute; inset: 33%; border-radius: 50%;
+  background: var(--c); box-shadow: 0 0 12px var(--c);
+}
+.hotspot.relic { --c: var(--cyan); }
+.hotspot.exit { --c: var(--pink); }
+.hotspot.seen::before { animation: none; opacity: .35; }
+.hotspot.seen::after { opacity: .55; }
+.hotspot[data-lock]:not(.unlocked) { display: none; }
+.hotspot:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+@keyframes ping { 0% { transform: scale(.7); opacity: 1; } 80%, 100% { transform: scale(1.7); opacity: 0; } }
+.hs-label {
+  position: absolute; left: 50%; bottom: 135%;
+  transform: translateX(-50%) skewX(-8deg);
+  white-space: nowrap; pointer-events: none;
+  background: rgba(7,8,12,.9); color: #fff;
+  font: 700 max(12px, 1.05cqw)/1.4 var(--font);
+  padding: .25em .8em; border-left: 3px solid var(--c);
+  opacity: 0; transition: opacity .2s, transform .2s;
+}
+.hotspot:hover .hs-label, .hotspot:focus-visible .hs-label { opacity: 1; transform: translateX(-50%) skewX(-8deg) translateY(-3px); }
+@media (hover: none) { .hs-label { opacity: .92; } }
+#stage.busy .hotspot { pointer-events: none; opacity: .3; transition: opacity .3s; }
+
+/* ---------- HUD ---------- */
+#hud { position: absolute; left: 2.2cqw; top: 2.6cqh; z-index: 20; pointer-events: none; max-width: 48%; }
+.hud-chip {
+  display: inline-block; font-family: var(--display); letter-spacing: .2em;
+  font-size: max(11px, .95cqw); color: #fff; background: var(--pink);
+  padding: .2em .7em; transform: skewX(-12deg);
+}
+.hud-chip:empty { display: none; }
+.hud-title {
+  font-weight: 900; font-style: italic; font-size: max(18px, 2.5cqw); line-height: 1.15; margin-top: .25em;
+  text-shadow: 0 3px 0 rgba(0,0,0,.55), 0 0 30px rgba(0,0,0,.6);
+}
+.hud-obj {
+  display: inline-block; margin-top: .6em; font-size: max(12px, 1.1cqw); font-weight: 700;
+  background: var(--panel); padding: .4em .9em; border-left: 3px solid var(--yellow);
+}
+.hud-obj:empty { display: none; }
+.hud-obj.pulse { animation: objIn .6s ease; }
+@keyframes objIn { from { transform: translateX(-12px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+#cardBtn {
+  position: absolute; right: 2.2cqw; top: 2.6cqh; z-index: 21;
+  display: flex; align-items: center; gap: .8em;
+  font: 700 max(12px, 1.05cqw)/1 var(--font); color: #fff;
+  background: var(--panel); border: 1px solid var(--line); border-right: 3px solid var(--pink);
+  padding: .7em 1em; cursor: pointer; transform: skewX(-10deg);
+}
+#cardBtn > * { transform: skewX(10deg); }
+#cardBtn:hover { background: #151927; }
+#cardBtn .dots { display: flex; gap: .35em; }
+#cardBtn .dots i { width: .7em; height: .7em; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.4); }
+#cardBtn .dots i.on { background: var(--pink); border-color: var(--pink); box-shadow: 0 0 8px var(--pink); }
+#stage.busy #cardBtn { opacity: .5; cursor: default; }
+
+#loopTag {
+  position: absolute; left: 2.2cqw; bottom: 2.4cqh; z-index: 20; pointer-events: none;
+  font: max(11px, .9cqw) var(--display); letter-spacing: .25em; color: rgba(255,255,255,.45);
+}
+#previewTag {
+  position: absolute; left: 50%; top: 1.6cqh; transform: translateX(-50%); z-index: 60;
+  background: #ffd23f; color: #111; font: 700 13px/1.4 var(--font); padding: .35em 1em; border-radius: 999px;
+}
+#previewTag a { color: #111; }
+
+/* ---------- 對話框 ---------- */
+#dialog {
+  position: absolute; z-index: 30; left: 50%; bottom: 4.5cqh; transform: translateX(-50%);
+  width: 84%; min-height: 17cqh; cursor: pointer;
+  background: linear-gradient(180deg, rgba(12,14,22,.92), rgba(6,7,12,.96));
+  border: 1px solid var(--line); border-left: 5px solid var(--yellow);
+  padding: 1.8cqh 2.4cqw 2.6cqh;
+  box-shadow: 0 24px 70px rgba(0,0,0,.55);
+  animation: dlgIn .25s ease;
+}
+@keyframes dlgIn { from { opacity: 0; transform: translate(-50%, 10px); } to { opacity: 1; transform: translateX(-50%); } }
+#dialog .who { font: max(13px, 1.2cqw) var(--display); letter-spacing: .14em; color: var(--yellow); margin-bottom: .45em; }
+#dialog .text { font-size: max(15px, 1.6cqw); line-height: 1.8; min-height: 3.6em; white-space: pre-line; }
+#dialog .next { position: absolute; right: 1.8cqw; bottom: 1.4cqh; color: var(--yellow); font-size: max(12px, 1cqw); animation: bob 1s ease-in-out infinite; }
+@keyframes bob { 50% { transform: translateY(4px); } }
+
+/* ---------- 選項 ---------- */
+#choices {
+  position: absolute; z-index: 31; right: 8%; bottom: 25cqh;
+  display: none; flex-direction: column; align-items: flex-end; gap: 1.3cqh;
+}
+#choices.show { display: flex; }
+.choice {
+  font: 700 max(14px, 1.5cqw)/1.3 var(--font); color: #fff; text-align: left;
+  min-width: 20cqw; padding: .7em 1.8em; cursor: pointer;
+  background: var(--panel); border: 1px solid var(--line); border-left: 5px solid var(--cyan);
+  transform: skewX(-10deg); transition: transform .15s, background .15s, color .15s;
+  animation: choiceIn .35s ease both;
+}
+.choice:nth-child(2) { animation-delay: .07s; }
+.choice:nth-child(3) { animation-delay: .14s; }
+.choice > span { display: inline-block; transform: skewX(10deg); }
+.choice:hover, .choice:focus-visible { background: var(--cyan); color: var(--ink); transform: skewX(-10deg) translateX(-8px); outline: none; }
+.choice.danger { border-left-color: var(--pink); }
+.choice.danger:hover, .choice.danger:focus-visible { background: var(--pink); color: #fff; }
+@keyframes choiceIn { from { opacity: 0; transform: skewX(-10deg) translateX(30px); } to { opacity: 1; transform: skewX(-10deg); } }
+#timer { position: absolute; z-index: 31; left: 30%; right: 30%; top: 14cqh; height: 6px; background: rgba(255,255,255,.15); }
+#timer i { position: absolute; inset: 0; background: var(--pink); transform-origin: left; box-shadow: 0 0 12px var(--pink); }
+
+/* ---------- 視窗 ---------- */
+#modal {
+  position: absolute; inset: 0; z-index: 40; display: grid; place-items: center;
+  background: rgba(3,4,8,.72); backdrop-filter: blur(5px);
+  animation: fadeIn .3s ease;
+}
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.panel {
+  position: relative; width: min(82%, 700px); max-height: 90%; overflow: auto;
+  background: linear-gradient(160deg, #161a29, #0a0c14);
+  border: 1px solid var(--line); border-top: 4px solid var(--pink);
+  padding: 4cqh 3.4cqw; text-align: center;
+  font-size: max(14px, 1.3cqw);
+}
+.panel h3 { font-size: max(22px, 2.6cqw); font-weight: 900; font-style: italic; margin: .3em 0 .5em; }
+.panel p { color: #cfd0d8; line-height: 1.8; margin: 0 0 1.4em; }
+.kicker { font: max(11px, .9cqw) var(--display); letter-spacing: .3em; color: var(--cyan); }
+.btn {
+  font: 700 max(14px, 1.3cqw)/1 var(--font); color: var(--ink); background: var(--yellow);
+  border: 0; padding: .9em 2.2em; cursor: pointer; transform: skewX(-10deg); margin-top: .6em;
+}
+.btn:hover { background: #fff; }
+.btn.ghost { background: transparent; color: #fff; border: 1px solid var(--line); }
+.relic-art { font-size: max(56px, 7cqw); line-height: 1.2; margin: .3em 0 .1em; filter: drop-shadow(0 0 24px rgba(40,225,255,.45)); }
+.relic-img { width: 60%; max-height: 34cqh; object-fit: cover; border-radius: 4px; box-shadow: 0 12px 40px rgba(0,0,0,.6); }
+.polaroid .photo .relic-img { width: 100%; height: 100%; max-height: none; border-radius: 0; box-shadow: none; }
+.card-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.6em 1.6em; margin-top: 1.4em; }
+.slot {
+  position: relative; aspect-ratio: 1; width: 62%; margin: 0 auto; border-radius: 50%;
+  border: 2px dashed rgba(255,255,255,.22); color: rgba(255,255,255,.16);
+  display: grid; place-items: center;
+}
+.slot .ico { width: 48%; height: 48%; }
+.slot.on { border: 3px solid var(--pink); color: var(--pink); transform: rotate(-9deg); box-shadow: inset 0 0 0 5px rgba(255,61,127,.18), 0 0 18px rgba(255,61,127,.35); }
+.slot .nm { position: absolute; top: 108%; left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: max(11px, .9cqw); color: var(--muted); }
+.slot.on .nm { transform: translateX(-50%) rotate(9deg); color: #fff; }
+.relic-list { list-style: none; padding: 0; margin: .8em 0 1.6em; display: flex; flex-wrap: wrap; gap: .5em; justify-content: center; }
+.relic-list li { background: rgba(40,225,255,.1); border: 1px solid rgba(40,225,255,.35); padding: .3em .8em; font-size: max(12px, 1cqw); }
+.relic-list li.empty { background: none; border: 0; color: var(--muted); }
+.ico { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- 回憶（過去）畫面：暖色、膠片、襯線字 ---------- */
+#memory {
+  position: absolute; inset: 0; z-index: 45;
+  display: flex; align-items: center; justify-content: center; gap: 5cqw; padding: 6cqw 8cqw;
+  background: radial-gradient(ellipse at 40% 45%, #8a6844 0%, #3b2918 60%, #150d06 100%);
+  color: var(--paper); font-family: var(--serif);
+  animation: memIn 1.1s ease both;
+}
+#memory.out { animation: memOut .6s ease both; }
+#memory::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(0,0,0,.08) 0 1px, transparent 1px 3px);
+  animation: flicker .18s steps(2) infinite;
+}
+@keyframes memIn { from { opacity: 0; filter: blur(10px) brightness(2); } to { opacity: 1; filter: none; } }
+@keyframes memOut { to { opacity: 0; filter: blur(8px) brightness(1.6); } }
+@keyframes flicker { 50% { opacity: .6; } }
+.mem-kick { position: absolute; top: 5cqh; left: 50%; transform: translateX(-50%); font: max(11px, .95cqw) var(--display); letter-spacing: .4em; color: rgba(239,228,204,.6); }
+.polaroid { flex: none; width: 22cqw; background: #f3ebda; padding: 1.1cqw 1.1cqw 3.2cqw; transform: rotate(-5deg); box-shadow: 0 24px 50px rgba(0,0,0,.55); }
+.polaroid .photo { aspect-ratio: 1; display: grid; place-items: center; font-size: 9cqw; background: radial-gradient(circle at 40% 35%, #d9b98c, #6e4f33); filter: sepia(.75) contrast(.9) blur(.4px); }
+.polaroid .cap { color: #3b2a1b; text-align: center; margin-top: .9cqw; font-size: max(12px, 1.2cqw); }
+#memory .lines { max-width: 44cqw; font-size: max(15px, 1.75cqw); line-height: 2; }
+#memory .lines p { margin: 0 0 .9em; text-shadow: 0 2px 10px rgba(0,0,0,.5); }
+#memory .hint { position: absolute; bottom: 4cqh; right: 4cqw; font: max(11px, .9cqw) var(--font); color: rgba(239,228,204,.55); animation: bob 1.2s infinite; }
+
+/* ---------- 印章獲得 ---------- */
+#banner { position: absolute; inset: 0; z-index: 42; display: grid; place-items: center; pointer-events: none; }
+#banner .band {
+  display: flex; align-items: center; justify-content: center; gap: 3cqw; width: 100%; padding: 4cqh 0;
+  background: linear-gradient(90deg, transparent, rgba(5,6,10,.9) 18%, rgba(5,6,10,.9) 82%, transparent);
+}
+#banner .big {
+  font-weight: 900; font-style: italic; font-size: 6cqw; line-height: 1;
+  background: linear-gradient(180deg, #fff 10%, var(--yellow) 55%, var(--sun) 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 4px 0 rgba(0,0,0,.6));
+}
+#banner .en { font: 1.5cqw var(--display); letter-spacing: .3em; color: #fff; margin-top: .4em; }
+#banner .name { font-size: 1.5cqw; font-weight: 700; color: var(--pink); margin-top: .3em; }
+#banner .stamp-ico {
+  width: 10cqw; height: 10cqw; border-radius: 50%; border: .5cqw solid var(--pink); color: var(--pink);
+  display: grid; place-items: center; box-shadow: inset 0 0 0 .6cqw rgba(255,61,127,.2), 0 0 40px rgba(255,61,127,.5);
+  transform: rotate(-10deg);
+}
+#banner .stamp-ico .ico { width: 55%; height: 55%; }
+#banner.play .band { animation: bandIn 2.8s ease both; }
+#banner.play .stamp-ico { animation: slam .55s .15s cubic-bezier(.2,1.5,.4,1) both; }
+@keyframes bandIn { 0% { opacity: 0; transform: scaleY(.2); } 10% { opacity: 1; transform: none; } 85% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes slam { 0% { transform: scale(3) rotate(10deg); opacity: 0; } 100% { transform: scale(1) rotate(-10deg); opacity: 1; } }
+
+/* ---------- 記憶重置：故障畫面 ---------- */
+#glitch {
+  position: absolute; inset: 0; z-index: 55; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: #020306; color: #fff; animation: glitchBg .2s steps(2) infinite;
+}
+#glitch .g-big { position: relative; font-weight: 900; font-size: 7cqw; letter-spacing: .05em; }
+#glitch .g-big::before, #glitch .g-big::after { content: attr(data-t); position: absolute; inset: 0; }
+#glitch .g-big::before { color: var(--cyan); transform: translate(-.4cqw, 0); clip-path: inset(0 0 55% 0); animation: gl1 .35s steps(3) infinite; mix-blend-mode: screen; }
+#glitch .g-big::after { color: var(--pink); transform: translate(.4cqw, 0); clip-path: inset(50% 0 0 0); animation: gl2 .3s steps(3) infinite; mix-blend-mode: screen; }
+#glitch .g-sub { margin-top: 1.4em; font: 1.4cqw var(--display); letter-spacing: .4em; color: var(--muted); }
+@keyframes gl1 { 0% { clip-path: inset(0 0 70% 0); } 50% { clip-path: inset(30% 0 40% 0); } 100% { clip-path: inset(60% 0 5% 0); } }
+@keyframes gl2 { 0% { clip-path: inset(65% 0 0 0); } 50% { clip-path: inset(10% 0 70% 0); } 100% { clip-path: inset(40% 0 30% 0); } }
+@keyframes glitchBg { 50% { background: #0a0f1a; } }
+
+/* ---------- 載入畫面 ---------- */
+#loader {
+  position: absolute; inset: 0; z-index: 50; padding: 7cqh 6cqw;
+  display: flex; flex-direction: column; justify-content: flex-end;
+  background: #06070b; opacity: 0; pointer-events: none; transition: opacity .4s ease;
+  --accent: var(--pink);
+}
+#loader.show { opacity: 1; pointer-events: auto; }
+#loader .stripes {
+  position: absolute; inset: 0; opacity: .9;
+  background:
+    linear-gradient(115deg, transparent 0 52%, var(--accent) 52% 60%, transparent 60% 63%, color-mix(in srgb, var(--accent) 55%, #000) 63% 66%, transparent 66%),
+    radial-gradient(ellipse at 80% 20%, color-mix(in srgb, var(--accent) 35%, transparent), transparent 60%);
+}
+#loader .num { position: relative; font: 2cqw var(--display); letter-spacing: .3em; color: var(--accent); }
+#loader .title {
+  position: relative; font-weight: 900; font-style: italic; font-size: 7cqw; line-height: 1.05; margin: .1em 0;
+  text-shadow: 0 .4cqw 0 rgba(0,0,0,.6);
+}
+#loader .sub { position: relative; font: 1.8cqw var(--display); letter-spacing: .25em; color: rgba(255,255,255,.65); }
+#loader .tip { position: relative; margin-top: 4cqh; max-width: 60%; font-size: max(12px, 1.15cqw); color: var(--muted); }
+#loader .tip:empty { display: none; }
+#loader .bar { position: relative; margin-top: 2.4cqh; height: 4px; width: 26cqw; background: rgba(255,255,255,.12); }
+#loader .bar i { position: absolute; inset: 0; background: var(--accent); transform-origin: left; transform: scaleX(0); }
+
+/* ---------- 提示訊息 ---------- */
+#toast {
+  position: absolute; left: 50%; top: 7cqh; z-index: 61; transform: translate(-50%, -20px);
+  background: rgba(7,8,12,.94); border: 1px solid var(--line); border-left: 4px solid var(--yellow);
+  padding: .7em 1.3em; font-size: max(13px, 1.1cqw); opacity: 0; pointer-events: none; transition: .3s;
+}
+#toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+#toast a { color: var(--yellow); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+</style>
+<script>
+/* =====================================================================
+ * engine.js — 共用遊戲引擎
+ * ---------------------------------------------------------------------
+ * 一般組員「不需要」修改這個檔案。
+ * 它負責：HUD、對話框、選項、遺物／回憶畫面、集章卡、場景切換、記憶重置。
+ * 場景作者可以用的 API 寫在 README.md 的「場景 API」一節。
+ * ===================================================================== */
+(function () {
+  'use strict';
+
+  /* ---------- 六枚印章（名稱照企劃書） ---------- */
+  const STAMPS = [
+    { n: 1, name: '寵物腳印章',   icon: 'paw' },
+    { n: 2, name: '水滴／葉子章', icon: 'drop' },
+    { n: 3, name: '鑰匙／月亮章', icon: 'moon' },
+    { n: 4, name: '車票／翅膀章', icon: 'ticket' },
+    { n: 5, name: '記憶印章',     icon: 'photo' },
+    { n: 6, name: '齒輪／警告章', icon: 'gear' },
+  ];
+
+  const ICONS = {
+    paw:    '<g fill="currentColor" stroke="none"><circle cx="6.5" cy="9" r="2.1"/><circle cx="10" cy="5.5" r="2.1"/><circle cx="14" cy="5.5" r="2.1"/><circle cx="17.5" cy="9" r="2.1"/><path d="M12 11c-3.2 0-6 3.4-6 5.8 0 1.7 1.3 2.7 2.9 2.7 1.3 0 2-.7 3.1-.7s1.8.7 3.1.7c1.6 0 2.9-1 2.9-2.7 0-2.4-2.8-5.8-6-5.8z"/></g>',
+    drop:   '<path d="M12 3s6 6.8 6 11a6 6 0 0 1-12 0c0-4.2 6-11 6-11z"/><path d="M12 20c0-4 2-6 4.5-7"/>',
+    moon:   '<path d="M16 3.5A8.5 8.5 0 1 0 20.5 16 7 7 0 0 1 16 3.5z"/><circle cx="10" cy="13" r="2.2"/><path d="M11.6 14.6 15 18M13.5 16.5l-1.2 1.2"/>',
+    ticket: '<path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z"/><path d="M14.5 7.5v9" stroke-dasharray="1.6 1.8"/>',
+    photo:  '<rect x="4.5" y="3" width="15" height="18" rx="1"/><rect x="7" y="5.5" width="10" height="9.5"/><path d="M7 13l3-3 2.5 2.5L14 11l3 3"/>',
+    gear:   '<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/><circle cx="12" cy="12" r="6.4"/>',
+  };
+
+  const scenes = {};
+  const state = { stamps: new Set(), relics: [], loop: 1, flags: {}, current: null };
+  const ui = {};
+  let lockDepth = 0;
+  let advance = null;      // 目前「點一下繼續」要執行的函式
+  let preview = null;      // 預覽模式時 = 場景 id
+  let stage = null;
+
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const pad = (n) => String(n).padStart(2, '0');
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const icon = (name, cls) => `<svg class="ico ${cls || ''}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ''}</svg>`;
+
+  function setLock(d) {
+    lockDepth = Math.max(0, lockDepth + d);
+    if (stage) stage.classList.toggle('busy', lockDepth > 0);
+  }
+  async function run(fn) {
+    setLock(1);
+    try { await fn(); } catch (err) { console.error(err); } finally { setLock(-1); }
+  }
+
+  /* ================= UI 建立 ================= */
+  function buildUI() {
+    stage.insertAdjacentHTML('beforeend', `
+      <div id="fx" aria-hidden="true"></div>
+      <div id="hud"><div class="hud-chip"></div><div class="hud-title"></div><div class="hud-obj"></div></div>
+      <button id="cardBtn" type="button" hidden><span class="lbl">集章卡</span><span class="dots"></span></button>
+      <div id="loopTag"></div>
+      <div id="choices"></div>
+      <div id="dialog" hidden><div class="who"></div><div class="text"></div><div class="next">▼</div></div>
+      <div id="timer" hidden><i></i></div>
+      <div id="modal" hidden></div>
+      <div id="memory" hidden>
+        <div class="mem-kick">MEMORY · 過去的回憶</div>
+        <div class="polaroid"><div class="photo"></div><div class="cap"></div></div>
+        <div class="lines"></div>
+        <div class="hint">點擊繼續</div>
+      </div>
+      <div id="banner" hidden></div>
+      <div id="glitch" hidden></div>
+      <div id="eyes" hidden><div class="lid top"></div><div class="lid bot"></div></div>
+      <div id="editPanel" hidden></div>
+      <div id="loader"><div class="stripes"></div><div class="num"></div><div class="title"></div><div class="sub"></div><div class="tip"></div><div class="bar"><i></i></div></div>
+      <div id="toast"></div>
+    `);
+    ['fx', 'hud', 'cardBtn', 'loopTag', 'choices', 'dialog', 'timer', 'modal', 'memory', 'banner', 'glitch', 'loader', 'toast', 'eyes', 'editPanel']
+      .forEach((id) => { ui[id] = document.getElementById(id); });
+    ui.who = ui.dialog.querySelector('.who');
+    ui.text = ui.dialog.querySelector('.text');
+    ui.next = ui.dialog.querySelector('.next');
+
+    ui.cardBtn.addEventListener('click', (e) => { e.stopPropagation(); if (lockDepth === 0) openCard(); });
+
+    // 熱點標籤
+    stage.querySelectorAll('.hotspot').forEach((h) => {
+      if (h.dataset.label && !h.querySelector('.hs-label')) {
+        h.insertAdjacentHTML('beforeend', `<span class="hs-label">${esc(h.dataset.label)}</span>`);
+        h.setAttribute('aria-label', h.dataset.label);
       }
-    }
+      if (!h.type) h.type = 'button';
+    });
 
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--text);
-      font-family: "Noto Serif TC", "PMingLiU", serif;
-      line-height: 1.9;
-      font-size: 17px;
-    }
-    a { color: var(--accent); }
+    renderCard();
+    renderLoop();
+  }
 
-    nav {
-      border-bottom: 1px solid var(--line);
-    }
-    nav .inner {
-      max-width: var(--max); margin: 0 auto; padding: 12px 16px;
-      display: flex; gap: 16px; align-items: center;
-    }
-    nav .brand { font-weight: 700; margin-right: auto; text-decoration: none; color: var(--text); }
-    nav button {
-      font: inherit; font-size: 14px; color: var(--muted);
-      background: none; border: 1px solid var(--line); border-radius: 999px;
-      padding: 4px 14px; cursor: pointer;
-    }
-    nav button:hover { color: var(--accent); border-color: var(--accent); }
+  /* ================= 輸入 ================= */
+  function bindInput() {
+    stage.addEventListener('click', (e) => {
+      if (editing) { editClick(e); return; }
+      if (advance) { advance(); return; }
+      const h = e.target.closest('.hotspot');
+      if (!h || lockDepth > 0) return;
+      const def = scenes[state.current];
+      h.classList.add('seen');
+      if (h.dataset.act) {
+        const fn = def && def.actions && def.actions[h.dataset.act];
+        if (fn) run(() => fn(Game, h));
+        else console.warn(`場景 ${state.current} 沒有定義 actions.${h.dataset.act}`);
+      } else if (h.dataset.say) {
+        const who = h.dataset.who || '';
+        run(() => say(h.dataset.say.split('|').map((t) => ({ who, text: t.trim() }))));
+      } else if (h.dataset.go) {
+        goto(h.dataset.go);
+      }
+    });
+    document.addEventListener('keydown', (e) => {
+      if ((e.key === ' ' || e.key === 'Enter') && advance) { e.preventDefault(); advance(); }
+      if (e.key === 'Escape' && !ui.modal.hidden && ui.modal.dataset.closable) closeModal();
+      if (preview && (e.key === 'e' || e.key === 'E') && !e.ctrlKey && !e.metaKey) toggleEdit();
+    });
+    // 視差：有 data-depth 的圖層會隨滑鼠微微移動；寫實圖片則由鏡頭系統處理
+    stage.addEventListener('pointermove', (e) => {
+      const r = stage.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5;
+      const y = (e.clientY - r.top) / r.height - 0.5;
+      cam.mx = x; cam.my = y;
+      if (dragHs) editDrag(e);
+      const sc = state.current && scenes[state.current] && scenes[state.current].el;
+      if (!sc || sc.classList.contains('photo-on')) return;
+      sc.querySelectorAll('[data-depth]').forEach((l) => {
+        const d = parseFloat(l.dataset.depth) || 0;
+        l.style.transform = `translate(${(-x * d * 2.2).toFixed(2)}%, ${(-y * d * 1.6).toFixed(2)}%)`;
+      });
+    });
+  }
 
-    main { max-width: var(--max); margin: 0 auto; padding: 40px 16px 64px; }
+  /* ================= 打字效果與對話 ================= */
+  function typeInto(node, text, speed) {
+    return new Promise((resolve) => {
+      const chars = Array.from(String(text));
+      let i = 0;
+      node.textContent = '';
+      const finish = () => { clearInterval(timer); node.textContent = chars.join(''); advance = null; resolve(); };
+      const timer = setInterval(() => {
+        i++;
+        node.textContent = chars.slice(0, i).join('');
+        if (i >= chars.length) finish();
+      }, speed || 26);
+      advance = finish;
+    });
+  }
+  function waitClick() {
+    return new Promise((resolve) => { advance = () => { advance = null; resolve(); }; });
+  }
+  function parseLine(line) {
+    if (typeof line !== 'string') return { who: line.who || '', text: line.text || '' };
+    const m = line.match(/^([^:]{1,16})::(.*)$/s);
+    return m ? { who: m[1].trim(), text: m[2].trim() } : { who: '', text: line };
+  }
 
-    .scene-title {
-      color: var(--accent); font-size: 14px; letter-spacing: .2em; margin: 0 0 8px;
+  /** 顯示一句或多句對話。字串可寫成「名字::內容」。 */
+  async function say(lines, opt) {
+    opt = opt || {};
+    if (!Array.isArray(lines)) lines = [lines];
+    ui.dialog.hidden = false;
+    for (const raw of lines) {
+      const { who, text } = parseLine(raw);
+      ui.who.textContent = who;
+      ui.who.hidden = !who;
+      ui.next.style.visibility = 'hidden';
+      await typeInto(ui.text, text);
+      ui.next.style.visibility = 'visible';
+      await waitClick();
     }
-    .story p { margin: 0 0 1.1em; text-indent: 2em; }
-    .story { min-height: 200px; animation: fade .5s ease; }
-    @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    if (!opt.keep) ui.dialog.hidden = true;
+  }
+  function hideDialog() { ui.dialog.hidden = true; }
 
-    .choices { display: grid; gap: 12px; margin-top: 32px; }
-    .choice {
-      font: inherit; text-align: left; color: var(--text);
-      background: var(--surface); border: 1px solid var(--line);
-      border-radius: 10px; padding: 14px 18px; cursor: pointer;
-      transition: border-color .2s, transform .2s;
-    }
-    .choice:hover, .choice:focus-visible {
-      border-color: var(--accent); transform: translateX(4px); outline: none;
-    }
-    .choice::before { content: "▸ "; color: var(--accent); }
+  /**
+   * 顯示選項。options：['A','B'] 或 [{label, value, danger}]
+   * opt.prompt：同時在對話框顯示的問題；opt.who：說話者
+   * opt.timeout：毫秒，時間到會回傳 null
+   */
+  function choose(options, opt) {
+    opt = opt || {};
+    return new Promise((resolve) => {
+      if (opt.prompt) {
+        const { who, text } = parseLine(opt.prompt);
+        ui.dialog.hidden = false;
+        ui.who.textContent = opt.who || who; ui.who.hidden = !(opt.who || who);
+        ui.text.textContent = text;
+        ui.next.style.visibility = 'hidden';
+      }
+      ui.choices.innerHTML = '';
+      let tId = null;
+      const done = (v) => {
+        clearTimeout(tId);
+        ui.choices.classList.remove('show');
+        ui.choices.innerHTML = '';
+        ui.timer.hidden = true;
+        if (opt.prompt) hideDialog();
+        resolve(v);
+      };
+      options.forEach((o) => {
+        const c = typeof o === 'string' ? { label: o, value: o } : o;
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'choice' + (c.danger ? ' danger' : '');
+        b.innerHTML = `<span>${esc(c.label)}</span>`;
+        b.addEventListener('click', (e) => { e.stopPropagation(); done(c.value !== undefined ? c.value : c.label); });
+        ui.choices.appendChild(b);
+      });
+      ui.choices.classList.add('show');
+      if (opt.timeout) {
+        ui.timer.hidden = false;
+        const bar = ui.timer.querySelector('i');
+        bar.style.transition = 'none'; bar.style.transform = 'scaleX(1)';
+        void bar.offsetWidth;
+        bar.style.transition = `transform ${opt.timeout}ms linear`; bar.style.transform = 'scaleX(0)';
+        tId = setTimeout(() => done(null), opt.timeout);
+      }
+    });
+  }
 
-    .ending {
-      text-align: center; margin-top: 36px; padding: 24px;
-      border-top: 1px solid var(--line);
-    }
-    .ending .label { color: var(--accent); letter-spacing: .3em; }
-    .ending .name { font-size: 22px; font-weight: 700; margin: 4px 0 16px; }
+  /* ================= 視窗（Modal） ================= */
+  function modal(html, closable) {
+    return new Promise((resolve) => {
+      ui.modal.innerHTML = `<div class="panel">${html}</div>`;
+      ui.modal.hidden = false;
+      ui.modal.dataset.closable = closable ? '1' : '';
+      const close = () => { closeModal(); resolve(); };
+      ui.modal._close = close;
+      ui.modal.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); close(); }));
+      ui.modal.onclick = (e) => { e.stopPropagation(); if (closable && e.target === ui.modal) close(); };
+    });
+  }
+  function closeModal() { ui.modal.hidden = true; ui.modal.innerHTML = ''; }
 
-    .path { color: var(--muted); font-size: 13px; margin-top: 40px; }
-  </style>
+  /* ================= 遺物與回憶 ================= */
+  /**
+   * 撿起遺物 → 看見過去。
+   * r = { name, desc, emoji, memory: ['第一句', '第二句'] }
+   */
+  // 遺物圖：有 img 就用寫實照片，圖片不存在時退回 emoji
+  function relicArt(r) {
+    const fb = esc(r.emoji || '✦');
+    return r.img ? `<img class="relic-img" src="${esc(r.img)}" alt="" data-fallback="${fb}">` : (r.art || fb);
+  }
+  function fixArt(root) {
+    root.querySelectorAll('img[data-fallback]').forEach((i) => {
+      const swap = () => i.replaceWith(document.createTextNode(i.dataset.fallback));
+      if (i.complete && !i.naturalWidth) swap(); else i.onerror = swap;
+    });
+  }
+  async function relic(r) {
+    const shown = modal(`
+      <div class="relic">
+        <div class="kicker">發現遺物 · RELIC FOUND</div>
+        <div class="relic-art">${relicArt(r)}</div>
+        <h3>${esc(r.name)}</h3>
+        ${r.desc ? `<p>${esc(r.desc)}</p>` : ''}
+        <button class="btn" type="button" data-close>觸碰它，看見過去</button>
+      </div>`);
+    fixArt(ui.modal);
+    await shown;
+    await memory(r);
+    if (!state.relics.includes(r.name)) state.relics.push(r.name);
+    renderCard();
+  }
+  async function memory(r) {
+    const m = ui.memory;
+    m.querySelector('.photo').innerHTML = relicArt(r);
+    fixArt(m);
+    m.querySelector('.cap').textContent = r.name || '';
+    const box = m.querySelector('.lines');
+    box.innerHTML = '';
+    m.hidden = false;
+    m.classList.remove('out');
+    await wait(700);
+    for (const line of r.memory || []) {
+      const p = document.createElement('p');
+      box.appendChild(p);
+      await typeInto(p, line, 34);
+      await waitClick();
+    }
+    m.classList.add('out');
+    await wait(600);
+    m.hidden = true;
+  }
+
+  /* ================= 印章 ================= */
+  async function stamp(n) {
+    const s = STAMPS[n - 1];
+    if (!s || state.stamps.has(n)) return;
+    state.stamps.add(n);
+    state.flags.hasCard = true;
+    renderCard();
+    ui.banner.innerHTML = `
+      <div class="band">
+        <div class="stamp-ico">${icon(s.icon)}</div>
+        <div class="txt">
+          <div class="big">印章獲得</div>
+          <div class="en">STAMP ACQUIRED &nbsp;·&nbsp; ${state.stamps.size} / 6</div>
+          <div class="name">第 ${n} 枚 · ${esc(s.name)}</div>
+        </div>
+      </div>`;
+    ui.banner.hidden = false;
+    ui.banner.classList.remove('play'); void ui.banner.offsetWidth; ui.banner.classList.add('play');
+    await wait(2800);
+    ui.banner.hidden = true;
+  }
+  function renderCard() {
+    if (!ui.cardBtn) return;
+    ui.cardBtn.hidden = !state.flags.hasCard;
+    ui.cardBtn.querySelector('.dots').innerHTML = STAMPS.map((s) => `<i class="${state.stamps.has(s.n) ? 'on' : ''}"></i>`).join('');
+  }
+  function openCard() {
+    const slots = STAMPS.map((s) => `
+      <div class="slot ${state.stamps.has(s.n) ? 'on' : ''}">
+        ${icon(s.icon)}<span class="nm">${s.n}. ${esc(s.name)}</span>
+      </div>`).join('');
+    const relics = state.relics.length
+      ? state.relics.map((r) => `<li>${esc(r)}</li>`).join('')
+      : '<li class="empty">還沒有撿到任何遺物</li>';
+    modal(`
+      <div class="card">
+        <div class="kicker">STAMP CARD · LOOP ${pad(state.loop)}</div>
+        <h3>集章卡</h3>
+        <div class="card-grid">${slots}</div>
+        <div class="kicker" style="margin-top:2.4em">RELICS · 撿到的過去</div>
+        <ul class="relic-list">${relics}</ul>
+        <button class="btn ghost" type="button" data-close>關閉</button>
+      </div>`, true);
+  }
+  function giveCard() { state.flags.hasCard = true; renderCard(); }
+  function renderLoop() { if (ui.loopTag) ui.loopTag.textContent = `LOOP ${pad(state.loop)}`; }
+
+  /* ================= HUD ================= */
+  function setHud(def) {
+    ui.hud.querySelector('.hud-chip').textContent = def.num || '';
+    ui.hud.querySelector('.hud-title').textContent = def.title || '';
+    objective(def.objective || '');
+    ui.hud.hidden = !!def.noHud;
+    ui.loopTag.hidden = !!def.noHud;
+    ui.cardBtn.hidden = !!def.noHud || !state.flags.hasCard;
+  }
+  function objective(text) {
+    const o = ui.hud.querySelector('.hud-obj');
+    o.textContent = text ? `目標：${text}` : '';
+    o.classList.remove('pulse'); void o.offsetWidth; if (text) o.classList.add('pulse');
+  }
+
+  /* ================= 場景 ================= */
+  function scene(id, def) {
+    def.id = id;
+    if (!def.num) {
+      const m = id.match(/^s(\d+)$/);
+      def.num = m ? `SCENE ${pad(m[1])}` : '';
+    }
+    scenes[id] = def;
+  }
+
+  async function goto(id, opts) {
+    opts = opts || {};
+    const def = scenes[id];
+    if (!def) return missing(id);
+    def.el = def.el || document.getElementById(id);
+    setLock(1);
+    try {
+      hideDialog();
+      if (!opts.fast) { showLoader(def, opts); await wait(420); }
+      const prev = state.current && scenes[state.current];
+      if (prev && prev.el) { prev.el.classList.remove('active'); if (prev.leave) prev.leave(Game); }
+      state.current = id;
+      def.el.classList.add('active');
+      def.el.querySelectorAll('[data-lock]').forEach((n) => n.classList.remove('unlocked'));
+      def.el.querySelectorAll('.hotspot.seen').forEach((n) => n.classList.remove('seen'));
+      def.el.querySelectorAll('.view').forEach((v, i) => v.classList.toggle('active', i === 0));
+      refreshPhoto(def.el);
+      cam.x = cam.y = cam.tx = cam.ty = 0; cam.lockUntil = 0;
+      blur(0, 10);
+      setHud(def);
+      const closed = typeof def.eyesClosed === 'function' ? def.eyesClosed(opts) : def.eyesClosed;
+      if (closed) { eyes(0, 0); blur(20, 0); }
+      if (!opts.fast) { await wait(opts.loaderTime || 1300); ui.loader.classList.remove('show'); await wait(350); }
+    } finally { setLock(-1); }
+    if (def.enter) run(() => def.enter(Game, opts));
+  }
+
+  function showLoader(def, opts) {
+    const L = ui.loader;
+    L.style.setProperty('--accent', def.color || '#ff3d7f');
+    L.querySelector('.num').textContent = opts.loaderNum || def.num || '';
+    L.querySelector('.title').textContent = opts.loaderTitle || def.title || '';
+    L.querySelector('.sub').textContent = opts.loaderSub || def.en || '';
+    L.querySelector('.tip').textContent = def.tip ? `提示　${def.tip}` : '';
+    const bar = L.querySelector('.bar i');
+    bar.style.transition = 'none'; bar.style.transform = 'scaleX(0)';
+    L.classList.add('show');
+    void bar.offsetWidth;
+    bar.style.transition = `transform ${(opts.loaderTime || 1300) + 300}ms cubic-bezier(.3,.6,.3,1)`;
+    bar.style.transform = 'scaleX(1)';
+  }
+
+  function missing(id) {
+    if (preview) {
+      toast(`預覽模式：下一站是「${id}」。<a href="../game.html">打開完整的 game.html</a>`, 6000);
+    } else {
+      toast(`找不到場景「${id}」`, 4000);
+      console.error('找不到場景', id);
+    }
+  }
+
+  function unlock(name) {
+    const sc = scenes[state.current] && scenes[state.current].el;
+    if (sc) sc.querySelectorAll(`[data-lock="${name}"]`).forEach((n) => n.classList.add('unlocked'));
+  }
+  function relock(name) {
+    const sc = scenes[state.current] && scenes[state.current].el;
+    if (sc) sc.querySelectorAll(`[data-lock="${name}"]`).forEach((n) => n.classList.remove('unlocked'));
+  }
+
+  /* ================= 記憶重置（Loop） ================= */
+  async function resetLoop(opts) {
+    opts = opts || {};
+    setLock(1);
+    try {
+      hideDialog();
+      const big = opts.title || '記憶已上傳';
+      const sub = opts.sub || 'MEMORY UPLOADED · SYSTEM RESET';
+      ui.glitch.innerHTML = `<div class="g-big" data-t="${esc(big)}">${esc(big)}</div><div class="g-sub">${esc(sub)}</div>`;
+      ui.glitch.hidden = false;
+      await wait(opts.duration || 3000);
+      state.stamps.clear();
+      state.relics = [];
+      state.flags = {};
+      state.loop += 1;
+      renderCard(); renderLoop();
+      ui.glitch.hidden = true;
+    } finally { setLock(-1); }
+    await goto(opts.to || 's0', { mode: 'wake', loaderNum: `LOOP ${pad(state.loop)}` });
+  }
+
+  /* ================= 寫實鏡頭（第一人稱） =================
+   * 場景裡的 <div class="view"><img class="photo" src="../assets/xxx.jpg"> … 熱點 … </div>
+   * 圖片載入成功 → 隱藏插圖，改用寫實照片，並啟動：
+   *   滑鼠轉頭環顧、呼吸晃動、看向指定位置、眨眼、模糊。
+   * 圖片不存在 → 自動退回原本的 SVG 插圖，遊戲照樣能玩。
+   */
+  const cam = { mx: 0, my: 0, x: 0, y: 0, lockUntil: 0, tx: 0, ty: 0 };
+
+  function setupViews() {
+    stage.querySelectorAll('.scene').forEach((sc) => {
+      const views = sc.querySelectorAll('.view');
+      views.forEach((v, i) => {
+        if (!v.dataset.name) v.dataset.name = 'main';
+        v.classList.toggle('active', i === 0);
+        const img = v.querySelector('img.photo');
+        if (!img) return;
+        const ok = () => { v._ratio = img.naturalWidth / img.naturalHeight; v.classList.add('has-photo'); layoutView(v); refreshPhoto(sc); };
+        if (img.complete && img.naturalWidth) ok();
+        else { img.addEventListener('load', ok); img.addEventListener('error', () => v.classList.add('no-photo')); }
+      });
+    });
+    if (window.ResizeObserver) new ResizeObserver(() => stage.querySelectorAll('.view.has-photo').forEach(layoutView)).observe(stage);
+    requestAnimationFrame(tick);
+  }
+  function refreshPhoto(sc) {
+    const v = sc.querySelector('.view.active');
+    sc.classList.toggle('photo-on', !!(v && v.classList.contains('has-photo')));
+  }
+  function layoutView(v) {
+    const sw = stage.clientWidth, sh = stage.clientHeight;
+    const over = parseFloat(v.dataset.overscan || '1.14');
+    let w = sw * over, h = w / v._ratio;
+    if (h < sh * over) { h = sh * over; w = h * v._ratio; }
+    v._w = w; v._h = h;
+    v.style.width = w + 'px'; v.style.height = h + 'px';
+  }
+  function activeView() {
+    const sc = state.current && scenes[state.current] && scenes[state.current].el;
+    return sc ? sc.querySelector('.view.active.has-photo') : null;
+  }
+  function tick(t) {
+    requestAnimationFrame(tick);
+    const v = activeView();
+    if (!v || !v._w) return;
+    const rx = Math.max(0, (v._w - stage.clientWidth) / 2);
+    const ry = Math.max(0, (v._h - stage.clientHeight) / 2);
+    if (performance.now() > cam.lockUntil && !editing) {
+      cam.tx = -cam.mx * 2 * rx * 0.92;
+      cam.ty = -cam.my * 2 * ry * 0.8;
+    }
+    const ease = performance.now() < cam.lockUntil ? 0.035 : 0.05;
+    cam.x += (cam.tx - cam.x) * ease;
+    cam.y += (cam.ty - cam.y) * ease;
+    const motion = v.dataset.motion || 'breath';
+    let bx = 0, by = 0, rot = 0, sc = 1;
+    if (motion !== 'none' && !editing) {
+      bx = Math.sin(t / 1900) * 3;
+      by = Math.sin(t / 1350) * 4;
+      rot = Math.sin(t / 2600) * 0.22;
+      sc = 1 + Math.sin(t / 4200) * 0.006;
+      if (motion === 'car') { bx += Math.sin(t / 90) * 0.8; by += Math.sin(t / 70) * 1.2 + Math.sin(t / 900) * 5; rot += Math.sin(t / 1100) * 0.5; }
+      if (motion === 'lying') { rot += -3 + Math.sin(t / 3000) * 0.6; sc += 0.02; }
+    }
+    const x = Math.max(-rx, Math.min(rx, cam.x)) + bx;
+    const y = Math.max(-ry, Math.min(ry, cam.y)) + by;
+    v.style.transform = `translate(calc(-50% + ${x.toFixed(1)}px), calc(-50% + ${y.toFixed(1)}px)) rotate(${rot.toFixed(3)}deg) scale(${sc.toFixed(4)})`;
+  }
+  /** 讓鏡頭看向圖片上的某一點（百分比），ms 毫秒內不受滑鼠影響 */
+  function look(px, py, ms) {
+    const v = activeView();
+    if (!v) return wait(ms || 0);
+    cam.tx = (0.5 - px / 100) * v._w;
+    cam.ty = (0.5 - py / 100) * v._h;
+    cam.lockUntil = performance.now() + (ms || 1800);
+    return wait(ms || 1800);
+  }
+  /** 切換同一場景裡的另一個畫面（例如：躺著 → 坐起來） */
+  async function view(name, opts) {
+    opts = opts || {};
+    const sc = scenes[state.current] && scenes[state.current].el;
+    if (!sc) return;
+    const next = sc.querySelector(`.view[data-name="${name}"]`);
+    if (!next) return;
+    const ms = opts.ms || 900;
+    blur(opts.blur == null ? 14 : opts.blur, ms / 2);
+    await wait(ms / 2);
+    sc.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', v === next));
+    refreshPhoto(sc);
+    if (opts.from === 'up' && next._h) { cam.y = next._h * 0.18; }
+    cam.tx = 0; cam.ty = 0; cam.lockUntil = performance.now() + ms * 1.6;
+    blur(0, ms);
+    await wait(ms);
+  }
+  function hasPhoto(name) {
+    const sc = scenes[state.current] && scenes[state.current].el;
+    const v = sc && sc.querySelector(`.view[data-name="${name || 'main'}"]`);
+    return !!(v && v.classList.contains('has-photo'));
+  }
+  /** 畫面模糊（像剛睡醒、暈眩） */
+  function blur(px, ms) {
+    stage.style.setProperty('--blur-ms', (ms || 600) + 'ms');
+    stage.style.setProperty('--blur', (px || 0) + 'px');
+    return wait(ms || 600);
+  }
+  /** 眼皮：0 = 閉上、1 = 完全睜開 */
+  function eyes(open, ms) {
+    ms = ms == null ? 1200 : ms;
+    const e = ui.eyes;
+    e.hidden = false;
+    e.style.setProperty('--lid-ms', ms + 'ms');
+    void e.offsetWidth;
+    e.style.setProperty('--open', String(Math.max(0, Math.min(1, open))));
+    return wait(ms).then(() => { if (open >= 1) e.hidden = true; });
+  }
+  async function blink(times) {
+    for (let i = 0; i < (times || 1); i++) { await eyes(0, 140); await eyes(1, 220); }
+  }
+
+  /* ================= 熱點位置編輯器（預覽模式按 E） ================= */
+  let editing = false;
+  let dragHs = null;
+  function toggleEdit() {
+    editing = !editing;
+    stage.classList.toggle('editing', editing);
+    ui.editPanel.hidden = !editing;
+    if (editing) { renderEditPanel(); toast('編輯模式：拖曳圓圈調整位置，下面的文字可以複製貼回場景檔。再按 E 結束。', 5000); }
+  }
+  function hsParent(h) { return h.closest('.view') || h.closest('.scene'); }
+  function editPercent(e, parent) {
+    const r = parent.getBoundingClientRect();
+    return { x: ((e.clientX - r.left) / r.width * 100).toFixed(1), y: ((e.clientY - r.top) / r.height * 100).toFixed(1) };
+  }
+  function editClick(e) {
+    const sc = scenes[state.current] && scenes[state.current].el;
+    if (!sc) return;
+    const parent = sc.querySelector('.view.active') || sc;
+    const p = editPercent(e, parent);
+    toast(`這個位置：left:${p.x}%;top:${p.y}%`, 4000);
+  }
+  function editDrag(e) {
+    const p = editPercent(e, hsParent(dragHs));
+    dragHs.style.left = p.x + '%';
+    dragHs.style.top = p.y + '%';
+  }
+  function renderEditPanel() {
+    const sc = scenes[state.current] && scenes[state.current].el;
+    if (!sc) return;
+    const v = sc.querySelector('.view.active');
+    const list = [...(v || sc).querySelectorAll('.hotspot')];
+    ui.editPanel.innerHTML = `<b>熱點位置（${v ? '畫面：' + v.dataset.name : ''}）</b>` +
+      list.map((h) => `<div>${esc(h.dataset.label || h.dataset.act || '?')}　<code>style="left:${h.style.left};top:${h.style.top}"</code></div>`).join('');
+  }
+  document.addEventListener('pointerdown', (e) => {
+    if (!editing) return;
+    const h = e.target.closest('.hotspot');
+    if (h) { dragHs = h; h.classList.add('unlocked'); e.preventDefault(); }
+  });
+  document.addEventListener('pointerup', () => { if (dragHs) { dragHs = null; renderEditPanel(); } });
+
+  /* ================= 小工具 ================= */
+  let toastTimer = null;
+  function toast(html, ms) {
+    ui.toast.innerHTML = html;
+    ui.toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => ui.toast.classList.remove('show'), ms || 2600);
+  }
+  function shake() { stage.classList.remove('shake'); void stage.offsetWidth; stage.classList.add('shake'); }
+  function flash(color) {
+    ui.fx.style.setProperty('--flash', color || '#fff');
+    ui.fx.classList.remove('flash'); void ui.fx.offsetWidth; ui.fx.classList.add('flash');
+  }
+
+  /* ================= 啟動 ================= */
+  function start() {
+    stage = document.getElementById('stage');
+    if (!stage) { console.error('找不到 #stage'); return; }
+    preview = document.body.dataset.preview || null;
+    buildUI();
+    bindInput();
+    setupViews();
+    if (preview) {
+      state.flags.hasCard = true;
+      renderCard();
+      stage.insertAdjacentHTML('beforeend', `<div id="previewTag">預覽模式 · 只有這個場景　<a href="../game.html">打開完整遊戲 →</a></div>`);
+    }
+    // 預覽時可在網址後加 #模式 來測試，例如 s0-home.html#final
+    const mode = (preview && location.hash.slice(1)) || 'wake';
+    goto(preview || 's0', { mode });
+  }
+
+  const Game = {
+    scene, goto, say, choose, relic, stamp, objective, unlock, relock,
+    toast, wait, shake, flash, resetLoop, modal, closeModal, hideDialog, giveCard, openCard,
+    look, view, hasPhoto, blur, eyes, blink,
+    hasStamp: (n) => state.stamps.has(n),
+    get stampCount() { return state.stamps.size; },
+    get loop() { return state.loop; },
+    get flags() { return state.flags; },
+    get isPreview() { return !!preview; },
+    state, STAMPS,
+  };
+  window.Game = Game;
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+})();
+
+</script>
 </head>
 <body>
+<div id="stage">
 
-  <nav>
-    <div class="inner">
-      <a class="brand" href="index.html">← 小說文類 · 第一組</a>
-      <button id="restart" type="button">重新開始</button>
-    </div>
-  </nav>
+<!-- ======== 來自 scenes/s0-home.html ======== -->
+<!-- =================================================================
+  場景 0：家裡（開場 ＆ 最終結局）｜負責：組員 1
+  - 開場：醒來 → 拿到空白集章卡 → 走出家門 → 場景 1
+  - 最終提問（從場景 6 逃出後回來）：「你想要這樣的世界嗎？」
+      想   → 畫面重置，回到家裡重新醒來
+      不想 → 轉場到「美麗世界」（下面的 #end）
+  文字都可以直接改；有 ✏️ 的地方是最常需要改的。
+================================================================== -->
+<section class="scene" id="s0">
+  <!-- 窗外的天空與城市（會隨滑鼠移動，有景深感） -->
+  <div class="layer" data-depth="1.2">
+    <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="s0-sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#1d1444"/><stop offset=".45" stop-color="#a3326e"/>
+          <stop offset=".72" stop-color="#ff7a4d"/><stop offset="1" stop-color="#ffc47c"/>
+        </linearGradient>
+        <radialGradient id="s0-sun"><stop offset="0" stop-color="#fff4d6"/><stop offset=".35" stop-color="#ffd08a"/><stop offset="1" stop-color="#ff8a3d" stop-opacity="0"/></radialGradient>
+        <pattern id="s0-win" width="18" height="22" patternUnits="userSpaceOnUse"><rect width="18" height="22" fill="#2a1840"/><rect x="4" y="5" width="7" height="9" fill="#ffb36b" opacity=".55"/></pattern>
+        <pattern id="s0-win2" width="14" height="18" patternUnits="userSpaceOnUse"><rect width="14" height="18" fill="#170d29"/><rect x="3" y="4" width="5" height="7" fill="#29e0ff" opacity=".45"/></pattern>
+      </defs>
+      <rect width="1600" height="900" fill="url(#s0-sky)"/>
+      <circle cx="860" cy="560" r="260" fill="url(#s0-sun)"/>
+      <circle cx="860" cy="560" r="70" fill="#fff1cf"/>
+      <!-- 遠方大樓 -->
+      <g fill="#6b2f68" opacity=".75">
+        <path d="M380 620V420h40v-60h30v60h50V330h18l10-50 10 50h18v290zM560 620V380h70v240zM650 620V300l40-40 40 40v320zM760 620V450h90v170zM1000 620V340h60v-50h20v50h40v280zM1140 620V420h80v200z"/>
+      </g>
+      <!-- 中景大樓（有窗戶燈） -->
+      <g>
+        <path d="M400 640V470h110v170z" fill="url(#s0-win)"/>
+        <path d="M540 640V360l30-30h60l30 30v280z" fill="url(#s0-win2)"/>
+        <path d="M700 640V420h130v220z" fill="url(#s0-win)"/>
+        <path d="M940 640V250h24V180h12v70h24v390z" fill="url(#s0-win2)"/>
+        <path d="M1040 640V400h150v240z" fill="url(#s0-win)"/>
+        <path d="M1160 640V330h60v310z" fill="url(#s0-win2)"/>
+        <rect x="946" y="300" width="48" height="6" fill="#ff3d7f"/>
+        <rect x="946" y="330" width="48" height="3" fill="#ff3d7f" opacity=".6"/>
+      </g>
+      <!-- 空中的飛天車流 -->
+      <g class="s0-traffic">
+        <rect x="0" y="250" width="16" height="4" rx="2" fill="#fff"/><rect x="120" y="262" width="12" height="3" rx="2" fill="#ffd23f"/>
+        <rect x="260" y="246" width="14" height="4" rx="2" fill="#fff"/><rect x="420" y="258" width="12" height="3" rx="2" fill="#28e1ff"/>
+      </g>
+      <g class="s0-traffic slow">
+        <rect x="0" y="200" width="10" height="3" rx="1.5" fill="#ff3d7f"/><rect x="200" y="206" width="10" height="3" rx="1.5" fill="#fff"/>
+        <rect x="380" y="198" width="10" height="3" rx="1.5" fill="#28e1ff"/>
+      </g>
+    </svg>
+  </div>
 
-  <main>
-    <p class="scene-title" id="title"></p>
-    <div class="story" id="story"></div>
-    <div class="choices" id="choices"></div>
-    <p class="path" id="path"></p>
-  </main>
+  <!-- 房間（前景） -->
+  <div class="layer s0-room" data-depth=".25">
+    <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="s0-wall" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#121729"/><stop offset=".5" stop-color="#2a2340"/><stop offset="1" stop-color="#121729"/>
+        </linearGradient>
+        <radialGradient id="s0-glow" cx=".5" cy=".4" r=".6"><stop offset="0" stop-color="#ff8a5a" stop-opacity=".35"/><stop offset="1" stop-color="#ff8a5a" stop-opacity="0"/></radialGradient>
+        <linearGradient id="s0-floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#241f36"/><stop offset="1" stop-color="#0b0c15"/></linearGradient>
+        <linearGradient id="s0-blanket" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7aa2"/><stop offset="1" stop-color="#6b3f8f"/></linearGradient>
+      </defs>
+      <!-- 牆（中間挖一個窗） -->
+      <path fill-rule="evenodd" fill="url(#s0-wall)" d="M0 0H1600V900H0Z M400 90H1220V600H400Z"/>
+      <rect width="1600" height="900" fill="url(#s0-glow)"/>
+      <!-- 窗框 -->
+      <g fill="none" stroke="#0b0e19" stroke-width="16">
+        <rect x="400" y="90" width="820" height="510"/><path d="M673 90v510M946 90v510M400 430h820"/>
+      </g>
+      <polygon points="450,110 560,110 470,420 420,420" fill="#fff" opacity=".06"/>
+      <polygon points="1000,110 1060,110 980,420 950,420" fill="#fff" opacity=".05"/>
+      <!-- 地板與晨光 -->
+      <rect y="690" width="1600" height="210" fill="url(#s0-floor)"/>
+      <polygon points="430,700 1190,700 1400,900 260,900" fill="#ff9b5c" opacity=".16"/>
+      <!-- 牆上螢幕 -->
+      <rect x="60" y="160" width="290" height="210" rx="10" fill="#08131f" stroke="#28e1ff" stroke-opacity=".6" stroke-width="3"/>
+      <rect x="60" y="160" width="290" height="210" rx="10" fill="#28e1ff" opacity=".05"/>
+      <!-- 床 -->
+      <rect x="30" y="640" width="540" height="110" rx="14" fill="#1a2035"/>
+      <rect x="30" y="748" width="540" height="4" fill="#28e1ff" opacity=".8"/>
+      <rect x="30" y="590" width="540" height="70" rx="20" fill="#d8d2e8"/>
+      <path d="M180 600c80-20 250-30 390 0v60H180z" fill="url(#s0-blanket)"/>
+      <ellipse cx="100" cy="600" rx="62" ry="24" fill="#f1ecf8"/>
+      <!-- 床頭櫃 + 集章卡 -->
+      <rect x="600" y="650" width="150" height="100" rx="8" fill="#1f2640"/>
+      <rect x="600" y="650" width="150" height="8" fill="#2f3a5e"/>
+      <g class="s0-card"><rect x="640" y="634" width="64" height="16" rx="2" fill="#fff5f8"/><rect x="644" y="638" width="10" height="8" rx="4" fill="none" stroke="#ff3d7f" stroke-width="1.5"/></g>
+      <!-- 門 -->
+      <rect x="1290" y="200" width="220" height="560" fill="#0d111c"/>
+      <rect x="1290" y="200" width="220" height="560" fill="none" stroke="#ff3d7f" stroke-width="4" class="s0-doorglow"/>
+      <rect x="1315" y="230" width="170" height="500" fill="#151a2a"/>
+      <rect x="1470" y="470" width="6" height="40" rx="3" fill="#ffd23f"/>
+      <!-- 牆上時鐘 -->
+      <text x="1400" y="160" text-anchor="middle" font-family="Anton, sans-serif" font-size="48" fill="#ff3d7f" opacity=".85" letter-spacing="4">06:59</text>
+    </svg>
+  </div>
 
-  <script>
-    /*
-     * 故事資料：每個場景有 title、text（段落陣列）、choices（選項）。
-     * 選項的 to 指向下一個場景的 id。
-     * 結局場景不放 choices，改放 ending: "結局名稱"。
-     * 直接改這裡的內容就能換成你們自己的故事。
-     */
-    const STORY = {
-      start: {
-        title: "序章",
-        text: [
-          "雨下了整整三天。你在舊書店的角落找到一本沒有書名的小說，扉頁上只寫著一行字：「讀到最後的人，會成為下一個作者。」",
-          "店主不在櫃檯，門口的風鈴卻響了。"
-        ],
-        choices: [
-          { label: "翻開第一頁", to: "read" },
-          { label: "回頭看是誰進來了", to: "door" }
-        ]
-      },
-      read: {
-        title: "第一章",
-        text: [
-          "第一頁寫的是你今天早上的事——連你打翻咖啡都寫得一清二楚。",
-          "再往後翻，字跡逐漸模糊，最後幾頁是空白的。"
-        ],
-        choices: [
-          { label: "拿起筆，在空白頁上寫字", to: "write" },
-          { label: "把書闔上，放回書架", to: "leave" }
-        ]
-      },
-      door: {
-        title: "第一章",
-        text: [
-          "門口站著一個撐黑傘的人，傘沿壓得很低，看不清臉。",
-          "「那本書，」對方說，「你還沒讀吧？」"
-        ],
-        choices: [
-          { label: "「還沒，這是你的書嗎？」", to: "stranger" },
-          { label: "抱著書從後門離開", to: "leave" }
-        ]
-      },
-      stranger: {
-        title: "第二章",
-        text: [
-          "對方收起傘。那張臉，和你每天在鏡子裡看到的一模一樣，只是老了許多。",
-          "「我寫到這裡就寫不下去了，」他把筆遞給你，「接下來交給你。」"
-        ],
-        choices: [
-          { label: "接過筆", to: "write" }
-        ]
-      },
-      write: {
-        title: "終章",
-        text: [
-          "你寫下第一個字，窗外的雨就停了。",
-          "你這才明白：你一直以為自己是讀者，其實你從來都是這個故事的作者。"
-        ],
-        ending: "作者"
-      },
-      leave: {
-        title: "終章",
-        text: [
-          "你走出書店，雨還在下。",
-          "回家路上，你總覺得有人在你背後，把你走的每一步都寫了下來。"
-        ],
-        ending: "讀者"
-      }
-    };
+  <!-- 牆上新聞螢幕（HTML，方便改字） -->
+  <div class="s0-screen svg-only" aria-hidden="true">
+    <div class="s0-screen-head">CITY NEWS · 城市快訊</div>
+    <div class="s0-ticker"><div class="s0-ticker-in">
+      <!-- 🥚 彩蛋：每則新聞都偷偷對應一篇課堂文本 -->
+      <p>Data Earth 平台將於年底停止服務，舊型數位寵物請盡速移轉</p>
+      <p>Remem 生活記錄 v9 上線：「從此不會再記錯任何一件事」</p>
+      <p>某台 NDR 系列家用機器人出現異常：堅持要自己雕刻木頭</p>
+      <p>往龍山方向的列車今日照常發車，請旅客準時搭乘</p>
+      <p>神秘工作室 Omega 本週再推三部爆紅影集，創作者身分仍成謎</p>
+      <p>中央空調系統提醒您：為了您的健康，請勿自行開窗</p>
+    </div></div>
+  </div>
 
-    const $title = document.getElementById("title");
-    const $story = document.getElementById("story");
-    const $choices = document.getElementById("choices");
-    const $path = document.getElementById("path");
-    let history = [];
+  <!-- 最終提問用的畫面 -->
+  <div class="s0-question" aria-live="polite">
+    <div class="s0-q-kick">FINAL QUESTION</div>
+    <div class="s0-q-text">你想要這樣的世界嗎？</div>
+  </div>
 
-    function render(id) {
-      const scene = STORY[id];
-      history.push(scene.title);
+  <!-- 📷 寫實畫面 1：躺在床上，看著天花板（assets/s0-wake.jpg） -->
+  <div class="view" data-name="wake" data-motion="lying">
+    <img class="photo" src="assets/s0-wake.jpg" alt="">
+  </div>
 
-      $title.textContent = scene.title;
-      $story.innerHTML = "";
-      $story.style.animation = "none";
-      void $story.offsetWidth;          // 重新觸發淡入動畫
-      $story.style.animation = "";
-      scene.text.forEach(t => {
-        const p = document.createElement("p");
-        p.textContent = t;
-        $story.appendChild(p);
-      });
+  <!-- 📷 寫實畫面 2：坐起來，看見整個房間（assets/s0-room.jpg）
+       換成照片後，請在預覽模式按 E，把圓圈拖到照片上對應的東西 -->
+  <div class="view" data-name="room">
+    <img class="photo" src="assets/s0-room.jpg" alt="">
+    <button class="hotspot" style="left:12.8%;top:29%" data-label="新聞螢幕"
+      data-say="牆上的新聞螢幕不停地捲動。|每一則都很重要，又好像每一則都跟你沒什麼關係。"></button>
+    <button class="hotspot" style="left:50.6%;top:33%" data-label="窗外"
+      data-say="整座城市在晨光裡閃閃發亮。|天空中的飛天車排成整齊的隊伍，一台也沒有脫隊。"></button>
+    <button class="hotspot" style="left:20%;top:66%" data-label="床"
+      data-say="你剛剛躺著的床。|床單的觸感很陌生。"></button>
+    <button class="hotspot relic" style="left:42%;top:69%" data-label="空白的卡片" data-act="takeCard" data-lock="card"></button>
+    <button class="hotspot exit" style="left:87.5%;top:53%" data-label="走出家門" data-act="leave" data-lock="door"></button>
+  </div>
+</section>
 
-      $choices.innerHTML = "";
-      if (scene.ending) {
-        const box = document.createElement("div");
-        box.className = "ending";
-        box.innerHTML = `<div class="label">結局</div><div class="name"></div>`;
-        box.querySelector(".name").textContent = scene.ending;
-        const btn = document.createElement("button");
-        btn.className = "choice";
-        btn.textContent = "再讀一次";
-        btn.onclick = start;
-        box.appendChild(btn);
-        $choices.appendChild(box);
+<!-- =================================================================
+  結局：美麗世界（選「不想」之後）
+================================================================== -->
+<section class="scene" id="end">
+  <div class="layer" data-depth=".6">
+    <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="end-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc8ff"/><stop offset=".6" stop-color="#cfeaff"/><stop offset="1" stop-color="#fff0c9"/></linearGradient>
+        <radialGradient id="end-sun"><stop offset="0" stop-color="#fffbe8"/><stop offset=".3" stop-color="#fff0b3"/><stop offset="1" stop-color="#ffd56b" stop-opacity="0"/></radialGradient>
+      </defs>
+      <rect width="1600" height="900" fill="url(#end-sky)"/>
+      <g class="end-rays" style="transform-origin:300px 200px">
+        <g fill="#fff7d1" opacity=".35">
+          <polygon points="300,200 1600,40 1600,140"/><polygon points="300,200 1600,330 1600,430"/>
+          <polygon points="300,200 1300,900 1100,900"/><polygon points="300,200 700,900 560,900"/>
+          <polygon points="300,200 1600,620 1600,720"/>
+        </g>
+      </g>
+      <circle cx="300" cy="200" r="260" fill="url(#end-sun)"/>
+      <circle cx="300" cy="200" r="70" fill="#fffdf2"/>
+      <g class="end-clouds" fill="#fff">
+        <g opacity=".9"><ellipse cx="900" cy="170" rx="120" ry="34"/><ellipse cx="960" cy="150" rx="70" ry="40"/><ellipse cx="850" cy="160" rx="60" ry="30"/></g>
+        <g opacity=".75"><ellipse cx="1350" cy="260" rx="100" ry="26"/><ellipse cx="1390" cy="244" rx="55" ry="30"/></g>
+      </g>
+    </svg>
+  </div>
+  <div class="layer" data-depth=".2">
+    <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <path d="M0 560C200 500 380 520 560 560S960 610 1180 540 1500 500 1600 520V900H0z" fill="#8fd081"/>
+      <path d="M0 650C260 600 460 640 700 660S1150 620 1400 640 1600 660 1600 660V900H0z" fill="#5fb15f"/>
+      <path d="M0 760C300 720 600 760 900 770S1400 740 1600 750V900H0z" fill="#3c8c4b"/>
+      <path d="M760 900C780 820 820 760 900 700" stroke="#e9d6a6" stroke-width="40" fill="none" stroke-linecap="round"/>
+      <!-- 小房子 -->
+      <g transform="translate(1060 560)"><rect width="70" height="50" fill="#fff6e6"/><polygon points="-8,0 35,-34 78,0" fill="#e0664b"/><rect x="26" y="24" width="18" height="26" fill="#8a5a3c"/></g>
+      <g transform="translate(1180 585) scale(.8)"><rect width="70" height="50" fill="#fff6e6"/><polygon points="-8,0 35,-34 78,0" fill="#d9894b"/><rect x="10" y="14" width="16" height="14" fill="#9fd2ff"/></g>
+      <!-- 樹 -->
+      <g fill="#2f7d45"><circle cx="300" cy="600" r="46"/><circle cx="340" cy="580" r="38"/><rect x="312" y="620" width="12" height="50" fill="#6b4a2f"/></g>
+      <g fill="#3a8f4e"><circle cx="1400" cy="610" r="40"/><rect x="1394" y="640" width="12" height="40" fill="#6b4a2f"/></g>
+      <!-- 鳥 -->
+      <g fill="none" stroke="#3a4a5c" stroke-width="3" stroke-linecap="round" class="end-birds">
+        <path d="M1000 300q12-12 24 0q12-12 24 0"/><path d="M1080 270q9-9 18 0q9-9 18 0"/>
+      </g>
+    </svg>
+  </div>
+  <!-- 📷 寫實畫面：我們現在的美麗世界（assets/end-world.jpg） -->
+  <div class="view" data-name="main"><img class="photo" src="assets/end-world.jpg" alt=""></div>
+  <div class="end-text">
+    <div class="end-kick">THE BEAUTIFUL WORLD</div>
+    <h1 class="end-title">美麗世界</h1>
+    <!-- ✏️ 結局文字（組員 1 可改） -->
+    <p class="end-line">歡迎回到我們現在的世界。</p>
+    <button class="btn" type="button" onclick="location.reload()">再玩一次</button>
+    <div class="end-credit">小說文類 · 第一組</div>
+  </div>
+</section>
+
+<style>
+#s0 .s0-traffic { animation: s0-fly 9s linear infinite; }
+#s0 .s0-traffic.slow { animation-duration: 16s; animation-direction: reverse; }
+@keyframes s0-fly { from { transform: translateX(-500px); } to { transform: translateX(1700px); } }
+#s0 .s0-doorglow { animation: s0-glow 2.4s ease-in-out infinite; }
+@keyframes s0-glow { 50% { stroke-opacity: .35; } }
+#s0 .s0-screen { position: absolute; left: 4.3%; top: 18.6%; width: 17.4%; height: 22%; padding: .8cqw; color: #bff4ff; overflow: hidden; font-size: max(10px, .95cqw); }
+#s0 .s0-screen-head { font-family: var(--display); letter-spacing: .15em; color: #28e1ff; margin-bottom: .4em; }
+#s0 .s0-ticker { height: 78%; overflow: hidden; mask-image: linear-gradient(transparent, #000 20%, #000 80%, transparent); }
+#s0 .s0-ticker-in { animation: s0-scroll 26s linear infinite; }
+#s0 .s0-ticker p { margin: 0 0 .8em; line-height: 1.45; }
+@keyframes s0-scroll { from { transform: translateY(0); } to { transform: translateY(-50%); } }
+#s0 .s0-question { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; z-index: 4; pointer-events: none; }
+#s0.final .s0-question { display: flex; animation: s0-q 2s ease both; }
+#s0.final .view, #s0.final .layer { filter: brightness(.25) saturate(.3) hue-rotate(180deg); transition: filter 1.5s; }
+#s0.final .s0-screen { opacity: .2; }
+#s0 .s0-q-kick { font: 1.4cqw var(--display); letter-spacing: .5em; color: var(--pink); }
+#s0 .s0-q-text { font-weight: 900; font-size: 5.4cqw; margin-top: .3em; text-shadow: 0 0 40px rgba(255,61,127,.5); margin-bottom: 18cqh; }
+@keyframes s0-q { from { opacity: 0; letter-spacing: .4em; } to { opacity: 1; letter-spacing: 0; } }
+
+#end .end-rays { animation: end-spin 60s linear infinite; }
+@keyframes end-spin { to { transform: rotate(360deg); } }
+#end .end-clouds { animation: end-drift 40s linear infinite alternate; }
+@keyframes end-drift { to { transform: translateX(-160px); } }
+#end .end-birds { animation: end-bird 14s ease-in-out infinite alternate; }
+@keyframes end-bird { to { transform: translate(-260px, -40px); } }
+#end .end-text { position: absolute; left: 0; right: 0; top: 18%; text-align: center; color: #2a3340; z-index: 5; animation: end-in 2.5s 1s ease both; }
+#end .end-kick { font: 1.3cqw var(--display); letter-spacing: .5em; color: #c0602e; }
+#end .end-title { font-family: var(--serif); font-weight: 600; font-size: 7cqw; margin: .1em 0 .2em; color: #2a3340; text-shadow: 0 2px 30px rgba(255,255,255,.8); }
+#end .end-line { font-family: var(--serif); font-size: max(15px, 1.8cqw); margin: 0 0 1.6em; }
+#end .end-credit { margin-top: 2.4em; font-size: max(12px, 1cqw); color: #4f5b6a; letter-spacing: .2em; }
+@keyframes end-in { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
+#s0.final .hotspot { display: none; }
+</style>
+
+<script>
+Game.scene('s0', {
+  title: '家裡',
+  en: 'HOME · 06:59',
+  color: '#ff7a4d',
+  tip: '移動滑鼠可以轉頭看看四周；點發光的圓圈就能互動。',
+  objective: '',
+  eyesClosed: (opts) => opts.mode !== 'final',   // 開場時眼睛是閉著的
+
+  async enter(g, opts) {
+    const el = document.getElementById('s0');
+
+    // ---------- 最終提問（從場景 6 回來時） ----------
+    if (opts.mode === 'final') {
+      el.classList.add('final');
+      g.objective('');
+      await g.view('room', { ms: 20, blur: 0 });
+      await g.wait(2200);
+      const answer = await g.choose([
+        { label: '想', value: 'yes' },
+        { label: '不想', value: 'no', danger: true },
+      ]);
+      if (answer === 'yes') {
+        await g.resetLoop({ title: '世界重置', sub: 'RESETTING WORLD · 回到家裡' });
       } else {
-        scene.choices.forEach(c => {
-          const btn = document.createElement("button");
-          btn.className = "choice";
-          btn.textContent = c.label;
-          btn.onclick = () => render(c.to);
-          $choices.appendChild(btn);
-        });
+        await g.goto('end', { loaderNum: 'EPILOGUE', loaderTitle: '美麗世界', loaderSub: 'THE BEAUTIFUL WORLD', loaderTime: 1800 });
+      }
+      return;
+    }
+
+    // ---------- 開場：第一人稱，從床上朦朧睜開眼 ----------
+    el.classList.remove('final');
+    g.objective('');
+    g.eyes(0, 0);          // 眼睛先閉著
+    g.blur(20, 0);         // 視線很模糊
+    await g.wait(900);
+    // ✏️ 開場文字（眼睛還沒睜開）
+    await g.say('……');
+    await g.eyes(0.28, 2400);            // 慢慢睜開一條縫
+    await g.eyes(0.04, 600);             // 又閉上
+    g.blur(10, 1800);
+    await g.eyes(0.6, 1800);             // 再睜開一點
+    await g.say('好亮……');
+    await g.blink(1);
+    g.blur(2, 1600);
+    await g.eyes(1, 1600);               // 完全睜開
+    g.blur(0, 1200);
+    if (g.hasPhoto('wake')) {            // 躺著轉頭看看四周
+      await g.look(22, 45, 2400);
+      await g.look(80, 42, 2600);
+      await g.look(50, 50, 1400);
+    }
+    // ✏️ 發現自己穿越了
+    await g.say([
+      '這裡……是哪裡？',
+      '這不是你記得的房間。',
+    ]);
+    await g.choose(['坐起來']);
+    await g.view('room', { from: 'up', ms: 1400, blur: 8 });
+    await g.say([
+      '窗外是一座你從來沒有見過的城市。',
+      '你好像……來到了未來。',
+    ]);
+    g.objective('看看四周，找到床頭櫃上的卡片');
+    g.unlock('card');
+  },
+
+  actions: {
+    async takeCard(g, el) {
+      // ✏️ 集章卡的說明
+      await g.modal(`
+        <div class="kicker">ITEM · 道具</div>
+        <h3>空白集章卡</h3>
+        <p>一張空白的卡片，上面有六個圓形的空格。<br>不知道是誰放在這裡的。</p>
+        <button class="btn" type="button" data-close>收下</button>`);
+      el.classList.remove('unlocked');
+      g.giveCard();
+      g.toast('右上角可以隨時打開集章卡');
+      g.objective('走出家門');
+      g.unlock('door');
+    },
+    async leave(g) {
+      await g.say('門外，城市的早晨正在發光。');
+      await g.goto('s1');
+    },
+  },
+});
+
+Game.scene('end', {
+  title: '',
+  num: 'EPILOGUE',
+  en: 'THE BEAUTIFUL WORLD',
+  color: '#ffc45c',
+  noHud: true,
+});
+</script>
+
+<!-- ======== 來自 scenes/s1-pet-cafe.html ======== -->
+<!-- =================================================================
+  場景 1：數位寵物咖啡廳｜負責：組員 2
+  - 城市裡最療癒的咖啡廳，到處是永遠不會生病、不會死掉、完美服從的數位寵物（Digients）
+  - 遺物：被啃咬到變形的舊狗玩具／掉毛的寵物項圈
+  - 印章：寵物腳印章（第 1 枚）
+  - 下一站：咖啡廳後門 → 生態公園（場景 2）
+  ✏️ = 最常需要改的文字；🥚 = 課堂文本彩蛋（不影響劇情）
+================================================================== -->
+<section class="scene" id="s1">
+  <div class="layer" data-depth=".5">
+    <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="s1-wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a0f2e"/><stop offset="1" stop-color="#2e1640"/></linearGradient>
+        <radialGradient id="s1-pinkglow" cx=".35" cy=".2" r=".5"><stop offset="0" stop-color="#ff3d7f" stop-opacity=".45"/><stop offset="1" stop-color="#ff3d7f" stop-opacity="0"/></radialGradient>
+        <radialGradient id="s1-cyanglow" cx=".85" cy=".35" r=".4"><stop offset="0" stop-color="#28e1ff" stop-opacity=".3"/><stop offset="1" stop-color="#28e1ff" stop-opacity="0"/></radialGradient>
+        <pattern id="s1-tile" width="80" height="40" patternUnits="userSpaceOnUse"><rect width="80" height="40" fill="none" stroke="#3a2152" stroke-width="2"/></pattern>
+        <linearGradient id="s1-park" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a3d"/><stop offset=".6" stop-color="#7a3d8f"/><stop offset="1" stop-color="#1f5a6a"/></linearGradient>
+      </defs>
+      <rect width="1600" height="900" fill="url(#s1-wall)"/>
+      <rect width="1600" height="560" fill="url(#s1-tile)" opacity=".6"/>
+      <rect width="1600" height="900" fill="url(#s1-pinkglow)"/>
+      <rect width="1600" height="900" fill="url(#s1-cyanglow)"/>
+      <!-- 後門窗：看得到外面的公園 -->
+      <rect x="1250" y="150" width="270" height="420" rx="135" fill="url(#s1-park)"/>
+      <g fill="#28e1ff" opacity=".7"><path d="M1300 560q40-120 85-160q45 40 85 160z" opacity=".35"/><ellipse cx="1385" cy="540" rx="90" ry="14" opacity=".5"/></g>
+      <rect x="1250" y="150" width="270" height="420" rx="135" fill="none" stroke="#28e1ff" stroke-width="6" class="s1-door"/>
+      <!-- 霓虹招牌 -->
+      <g class="s1-neon">
+        <text x="760" y="190" text-anchor="middle" font-family="Anton, sans-serif" font-size="100" fill="none" stroke="#ff3d7f" stroke-width="5" letter-spacing="8">DIGIENT CAFÉ</text>
+        <text x="760" y="190" text-anchor="middle" font-family="Anton, sans-serif" font-size="100" fill="#ff3d7f" opacity=".25" letter-spacing="8">DIGIENT CAFÉ</text>
+      </g>
+      <!-- 🥚 菜單板：Blue Gamma 的公司口號（The Lifecycle of Software Objects） -->
+      <rect x="120" y="240" width="330" height="250" rx="8" fill="#0d0a18" stroke="#ffd23f" stroke-opacity=".6" stroke-width="3"/>
+      <text x="285" y="285" text-anchor="middle" font-family="Anton, sans-serif" font-size="26" fill="#ffd23f" letter-spacing="3">MENU</text>
+      <g font-family="Noto Sans TC, sans-serif" font-size="18" fill="#f4e9ff">
+        <text x="150" y="330">完美拿鐵 ……… 120</text>
+        <text x="150" y="365">永不融化冰淇淋 … 90</text>
+        <text x="150" y="400">陪伴時數（30分）… 150</text>
+      </g>
+      <text x="285" y="455" text-anchor="middle" font-family="Noto Sans TC, sans-serif" font-size="15" fill="#ff8fb8">「所有猴子的樂趣，沒有丟大便的煩惱」</text>
+      <!-- 吧檯 -->
+      <path d="M0 620H1180V900H0z" fill="#140b22"/>
+      <rect x="0" y="600" width="1180" height="26" fill="#3b1d55"/>
+      <rect x="0" y="624" width="1180" height="4" fill="#ff3d7f" opacity=".8"/>
+      <g transform="translate(760 470)">
+        <rect width="150" height="130" rx="12" fill="#cfd5e6"/><rect x="18" y="20" width="114" height="40" rx="6" fill="#0d1220"/>
+        <text x="75" y="48" text-anchor="middle" font-family="Anton, sans-serif" font-size="20" fill="#28e1ff">READY</text>
+        <rect x="55" y="85" width="40" height="45" fill="#8a91a8"/>
+      </g>
+      <!-- 咖啡杯 -->
+      <g transform="translate(980 560)"><rect width="46" height="40" rx="6" fill="#fff"/><path d="M46 10h10a10 10 0 0 1 0 20H46" fill="none" stroke="#fff" stroke-width="6"/><path d="M14-8q6-10 0-20M28-8q6-10 0-20" stroke="#fff" stroke-opacity=".5" stroke-width="3" fill="none" class="s1-steam"/></g>
+      <!-- 桌子 -->
+      <g transform="translate(300 700)"><ellipse cx="0" cy="0" rx="150" ry="28" fill="#2c1840"/><rect x="-8" y="0" width="16" height="200" fill="#1c0f2b"/></g>
+      <!-- 角落的失物箱 -->
+      <g transform="translate(1060 760)">
+        <rect width="150" height="90" rx="6" fill="#3a2a1d"/><rect width="150" height="16" fill="#4d3825"/>
+        <text x="75" y="60" text-anchor="middle" font-family="Noto Sans TC, sans-serif" font-size="18" fill="#d9b98c">失物招領</text>
+      </g>
+      <!-- 地板 -->
+      <rect y="860" width="1600" height="40" fill="#0b0613"/>
+    </svg>
+  </div>
+
+  <!-- 數位寵物（全像投影） -->
+  <div class="layer s1-pets" data-depth="1">
+    <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <g fill="none" stroke="#28e1ff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+        <!-- 貓 -->
+        <g class="s1-pet a" transform="translate(560 690)">
+          <path d="M0 0q0-50 50-50q50 0 50 50z" fill="#28e1ff" fill-opacity=".12"/>
+          <circle cx="80" cy="-60" r="28" fill="#28e1ff" fill-opacity=".12"/><path d="M60-82l4-22 14 14M100-82l-4-22-14 14"/>
+          <path d="M0 0q-30-10-20-50"/><circle cx="72" cy="-62" r="3" fill="#28e1ff"/><circle cx="90" cy="-62" r="3" fill="#28e1ff"/>
+        </g>
+        <!-- 狗 -->
+        <g class="s1-pet b" transform="translate(180 600)">
+          <path d="M0 0h110v-40q0-20-20-20H20Q0-60 0-40z" fill="#28e1ff" fill-opacity=".12"/>
+          <circle cx="120" cy="-70" r="30" fill="#28e1ff" fill-opacity=".12"/><path d="M100-90q-14 10-10 34M140-90q14 10 10 34"/>
+          <path d="M10 0v30M95 0v30M0-40q-25-25-10-40"/><circle cx="112" cy="-72" r="3" fill="#28e1ff"/><circle cx="130" cy="-72" r="3" fill="#28e1ff"/>
+        </g>
+        <!-- 🥚 熊貓 Marco & Polo -->
+        <g class="s1-pet c" transform="translate(1260 760)" stroke="#ff8fd0">
+          <circle cx="0" cy="-40" r="34" fill="#ff8fd0" fill-opacity=".12"/><circle cx="-24" cy="-70" r="10"/><circle cx="24" cy="-70" r="10"/>
+          <ellipse cx="-12" cy="-42" rx="7" ry="9" fill="#ff8fd0" fill-opacity=".5"/><ellipse cx="12" cy="-42" rx="7" ry="9" fill="#ff8fd0" fill-opacity=".5"/>
+          <circle cx="80" cy="-30" r="26" fill="#ff8fd0" fill-opacity=".12"/><circle cx="62" cy="-52" r="8"/><circle cx="98" cy="-52" r="8"/>
+        </g>
+        <!-- 🥚 銅色機器人 Jax -->
+        <g class="s1-pet d" transform="translate(880 420)" stroke="#ffb36b">
+          <rect x="-26" y="-60" width="52" height="44" rx="10" fill="#ffb36b" fill-opacity=".15"/>
+          <circle cx="-10" cy="-38" r="5" fill="#ffb36b"/><circle cx="10" cy="-38" r="5" fill="#ffb36b"/>
+          <path d="M0-60v-14"/><circle cx="0" cy="-78" r="4" fill="#ffb36b"/>
+          <rect x="-20" y="-12" width="40" height="40" rx="6" fill="#ffb36b" fill-opacity=".1"/>
+          <path d="M-20 0l-18 16M20 0l18 16"/>
+        </g>
+      </g>
+    </svg>
+  </div>
+
+  <div class="s1-sign svg-only" aria-hidden="true">本店寵物每晚自動回溯至最佳狀態</div>
+
+  <!-- 📷 寫實畫面（assets/s1-cafe.jpg）。換成照片後，在預覽模式按 E 把圓圈拖到對應的東西上 -->
+  <div class="view">
+  <img class="photo" src="assets/s1-cafe.jpg" alt="">
+  <!-- 熱點 -->
+  <button class="hotspot" style="left:13.5%;top:59%" data-label="數位寵物" data-act="pet"></button>
+  <button class="hotspot" style="left:38%;top:68%" data-label="小貓"
+    data-say="小貓用全像投影的身體蹭了蹭你的手。|牠不會老，也不會生病。你說什麼，牠就做什麼。"></button>
+  <button class="hotspot" style="left:17.8%;top:41%" data-label="菜單板"
+    data-say="菜單最下面寫著一行小字：|「所有猴子的樂趣，沒有丟大便的煩惱。」"></button>
+  <button class="hotspot" style="left:55%;top:40%" data-label="銅色機器人"
+    data-say="一隻銅色的小機器人坐在吧檯上，頭頂的燈一閃一閃。|牠的名牌上寫著：JAX。"></button>
+  <button class="hotspot" style="left:84%;top:75%" data-label="熊貓"
+    data-say="兩隻一模一樣的熊貓靠在一起。|名牌寫著 MARCO 和 POLO，看起來誰也不想離開誰。"></button>
+  <button class="hotspot relic" style="left:70.5%;top:86%" data-label="失物招領箱" data-act="relic"></button>
+  <button class="hotspot exit" style="left:86.5%;top:40%" data-label="後門 → 生態公園" data-act="leave" data-lock="exit"></button>
+  </div>
+</section>
+
+<style>
+#s1 .s1-neon { animation: s1-flicker 5s infinite; }
+@keyframes s1-flicker { 0%, 18%, 22%, 62%, 64%, 100% { opacity: 1; } 20%, 63% { opacity: .35; } }
+#s1 .s1-door { animation: s1-pulse 2.6s ease-in-out infinite; }
+@keyframes s1-pulse { 50% { stroke-opacity: .3; } }
+#s1 .s1-steam { animation: s1-steam 2.2s ease-in-out infinite; }
+@keyframes s1-steam { 50% { transform: translateY(-6px); opacity: .3; } }
+#s1 .s1-pet { animation: s1-float 3.4s ease-in-out infinite; filter: drop-shadow(0 0 8px rgba(40,225,255,.7)); }
+#s1 .s1-pet.b { animation-delay: -1s; }
+#s1 .s1-pet.c { animation-delay: -2s; }
+#s1 .s1-pet.d { animation-duration: 2.6s; }
+@keyframes s1-float { 50% { translate: 0 -12px; } }
+#s1 .s1-pets svg { mix-blend-mode: screen; }
+#s1 .s1-sign {
+  position: absolute; right: 3%; top: 69%; font-size: max(10px, .85cqw); color: #9ff1ff;
+  border: 1px solid rgba(40,225,255,.4); padding: .3em .7em; background: rgba(5,20,30,.6);
+}
+</style>
+
+<script>
+Game.scene('s1', {
+  title: '數位寵物咖啡廳',
+  en: 'DIGIENT CAFÉ',
+  color: '#ff3d7f',
+  tip: '藍色圓圈代表「過去的遺物」，撿起它就能看見過去。',
+  objective: '在咖啡廳裡逛逛',
+
+  async enter(g) {
+    // ✏️ 進場文字
+    await g.say([
+      '這是城市裡最療癒的咖啡廳。',
+      '到處都是數位寵物。牠們永遠不會生病、不會死掉，而且完美地服從。',
+    ]);
+    g.objective('四處看看，找找有沒有不屬於這裡的東西');
+  },
+
+  actions: {
+    async pet(g) {
+      // 🥚 數位寵物沒有真正的觸感（只有一個「摩擦係數」）
+      await g.say([
+        '你伸手摸了摸那隻小狗。',
+        '牠很開心地搖尾巴，可是你的手指什麼也沒感覺到。',
+        '系統::觸感模擬：摩擦係數 0.4。請盡情享受。',
+      ]);
+    },
+    async relic(g) {
+      if (g.hasStamp(1)) return g.say('失物箱裡已經沒有別的東西了。');
+      await g.say('失物招領箱的最底下，壓著一個灰撲撲的東西。');
+      // ✏️ 遺物內容（企劃：被啃咬到變形的舊狗玩具／掉毛的寵物項圈）
+      await g.relic({
+        name: '被啃咬到變形的舊狗玩具',
+        emoji: '🧸',
+        img: 'assets/s1-relic.jpg',   // 📷 遺物照片（沒有的話會顯示上面的 emoji）
+        desc: '布料被咬得破破爛爛，還有一點口水乾掉的痕跡。',
+        memory: [
+          '以前的寵物會老，也會生病。',
+          '牠們會咬壞拖鞋、把沙發抓得亂七八糟。',
+          '可是牠們窩在你腳邊的時候，是暖的。',
+        ],
+      });
+      await g.stamp(1);
+      g.objective('從後門離開，前往生態公園');
+      g.unlock('exit');
+    },
+    async leave(g) {
+      await g.say('推開後門，外面就是供給這間店電力與散熱的生態公園。');
+      await g.goto('s2');
+    },
+  },
+});
+</script>
+
+<!-- ======== 來自 scenes/s2-eco-park.html ======== -->
+<!-- =================================================================
+  場景 2：生態公園（隱藏被破壞的礦坑水源）｜負責：組員 3
+  - 表面上是為了維持數位寵物運作而建的科技水景公園，
+    仔細看卻發現水源混濁、地面藏著枯竭的管線與礦坑遺址
+  - 遺物：一瓶清澈但貼著泛黃標籤的溪水／生鏽的礦工頭燈
+  - 印章：水滴／葉子章（第 2 枚）
+  - 下一站：離開公園天色漸暗 → 旁邊的旅館（場景 3）
+  ✏️ = 最常需要改的文字；🥚 = 課堂文本彩蛋（不影響劇情）
+================================================================== -->
+<section class="scene" id="s2">
+  <!-- 天空與遠景 -->
+  <div class="layer" data-depth="1">
+    <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="s2-sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#241845"/><stop offset=".5" stop-color="#c34f7a"/><stop offset=".8" stop-color="#ff9a52"/><stop offset="1" stop-color="#ffc27a"/>
+        </linearGradient>
+      </defs>
+      <rect width="1600" height="900" fill="url(#s2-sky)"/>
+      <circle cx="420" cy="470" r="80" fill="#ffd9a0" opacity=".85"/>
+      <!-- 算力中心與冷卻塔 -->
+      <g fill="#1b1430">
+        <rect x="860" y="300" width="440" height="260"/>
+        <path d="M900 300l20-120h70l20 120zM1030 300l20-150h80l20 150z"/>
+      </g>
+      <g fill="#28e1ff" opacity=".8">
+        <rect x="880" y="360" width="400" height="4"/><rect x="880" y="420" width="400" height="4"/><rect x="880" y="480" width="400" height="4"/>
+      </g>
+      <g fill="#fff" class="s2-steam">
+        <ellipse cx="955" cy="160" rx="50" ry="30" opacity=".35"/><ellipse cx="1090" cy="130" rx="60" ry="34" opacity=".35"/>
+        <ellipse cx="980" cy="110" rx="40" ry="24" opacity=".2"/><ellipse cx="1120" cy="80" rx="50" ry="28" opacity=".2"/>
+      </g>
+      <text x="1080" y="540" text-anchor="middle" font-family="Anton, sans-serif" font-size="28" fill="#28e1ff" letter-spacing="6" opacity=".9">COMPUTE CENTER 03</text>
+      <!-- 遠方的旅館（下一站） -->
+      <g transform="translate(1440 250)">
+        <rect width="140" height="320" fill="#120d22"/>
+        <g fill="#ffd9a0" opacity=".7"><rect x="20" y="40" width="20" height="14"/><rect x="60" y="40" width="20" height="14"/><rect x="100" y="80" width="20" height="14"/><rect x="20" y="120" width="20" height="14"/><rect x="60" y="160" width="20" height="14"/><rect x="100" y="200" width="20" height="14"/></g>
+        <text x="70" y="24" text-anchor="middle" font-family="Anton, sans-serif" font-size="22" fill="#9fd8ff" letter-spacing="4">HOTEL</text>
+      </g>
+    </svg>
+  </div>
+
+  <!-- 公園本體 -->
+  <div class="layer" data-depth=".35">
+    <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="s2-ground" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d4a4f"/><stop offset="1" stop-color="#0c1d22"/></linearGradient>
+        <linearGradient id="s2-water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5c6a3a"/><stop offset="1" stop-color="#2c2a18"/></linearGradient>
+        <linearGradient id="s2-holo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#28e1ff" stop-opacity=".9"/><stop offset="1" stop-color="#28e1ff" stop-opacity="0"/></linearGradient>
+      </defs>
+      <path d="M0 560Q400 530 800 560T1600 550V900H0z" fill="url(#s2-ground)"/>
+      <!-- 科技樹（太陽能樹） -->
+      <g>
+        <g transform="translate(130 560)"><rect x="-6" y="-120" width="12" height="120" fill="#0f2b30"/><polygon points="-70,-110 0,-240 70,-110" fill="#1fbfa6" opacity=".85"/><polygon points="-50,-170 0,-260 50,-170" fill="#7ff5d9" opacity=".6"/></g>
+        <g transform="translate(780 570) scale(.8)"><rect x="-6" y="-120" width="12" height="120" fill="#0f2b30"/><polygon points="-70,-110 0,-240 70,-110" fill="#1fbfa6" opacity=".85"/></g>
+      </g>
+      <!-- 全像噴泉 -->
+      <g transform="translate(470 620)">
+        <ellipse cx="0" cy="40" rx="200" ry="40" fill="#0d2a33" stroke="#28e1ff" stroke-width="4"/>
+        <g fill="none" stroke="#28e1ff" stroke-width="5" stroke-linecap="round" class="s2-arc">
+          <path d="M-150 30Q-80-260 0-10"/><path d="M150 30Q80-260 0-10"/><path d="M-90 30Q-30-200 30 20"/><path d="M90 30Q30-200-30 20"/>
+        </g>
+        <rect x="-6" y="-200" width="12" height="230" fill="url(#s2-holo)"/>
+      </g>
+      <!-- 🥚 告示牌（Atlas of AI：雲端其實是由石頭、水和電做成的） -->
+      <g transform="translate(720 620)">
+        <rect x="-4" y="0" width="8" height="80" fill="#333"/>
+        <rect x="-90" y="-60" width="180" height="70" rx="4" fill="#e8f3f2"/>
+        <text x="0" y="-32" text-anchor="middle" font-family="Noto Sans TC, sans-serif" font-size="15" font-weight="700" fill="#0c3b3f">本公園冷卻水由地下水脈供應</text>
+        <text x="0" y="-10" text-anchor="middle" font-family="Noto Sans TC, sans-serif" font-size="13" fill="#4a6b6d">— 算力中心 03 敬上 —</text>
+      </g>
+      <!-- 混濁的水池 -->
+      <ellipse cx="560" cy="800" rx="460" ry="70" fill="url(#s2-water)"/>
+      <g stroke="#8fa060" stroke-width="2" opacity=".5" class="s2-ripple"><path d="M260 790h80M500 815h120M760 795h70"/></g>
+      <ellipse cx="560" cy="790" rx="300" ry="22" fill="#28e1ff" opacity=".12"/>
+      <!-- 龜裂的地面與裸露的管線 -->
+      <g stroke="#0a1416" stroke-width="3" fill="none"><path d="M1080 660l40 30 20-20 50 40M1150 700l-10 60M1200 710l60 20"/></g>
+      <g fill="#7a5a43" stroke="#3b2a1d" stroke-width="3">
+        <rect x="1040" y="700" width="260" height="26" rx="13"/><rect x="1110" y="760" width="200" height="22" rx="11"/>
+        <circle cx="1300" cy="713" r="18"/>
+      </g>
+      <g fill="#a3492e" opacity=".7"><circle cx="1080" cy="708" r="5"/><circle cx="1190" cy="770" r="6"/><circle cx="1250" cy="716" r="4"/></g>
+      <!-- 礦坑入口 -->
+      <g transform="translate(1340 560)">
+        <path d="M0 220V60Q0 0 90 0T180 60v160z" fill="#07090b"/>
+        <g fill="#6b4a2f"><rect x="-14" y="20" width="22" height="200"/><rect x="172" y="20" width="22" height="200"/><rect x="-24" y="0" width="228" height="26"/></g>
+        <rect x="40" y="-60" width="110" height="44" fill="#c9a24a" transform="rotate(-6 95 -38)"/>
+        <text x="92" y="-30" text-anchor="middle" font-family="Noto Sans TC, sans-serif" font-size="18" font-weight="900" fill="#3b2a12" transform="rotate(-6 95 -38)">第 7 坑道</text>
+      </g>
+    </svg>
+  </div>
+
+  <!-- 📷 寫實畫面（assets/s2-park.jpg）。換成照片後，在預覽模式按 E 把圓圈拖到對應的東西上 -->
+  <div class="view">
+  <img class="photo" src="assets/s2-park.jpg" alt="">
+  <!-- 熱點 -->
+  <button class="hotspot" style="left:29.4%;top:55%" data-label="全像噴泉"
+    data-say="噴泉在夕陽下閃著藍光，美得像廣告。|仔細看，那些水柱只是光。"></button>
+  <button class="hotspot" style="left:45%;top:66%" data-label="告示牌"
+    data-say="「本公園冷卻水由地下水脈供應。」|原來這座公園真正的工作，是替後面那棟算力中心降溫。"></button>
+  <button class="hotspot" style="left:24%;top:88%" data-label="水池"
+    data-say="池水是混濁的黃綠色，聞起來有一股鐵鏽味。|藍色的投影光蓋在水面上，讓它看起來很乾淨。"></button>
+  <button class="hotspot" style="left:73%;top:80%" data-label="裸露的管線"
+    data-say="地面裂開了，底下露出一截截生鏽的管線。|管子是乾的，裡面早就沒有水了。"></button>
+  <button class="hotspot" style="left:88.8%;top:76%" data-label="礦坑入口" data-act="mine"></button>
+  <button class="hotspot relic" style="left:81%;top:74%" data-label="管線旁的瓶子" data-act="relic" data-lock="relic"></button>
+  <button class="hotspot exit" style="left:94.5%;top:44%" data-label="去旅館休息" data-act="leave" data-lock="exit"></button>
+  </div>
+
+  <div class="s2-dusk" aria-hidden="true"></div>
+</section>
+
+<style>
+#s2 .s2-steam { animation: s2-steam 6s ease-in-out infinite; }
+@keyframes s2-steam { 50% { transform: translate(20px, -20px); opacity: .6; } }
+#s2 .s2-arc path { stroke-dasharray: 30 18; animation: s2-flow 1.2s linear infinite; filter: drop-shadow(0 0 8px #28e1ff); }
+@keyframes s2-flow { to { stroke-dashoffset: -48; } }
+#s2 .s2-ripple { animation: s2-ripple 3s ease-in-out infinite; }
+@keyframes s2-ripple { 50% { transform: translateX(14px); opacity: .2; } }
+#s2 .s2-dusk { position: absolute; inset: 0; background: #0b0820; opacity: 0; pointer-events: none; transition: opacity 3s ease; z-index: 3; }
+#s2.dusk .s2-dusk { opacity: .55; }
+</style>
+
+<script>
+Game.scene('s2', {
+  title: '生態公園',
+  en: 'ECO PARK',
+  color: '#1fbfa6',
+  tip: '漂亮的東西不一定是真的。多點點看。',
+  objective: '在公園裡散步',
+
+  async enter(g) {
+    document.getElementById('s2').classList.remove('dusk');
+    // ✏️ 進場文字
+    await g.say([
+      '這座科技水景公園，是為了維持數位寵物運作而建的。',
+      '噴泉、樹、水池，每一樣都在發光。',
+    ]);
+    g.objective('仔細看看這座公園');
+  },
+
+  actions: {
+    async mine(g) {
+      // 🥚 Atlas of AI：AI 的「雲」，其實建在礦坑、水和能源上
+      await g.say([
+        '一個被木頭封住一半的礦坑入口，招牌寫著「第 7 坑道」。',
+        '裡面吹出冰冷的風。這裡曾經挖出了什麼，讓城市的雲端可以運轉？',
+      ]);
+      if (!g.hasStamp(2)) {
+        g.unlock('relic');
+        g.objective('管線旁邊好像有東西在反光');
+      }
+    },
+    async relic(g, el) {
+      // ✏️ 遺物內容（企劃：一瓶清澈但貼著泛黃標籤的溪水／生鏽的礦工頭燈）
+      await g.relic({
+        name: '貼著泛黃標籤的溪水',
+        emoji: '🫙',
+        img: 'assets/s2-relic.jpg',   // 📷 遺物照片（沒有的話會顯示上面的 emoji）
+        desc: '瓶子裡的水清澈得不可思議。標籤已經泛黃，字跡寫著一條河的名字。',
+        memory: [
+          '以前，這裡有一條乾淨的河。',
+          '後來，河水被抽去冷卻機器，山被挖開，換成了算力。',
+          '這瓶水，是那條河留下來的最後一點樣子。',
+        ],
+      });
+      el.classList.remove('unlocked');
+      await g.stamp(2);
+      document.getElementById('s2').classList.add('dusk');
+      await g.say('離開公園的時候，天色漸漸暗了下來。');
+      g.objective('走進旁邊的旅館休息');
+      g.unlock('exit');
+    },
+    async leave(g) {
+      await g.goto('s3');
+    },
+  },
+});
+</script>
+
+<!-- ======== 來自 scenes/s3-hotel.html ======== -->
+<!-- =================================================================
+  場景 3：未來旅館｜負責：組員 4
+  - 全自動、零接觸、溫濕度完美控制的極簡旅館，沒有任何多餘的人類對話與服務生
+  - 遺物：一張手寫字跡模糊的飯店便條紙／有刮痕的舊鑰匙牌
+  - 印章：鑰匙／月亮章（第 3 枚）
+  - 下一站：退房後在旅館門口搭乘無人飛天車（場景 4）
+  ✏️ = 最常需要改的文字；🥚 = 課堂文本彩蛋（不影響劇情）
+================================================================== -->
+<section class="scene" id="s3">
+  <!-- 窗外夜景 -->
+  <div class="layer" data-depth="1.1">
+    <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="s3-night" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050a1c"/><stop offset="1" stop-color="#1b2a55"/></linearGradient>
+        <radialGradient id="s3-moon"><stop offset="0" stop-color="#f4f6ff"/><stop offset=".25" stop-color="#dfe6ff" stop-opacity=".8"/><stop offset="1" stop-color="#9fb4ff" stop-opacity="0"/></radialGradient>
+        <pattern id="s3-lights" width="24" height="20" patternUnits="userSpaceOnUse"><rect width="24" height="20" fill="#0a1230"/><rect x="6" y="6" width="6" height="5" fill="#ffd9a0" opacity=".5"/></pattern>
+      </defs>
+      <rect width="1600" height="900" fill="url(#s3-night)"/>
+      <g fill="#fff"><circle cx="980" cy="140" r="1.5"/><circle cx="1180" cy="90" r="1.2"/><circle cx="1360" cy="180" r="1.5"/><circle cx="1460" cy="70" r="1"/><circle cx="1080" cy="230" r="1"/></g>
+      <circle cx="1280" cy="210" r="150" fill="url(#s3-moon)"/>
+      <circle cx="1280" cy="210" r="46" fill="#f4f6ff"/>
+      <g><path d="M900 640V430h70v210zM990 640V380h90v260zM1100 640V460h60v180zM1180 640V340h80v300zM1280 640V420h110v220zM1410 640V390h70v250zM1500 640V450h100v190z" fill="url(#s3-lights)"/></g>
+    </svg>
+  </div>
+
+  <!-- 房間 -->
+  <div class="layer" data-depth=".3">
+    <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="s3-wall" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#aab6cc"/><stop offset=".6" stop-color="#d6deeb"/><stop offset="1" stop-color="#9aa7c0"/></linearGradient>
+        <linearGradient id="s3-floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8f9bb3"/><stop offset="1" stop-color="#4a5470"/></linearGradient>
+        <radialGradient id="s3-moonlight" cx=".72" cy=".5" r=".5"><stop offset="0" stop-color="#cfe0ff" stop-opacity=".45"/><stop offset="1" stop-color="#cfe0ff" stop-opacity="0"/></radialGradient>
+      </defs>
+      <path fill-rule="evenodd" fill="url(#s3-wall)" d="M0 0H1600V900H0Z M860 110H1560V640H860Z"/>
+      <rect x="860" y="110" width="700" height="530" fill="none" stroke="#eef2f8" stroke-width="14"/>
+      <path d="M1210 110v530" stroke="#eef2f8" stroke-width="8"/>
+      <rect y="680" width="1600" height="220" fill="url(#s3-floor)"/>
+      <polygon points="860,690 1560,690 1600,900 700,900" fill="#cfe0ff" opacity=".18"/>
+      <rect width="1600" height="900" fill="url(#s3-moonlight)"/>
+      <!-- 天花板的服務攝影機 -->
+      <g transform="translate(560 0)"><rect x="-4" y="0" width="8" height="40" fill="#7c879e"/><path d="M-40 40h80a40 40 0 0 1-80 0z" fill="#1b2236"/><circle cx="0" cy="58" r="8" fill="#28e1ff" class="s3-eye"/></g>
+      <!-- 門 -->
+      <rect x="60" y="210" width="200" height="480" fill="#c7d0e0" stroke="#a3aec4" stroke-width="4"/>
+      <rect x="226" y="440" width="16" height="44" rx="4" fill="#1b2236"/><rect x="230" y="446" width="8" height="8" fill="#ff3d7f" class="s3-lock"/>
+      <!-- 🥚 牆上的歡迎螢幕：旅館名 VASHTI（The Machine Stops 的主角） -->
+      <rect x="320" y="200" width="250" height="140" rx="8" fill="#0d1424"/>
+      <text x="445" y="250" text-anchor="middle" font-family="Anton, sans-serif" font-size="28" fill="#9fd8ff" letter-spacing="6">HOTEL VASHTI</text>
+      <text x="445" y="285" text-anchor="middle" font-family="Noto Sans TC, sans-serif" font-size="15" fill="#cfe0ff">您不需要離開這個房間</text>
+      <text x="445" y="312" text-anchor="middle" font-family="Noto Sans TC, sans-serif" font-size="13" fill="#7f93b8">22.0°C ・ 濕度 45% ・ 空氣品質 完美</text>
+      <!-- 唯一的按鈕 -->
+      <rect x="640" y="380" width="70" height="110" rx="35" fill="#eef2f8" stroke="#a3aec4" stroke-width="3"/>
+      <circle cx="675" cy="435" r="20" fill="#28e1ff" class="s3-btn"/>
+      <!-- 床 -->
+      <rect x="300" y="590" width="520" height="110" rx="6" fill="#f2f5fa"/>
+      <rect x="300" y="560" width="520" height="40" rx="6" fill="#ffffff"/>
+      <rect x="300" y="700" width="520" height="6" fill="#28e1ff" opacity=".6"/>
+      <rect x="320" y="540" width="140" height="34" rx="10" fill="#e6ebf3"/>
+      <!-- 床頭櫃 + 書 -->
+      <rect x="850" y="610" width="140" height="90" fill="#e3e8f1" stroke="#b9c3d6" stroke-width="3"/>
+      <rect x="866" y="650" width="108" height="34" rx="3" fill="#cdd5e3"/><rect x="900" y="664" width="40" height="5" rx="2" fill="#8c98b0"/>
+      <rect x="880" y="594" width="80" height="16" fill="#3a1d55"/><rect x="884" y="597" width="72" height="3" fill="#ffd23f"/>
+    </svg>
+  </div>
+
+  <!-- 📷 寫實畫面（assets/s3-hotel.jpg）。換成照片後，在預覽模式按 E 把圓圈拖到對應的東西上 -->
+  <div class="view">
+  <img class="photo" src="assets/s3-hotel.jpg" alt="">
+  <!-- 熱點 -->
+  <button class="hotspot" style="left:42.2%;top:48.3%" data-label="牆上的按鈕" data-act="button"></button>
+  <button class="hotspot" style="left:27.8%;top:29%" data-label="歡迎螢幕"
+    data-say="「歡迎入住 HOTEL VASHTI。您不需要離開這個房間。」|溫度、濕度、空氣，一切都剛剛好。剛剛好到讓人有點不安。"></button>
+  <button class="hotspot" style="left:35%;top:7%" data-label="天花板的攝影機"
+    data-say="天花板上有一顆藍色的眼睛，一直安靜地看著你。|這裡沒有服務生。需要什麼，它都已經知道了。"></button>
+  <button class="hotspot" style="left:57.5%;top:65%" data-label="床頭的書" data-act="book"></button>
+  <button class="hotspot" style="left:80%;top:24%" data-label="窗外的月亮"
+    data-say="月亮很圓，城市很亮。|整棟旅館安靜得聽不見任何一個人的聲音。"></button>
+  <button class="hotspot relic" style="left:57.5%;top:74%" data-label="床頭櫃的抽屜" data-act="relic"></button>
+  <button class="hotspot exit" style="left:10%;top:52%" data-label="退房 → 搭飛天車" data-act="leave" data-lock="exit"></button>
+  </div>
+</section>
+
+<style>
+#s3 .s3-eye { animation: s3-eye 3s ease-in-out infinite; }
+@keyframes s3-eye { 50% { opacity: .35; } }
+#s3 .s3-btn { animation: s3-eye 2s ease-in-out infinite; filter: drop-shadow(0 0 8px #28e1ff); }
+#s3 .s3-lock { animation: s3-eye 1.4s steps(2) infinite; }
+#s3 .view .photo { transition: filter 2.5s; }
+#s3.morning .view .photo { filter: brightness(1.3) saturate(.85) sepia(.15); }
+#s3.morning .layer:first-child { filter: hue-rotate(-30deg) brightness(1.8) saturate(.7); transition: filter 2.5s; }
+</style>
+
+<script>
+Game.scene('s3', {
+  title: '未來旅館',
+  en: 'HOTEL · ZERO CONTACT',
+  color: '#7fb2ff',
+  tip: '這間旅館不需要任何人。',
+  objective: '在房間裡休息',
+
+  async enter(g) {
+    document.getElementById('s3').classList.remove('morning');
+    // ✏️ 進場文字
+    await g.say([
+      '全自動、零接觸的旅館。',
+      '入住、開門、點燈、調整溫度，全都不需要跟任何人說話。',
+      '櫃檯沒有人，走廊沒有人。整間旅館，好像只有你一個。',
+    ]);
+    g.objective('看看這個完美的房間');
+  },
+
+  actions: {
+    async button(g) {
+      // 🥚 The Machine Stops：所有需求都只要按一個按鈕
+      await g.say([
+        '牆上只有一個按鈕。',
+        '你按下去，床鋪自動調好角度，燈光變暗，耳邊響起輕柔的音樂。',
+        '系統::還有什麼需要嗎？您不需要離開這個房間。',
+      ]);
+    },
+    async book(g) {
+      // 🥚 The Machine Stops：Vashti 枕邊的《機器之書》
+      await g.say([
+        '床頭放著一本厚厚的書，封面燙金寫著《使用說明》。',
+        '翻開第一頁：「遇到任何問題，請參照本書。本書會回答一切。」',
+      ]);
+    },
+    async relic(g) {
+      if (g.hasStamp(3)) return g.say('抽屜裡已經空了。');
+      await g.say('你拉開抽屜。在一堆整齊的說明卡下面，夾著一張皺皺的紙。');
+      // ✏️ 遺物內容（企劃：手寫字跡模糊的飯店便條紙／有刮痕的舊鑰匙牌）
+      await g.relic({
+        name: '手寫字跡模糊的飯店便條紙',
+        emoji: '📝',
+        img: 'assets/s3-relic.jpg',   // 📷 遺物照片（沒有的話會顯示上面的 emoji）
+        desc: '紙上的字被水暈開了，還有一個寫錯又劃掉的字。',
+        memory: [
+          '以前的旅館，櫃檯後面會站著一個人。',
+          '他會把你的名字唸錯，也會在你晚歸的時候留一張字條給你。',
+          '那些偶爾出錯的話，是有溫度的。',
+        ],
+      });
+      await g.stamp(3);
+      document.getElementById('s3').classList.add('morning');
+      await g.say('天亮了。');
+      g.objective('退房，到旅館門口搭乘飛天車');
+      g.unlock('exit');
+    },
+    async leave(g) {
+      await g.say('退房手續自動完成。旅館門口，一台無人飛天車已經在等你了。');
+      await g.goto('s4');
+    },
+  },
+});
+</script>
+
+<!-- ======== 來自 scenes/s4-flying-car.html ======== -->
+<!-- =================================================================
+  場景 4：飛天車（無人駕駛）｜負責：組員 5
+  - 搭乘全自動無人飛天車俯瞰整座未來城市，體驗極致的高效與精準，
+    但完全無法自己決定路線或停下來
+  - 遺物：一張折皺的舊公車票／沒有定位功能的手繪地圖
+  - 印章：車票／翅膀章（第 4 枚）
+  - 下一站：飛天車強制停靠在目的地 →「記憶輸出區塊」（場景 5）
+  ✏️ = 最常需要改的文字；🥚 = 課堂文本彩蛋（不影響劇情）
+================================================================== -->
+<section class="scene" id="s4">
+  <!-- 天空 -->
+  <div class="layer" data-depth="1.4">
+    <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="s4-sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#0b0f2e"/><stop offset=".45" stop-color="#3a2a78"/><stop offset=".7" stop-color="#d0558a"/><stop offset="1" stop-color="#ffa15c"/>
+        </linearGradient>
+      </defs>
+      <rect width="1600" height="900" fill="url(#s4-sky)"/>
+      <g fill="#fff" opacity=".8"><circle cx="200" cy="90" r="1.4"/><circle cx="520" cy="60" r="1"/><circle cx="900" cy="120" r="1.4"/><circle cx="1300" cy="70" r="1.2"/><circle cx="1500" cy="160" r="1"/></g>
+      <!-- 🥚 遠方的「龍山」與駛向它的列車（The Fable of the Dragon-Tyrant） -->
+      <path d="M1040 470q40-60 90-50q30-50 80-30q40-40 90 0q40 20 60 60q40-10 70 20H1040z" fill="#2a1d4f" opacity=".85"/>
+      <circle cx="1205" cy="402" r="4" fill="#ff3d7f"/>
+      <path d="M700 478L1100 470" stroke="#ffd23f" stroke-width="2" stroke-dasharray="6 6" opacity=".6"/>
+      <rect x="0" y="0" width="34" height="6" rx="3" fill="#ffd23f" class="s4-train"/>
+    </svg>
+  </div>
+
+  <!-- 下方流動的城市 -->
+  <div class="layer s4-city" data-depth=".9">
+    <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <pattern id="s4-win" width="16" height="20" patternUnits="userSpaceOnUse"><rect width="16" height="20" fill="#140f30"/><rect x="4" y="5" width="6" height="8" fill="#ffb36b" opacity=".5"/></pattern>
+        <pattern id="s4-win2" width="14" height="16" patternUnits="userSpaceOnUse"><rect width="14" height="16" fill="#0c0a22"/><rect x="3" y="4" width="5" height="6" fill="#28e1ff" opacity=".5"/></pattern>
+        <g id="s4-row1">
+          <path d="M0 900V560h90v340zM110 900V500h60v400zM190 900V590h120v310zM330 900V470h70v430zM420 900V540h100v360zM540 900V600h80v300zM640 900V450h60v450zM720 900V560h130v340zM870 900V520h70v380zM960 900V580h110v320zM1090 900V490h80v410zM1190 900V560h120v340zM1330 900V510h70v390zM1420 900V590h100v310zM1540 900V540h60v360z" fill="url(#s4-win)"/>
+        </g>
+        <g id="s4-row2">
+          <path d="M0 900V650h140v250zM170 900V610h90v290zM290 900V680h160v220zM480 900V620h100v280zM610 900V660h150v240zM790 900V600h90v300zM910 900V670h170v230zM1110 900V630h100v270zM1240 900V690h140v210zM1410 900V640h190v260z" fill="url(#s4-win2)"/>
+          <g fill="#ff3d7f"><rect x="180" y="606" width="70" height="4"/><rect x="800" y="596" width="70" height="4"/><rect x="1420" y="636" width="90" height="4"/></g>
+        </g>
+      </defs>
+      <g class="s4-scroll slow"><use href="#s4-row1"/><use href="#s4-row1" x="1600"/></g>
+      <!-- 其他飛天車的光軌 -->
+      <g class="s4-lanes">
+        <rect x="0" y="420" width="120" height="3" rx="1.5" fill="#fff" opacity=".7"/><rect x="500" y="436" width="80" height="3" rx="1.5" fill="#ff3d7f"/>
+        <rect x="900" y="414" width="100" height="3" rx="1.5" fill="#28e1ff"/><rect x="1300" y="430" width="90" height="3" rx="1.5" fill="#fff" opacity=".7"/>
+      </g>
+      <g class="s4-scroll fast"><use href="#s4-row2"/><use href="#s4-row2" x="1600"/></g>
+    </svg>
+  </div>
+
+  <!-- 🥚 漂浮廣告看板：PROMETHEUS（The Tale of the Omega Team 裡的 AI） -->
+  <div class="s4-billboard svg-only" aria-hidden="true">
+    <div class="b1">PROMETHEUS</div>
+    <div class="b2">交給我，你就不會再迷路</div>
+  </div>
+
+  <!-- 駕駛艙（前景） -->
+  <div class="layer" data-depth=".1">
+    <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="s4-dash" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1d2c"/><stop offset="1" stop-color="#07080d"/></linearGradient>
+      </defs>
+      <!-- 車頂與兩側支柱 -->
+      <path d="M0 0H1600V70Q800 20 0 70Z" fill="#07080d"/>
+      <path d="M0 0V900H120L230 70H0Z" fill="#07080d"/>
+      <path d="M1600 0V900H1480L1370 70H1600Z" fill="#07080d"/>
+      <!-- 儀表板 -->
+      <path d="M0 900V690Q800 600 1600 690V900Z" fill="url(#s4-dash)"/>
+      <path d="M100 690Q800 606 1500 690" stroke="#28e1ff" stroke-width="3" fill="none" opacity=".6"/>
+      <!-- 原本是方向盤的地方 -->
+      <circle cx="420" cy="790" r="70" fill="#11131d" stroke="#2a2f44" stroke-width="6"/>
+      <text x="420" y="798" text-anchor="middle" font-family="Anton, sans-serif" font-size="22" fill="#3d4463" letter-spacing="3">AUTO</text>
+      <!-- 停車鈕 -->
+      <circle cx="1130" cy="770" r="44" fill="#3a0d1c" stroke="#ff3d7f" stroke-width="5"/>
+      <text x="1130" y="779" text-anchor="middle" font-family="Anton, sans-serif" font-size="26" fill="#ff3d7f">STOP</text>
+      <!-- 改變路線鈕 -->
+      <rect x="1210" y="740" width="150" height="60" rx="10" fill="#0d2230" stroke="#28e1ff" stroke-width="3"/>
+      <text x="1285" y="778" text-anchor="middle" font-family="Noto Sans TC, sans-serif" font-size="20" font-weight="700" fill="#28e1ff">改變路線</text>
+      <!-- 右側座椅口袋 -->
+      <path d="M1440 760h120v140h-150z" fill="#1d1a24"/>
+      <path d="M1450 770h100" stroke="#3a3446" stroke-width="6"/>
+      <rect x="1470" y="745" width="40" height="30" fill="#d9c79c" transform="rotate(-12 1490 760)"/>
+    </svg>
+  </div>
+
+  <!-- 導航螢幕（HTML） -->
+  <div class="s4-nav">
+    <div class="s4-nav-head">NAV · 自動導航</div>
+    <div class="s4-route"><i></i><span class="dot"></span></div>
+    <div class="s4-nav-row">目的地　<b class="s4-dest">■■■■■（已鎖定）</b></div>
+    <div class="s4-nav-row">駕駛　<b>PROMETHEUS</b></div>
+    <div class="s4-nav-row">路線效率　<b>100%</b></div>
+  </div>
+
+  <!-- 📷 寫實畫面（assets/s4-car.jpg）。data-motion="car" 會讓鏡頭像坐在車裡一樣輕微晃動 -->
+  <div class="view" data-motion="car">
+  <img class="photo" src="assets/s4-car.jpg" alt="">
+  <!-- 熱點 -->
+  <button class="hotspot" style="left:70.6%;top:85.5%" data-label="STOP 停車鈕" data-act="stop"></button>
+  <button class="hotspot" style="left:80.3%;top:86%" data-label="改變路線" data-act="route"></button>
+  <button class="hotspot" style="left:26.2%;top:87.8%" data-label="方向盤的位置"
+    data-say="原本應該是方向盤的地方，只剩下一塊圓形的蓋板。|上面印著：AUTO。"></button>
+  <button class="hotspot" style="left:50%;top:60%" data-label="窗外的城市"
+    data-say="整座城市在腳下流過，每一台車都在自己的軌道上，精準得像時鐘。|沒有塞車，沒有繞路，也沒有人會在這裡迷路。"></button>
+  <button class="hotspot" style="left:40%;top:23%" data-label="廣告看板"
+    data-say="巨大的全像廣告在空中旋轉：|「PROMETHEUS——交給我，你就不會再迷路。」"></button>
+  <button class="hotspot relic" style="left:93%;top:83%" data-label="座椅口袋" data-act="relic" data-lock="relic"></button>
+  </div>
+</section>
+
+<style>
+#s4 .s4-scroll { animation: s4-scroll 30s linear infinite; }
+#s4 .s4-scroll.fast { animation-duration: 12s; }
+@keyframes s4-scroll { to { transform: translateX(-1600px); } }
+#s4 .s4-lanes { animation: s4-lane 3.5s linear infinite; }
+@keyframes s4-lane { from { transform: translateX(1600px); } to { transform: translateX(-1700px); } }
+#s4 .s4-train { animation: s4-train 9s linear infinite; }
+@keyframes s4-train { from { transform: translate(700px, 475px); } to { transform: translate(1100px, 467px); opacity: 0; } }
+#s4 .s4-billboard {
+  position: absolute; left: 32%; top: 14%; padding: 1cqw 1.6cqw; transform: perspective(600px) rotateY(18deg);
+  border: 2px solid rgba(40,225,255,.7); background: rgba(10,40,70,.35); color: #bff4ff;
+  box-shadow: 0 0 30px rgba(40,225,255,.35), inset 0 0 30px rgba(40,225,255,.2);
+  animation: s4-bob 5s ease-in-out infinite; text-align: center;
+}
+#s4 .s4-billboard .b1 { font: 2.6cqw var(--display); letter-spacing: .2em; color: #fff; }
+#s4 .s4-billboard .b2 { font-size: max(11px, 1.1cqw); margin-top: .2em; }
+@keyframes s4-bob { 50% { transform: perspective(600px) rotateY(18deg) translateY(-10px); } }
+#s4 .s4-nav {
+  position: absolute; left: 50%; bottom: 3%; transform: translateX(-50%); width: 24%; z-index: 4;
+  background: rgba(5,12,22,.9); border: 1px solid rgba(40,225,255,.5); padding: .8cqw 1.1cqw;
+  font-size: max(10px, .95cqw); color: #cfefff;
+}
+#s4 .s4-nav-head { font-family: var(--display); letter-spacing: .2em; color: #28e1ff; margin-bottom: .5em; }
+#s4 .s4-nav-row { display: flex; justify-content: space-between; margin-top: .25em; }
+#s4 .s4-nav-row b { color: #fff; }
+#s4 .s4-route { position: relative; height: 4px; background: rgba(40,225,255,.2); margin: .4em 0 .7em; }
+#s4 .s4-route i { position: absolute; left: 0; top: 0; bottom: 0; width: 40%; background: #28e1ff; animation: s4-route 40s linear forwards; }
+#s4 .s4-route .dot { position: absolute; right: 0; top: 50%; width: 10px; height: 10px; transform: translate(50%, -50%); border-radius: 50%; background: #ff3d7f; }
+@keyframes s4-route { to { width: 92%; } }
+#s4.arrive .s4-route i { width: 100%; animation: none; transition: width 2s; }
+#s4.arrive .s4-dest { color: #ff3d7f; }
+</style>
+
+<script>
+Game.scene('s4', {
+  title: '飛天車',
+  en: 'AUTONOMOUS SKY CAR',
+  color: '#8b5cff',
+  tip: '試試看，你能不能讓它停下來。',
+  objective: '',
+
+  async enter(g) {
+    const el = document.getElementById('s4');
+    el.classList.remove('arrive');
+    el.querySelector('.s4-dest').textContent = '■■■■■（已鎖定）';
+    g.flags.s4tried = {};
+    // ✏️ 進場文字
+    await g.say([
+      '飛天車無聲地升空，整座城市在你腳下展開。',
+      '系統::歡迎搭乘。路線已為您規劃完成，預計準時抵達。',
+    ]);
+    g.objective('試著自己決定路線，或讓車停下來');
+  },
+
+  actions: {
+    async stop(g) {
+      g.shake();
+      await g.say([
+        '你用力按下 STOP。',
+        '系統::此操作無法執行。行駛中停車會降低整體效率。',
+      ]);
+      g.flags.s4tried.stop = true;
+      s4CheckTried(g);
+    },
+    async route(g) {
+      const pick = await g.choose(['去海邊', '回家', '隨便繞繞'], { prompt: '系統::請選擇新的目的地。' });
+      await g.say(`系統::「${pick}」不在最佳路線上。已為您保留原本的目的地。`);
+      g.flags.s4tried.route = true;
+      s4CheckTried(g);
+    },
+    async relic(g, el) {
+      await g.say('你的手垂到座椅旁邊，碰到口袋裡一張薄薄的紙。');
+      // ✏️ 遺物內容（企劃：一張折皺的舊公車票／沒有定位功能的手繪地圖）
+      await g.relic({
+        name: '折皺的舊公車票',
+        emoji: '🎫',
+        img: 'assets/s4-relic.jpg',   // 📷 遺物照片（沒有的話會顯示上面的 emoji）
+        desc: '紙已經軟了，上面印著一個早就不存在的站名。',
+        memory: [
+          '以前搭公車，可以在任何一站按鈴下車。',
+          '坐過站、走錯路，有時候反而看到意想不到的風景。',
+          '方向，是握在自己手裡的。',
+        ],
+      });
+      el.classList.remove('unlocked');
+      await g.stamp(4);
+      // 強制停靠
+      const s4 = document.getElementById('s4');
+      s4.classList.add('arrive');
+      s4.querySelector('.s4-dest').textContent = '記憶輸出區塊';
+      g.objective('');
+      await g.say([
+        '系統::即將抵達目的地。',
+        '系統::本車將強制停靠於——記憶輸出區塊。',
+      ]);
+      await g.goto('s5');
+    },
+  },
+});
+
+function s4CheckTried(g) {
+  if (g.hasStamp(4)) return;
+  if (g.flags.s4tried.stop && g.flags.s4tried.route) {
+    g.objective('座椅旁邊好像有東西');
+    g.unlock('relic');
+  } else {
+    g.objective(g.flags.s4tried.stop ? '試試看改變路線' : '試試看讓車停下來');
+  }
+}
+</script>
+
+<!-- ======== 來自 scenes/s5-memory.html ======== -->
+<!-- =================================================================
+  場景 5：記憶輸出區塊（⚠️ 關鍵機關關卡）｜負責：組員 6
+  - 冰冷的數據中心，系統提示可以把大腦記憶「完整傳輸上傳到電腦」永遠保存
+  - 核心二選一：
+      上傳記憶   → 系統抽離記憶，玩家忘記自己來過這裡，觸發遊戲重置（清空印章，回到場景 0）
+      不上傳記憶 → 保留自己的不完美記憶，獲得記憶印章（第 5 枚）並離開
+  - 遺物：一張邊緣模糊、暈開的拍立得照片
+  - 下一站：拒絕上傳後，系統顯示前方異常 → 被引導至「機器人工廠」（場景 6）
+  ✏️ = 最常需要改的文字；🥚 = 課堂文本彩蛋（不影響劇情）
+================================================================== -->
+<section class="scene" id="s5">
+  <div class="layer" data-depth=".6">
+    <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="s5-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#030814"/><stop offset=".55" stop-color="#0a1f3d"/><stop offset="1" stop-color="#020611"/></linearGradient>
+        <linearGradient id="s5-rack" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0b1426"/><stop offset="1" stop-color="#16243d"/></linearGradient>
+        <linearGradient id="s5-rackR" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#0b1426"/><stop offset="1" stop-color="#16243d"/></linearGradient>
+        <linearGradient id="s5-beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fe9ff" stop-opacity=".7"/><stop offset="1" stop-color="#28e1ff" stop-opacity="0"/></linearGradient>
+        <radialGradient id="s5-vp" cx=".5" cy=".46" r=".3"><stop offset="0" stop-color="#28e1ff" stop-opacity=".35"/><stop offset="1" stop-color="#28e1ff" stop-opacity="0"/></radialGradient>
+      </defs>
+      <rect width="1600" height="900" fill="url(#s5-bg)"/>
+      <rect width="1600" height="900" fill="url(#s5-vp)"/>
+      <!-- 地板透視格線 -->
+      <g stroke="#28e1ff" stroke-opacity=".18" stroke-width="2">
+        <path d="M800 420L0 900M800 420L400 900M800 420L1200 900M800 420L1600 900M800 420L800 900"/>
+        <path d="M560 560H1040M380 660H1220M160 790H1440"/>
+      </g>
+      <!-- 左側機櫃 -->
+      <g>
+        <polygon points="0,60 560,330 560,520 0,820" fill="url(#s5-rack)"/>
+        <polygon points="0,60 560,330 560,340 0,80" fill="#1f3355"/>
+        <g class="s5-leds" fill="#28e1ff">
+          <rect x="80" y="200" width="10" height="5"/><rect x="140" y="240" width="8" height="4"/><rect x="220" y="270" width="8" height="4" fill="#ff3d7f"/>
+          <rect x="300" y="300" width="7" height="4"/><rect x="380" y="330" width="6" height="3"/><rect x="460" y="360" width="5" height="3" fill="#ffd23f"/>
+          <rect x="80" y="400" width="10" height="5" fill="#ffd23f"/><rect x="180" y="410" width="8" height="4"/><rect x="300" y="420" width="7" height="4"/><rect x="420" y="430" width="6" height="3" fill="#ff3d7f"/>
+          <rect x="100" y="600" width="10" height="5"/><rect x="240" y="560" width="8" height="4"/><rect x="380" y="520" width="6" height="3"/>
+        </g>
+        <path d="M120 120V770M260 190V700M390 250V640M490 300V570" stroke="#050b16" stroke-width="6"/>
+      </g>
+      <!-- 右側機櫃 -->
+      <g>
+        <polygon points="1600,60 1040,330 1040,520 1600,820" fill="url(#s5-rackR)"/>
+        <polygon points="1600,60 1040,330 1040,340 1600,80" fill="#1f3355"/>
+        <g class="s5-leds b" fill="#28e1ff">
+          <rect x="1510" y="200" width="10" height="5"/><rect x="1450" y="240" width="8" height="4" fill="#ffd23f"/><rect x="1370" y="270" width="8" height="4"/>
+          <rect x="1290" y="300" width="7" height="4" fill="#ff3d7f"/><rect x="1210" y="330" width="6" height="3"/><rect x="1130" y="360" width="5" height="3"/>
+          <rect x="1500" y="420" width="10" height="5"/><rect x="1380" y="430" width="8" height="4" fill="#ff3d7f"/><rect x="1240" y="440" width="7" height="4"/>
+          <rect x="1490" y="600" width="10" height="5" fill="#ffd23f"/><rect x="1350" y="560" width="8" height="4"/><rect x="1210" y="520" width="6" height="3"/>
+        </g>
+        <path d="M1480 120V770M1340 190V700M1210 250V640M1110 300V570" stroke="#050b16" stroke-width="6"/>
+      </g>
+      <!-- 光束與上傳椅 -->
+      <polygon points="740,0 860,0 960,760 640,760" fill="url(#s5-beam)" class="s5-beam"/>
+      <ellipse cx="800" cy="770" rx="210" ry="38" fill="#0c2340" stroke="#28e1ff" stroke-width="4"/>
+      <ellipse cx="800" cy="770" rx="150" ry="24" fill="none" stroke="#28e1ff" stroke-opacity=".5" stroke-width="2" class="s5-ring"/>
+      <g transform="translate(800 760)">
+        <path d="M-70 0h140l-20-80h-100z" fill="#cfd8ea"/>
+        <path d="M-60-80q0-150 60-160q60 10 60 160z" fill="#e8eef8"/>
+        <ellipse cx="0" cy="-230" rx="58" ry="22" fill="none" stroke="#28e1ff" stroke-width="5" class="s5-halo"/>
+      </g>
+      <!-- 地上的拍立得 -->
+      <g transform="translate(1180 800) rotate(-18)"><rect width="56" height="66" fill="#f1ebdc"/><rect x="5" y="5" width="46" height="44" fill="#8a7458"/></g>
+      <!-- 終端機 -->
+      <g transform="translate(330 640)"><rect width="140" height="100" rx="6" fill="#0b1830" stroke="#28e1ff" stroke-opacity=".6" stroke-width="2"/><rect x="60" y="100" width="20" height="80" fill="#0b1830"/>
+        <text x="70" y="40" text-anchor="middle" font-family="Anton, sans-serif" font-size="16" fill="#28e1ff" letter-spacing="2">ROLLBACK</text>
+        <text x="70" y="68" text-anchor="middle" font-family="Noto Sans TC, sans-serif" font-size="13" fill="#9fd8ff">回溯至 3 天前</text></g>
+    </svg>
+  </div>
+
+  <!-- 🥚 大螢幕：REMEM（The Truth of Fact, the Truth of Feeling）＋ Moravec（How We Became Posthuman） -->
+  <div class="s5-screen svg-only">
+    <div class="t1">REMEM</div>
+    <div class="t2">記憶完整上傳 ・ 永久保存</div>
+    <div class="t3">MORAVEC 傳輸協定 v2　｜　身體只是資訊的載具</div>
+  </div>
+
+  <!-- 上傳進度（選擇上傳時才出現） -->
+  <div class="s5-upload" aria-hidden="true">
+    <div class="u1">UPLOADING MEMORY</div>
+    <div class="u-bar"><i></i></div>
+    <div class="u-pct">0%</div>
+    <div class="u-log"></div>
+  </div>
+
+  <!-- 📷 寫實畫面（assets/s5-memory.jpg）。換成照片後，在預覽模式按 E 把圓圈拖到對應的東西上 -->
+  <div class="view">
+  <img class="photo" src="assets/s5-memory.jpg" alt="">
+  <!-- 熱點 -->
+  <button class="hotspot" style="left:50%;top:70%" data-label="上傳座椅" data-act="decide" data-lock="chair"></button>
+  <button class="hotspot" style="left:50%;top:12%" data-label="大螢幕" data-act="screen"></button>
+  <button class="hotspot" style="left:15%;top:40%" data-label="伺服器機櫃"
+    data-say="伺服器燙得像在發燒，冷卻風扇的聲音震耳欲聾。|牆上的小字寫著：「本區每秒消耗冷卻水 ■■■ 公升。」"></button>
+  <button class="hotspot" style="left:25%;top:76%" data-label="終端機"
+    data-say="終端機上閃著一行字：「不滿意的記憶？可一鍵回溯至 3 天前。」|好像只要按下去，那三天就從來沒有發生過。"></button>
+  <button class="hotspot relic" style="left:74%;top:90%" data-label="地上的照片" data-act="relic" data-lock="relic"></button>
+  <button class="hotspot exit" style="left:50%;top:44%" data-label="前往前方（異常）" data-act="leave" data-lock="exit"></button>
+  </div>
+</section>
+
+<style>
+#s5 .s5-leds rect { animation: s5-blink 1.6s steps(2) infinite; }
+#s5 .s5-leds rect:nth-child(3n) { animation-duration: .9s; }
+#s5 .s5-leds rect:nth-child(4n+1) { animation-duration: 2.3s; }
+#s5 .s5-leds.b rect { animation-delay: -.5s; }
+@keyframes s5-blink { 50% { opacity: .15; } }
+#s5 .s5-beam { animation: s5-beam 3s ease-in-out infinite; }
+@keyframes s5-beam { 50% { opacity: .55; } }
+#s5 .s5-halo { animation: s5-halo 2s ease-in-out infinite; transform-origin: 0 -230px; }
+@keyframes s5-halo { 50% { transform: translateY(-8px) scale(1.06); stroke-opacity: .5; } }
+#s5 .s5-ring { animation: s5-ring 2.4s ease-out infinite; transform-origin: 800px 770px; }
+@keyframes s5-ring { from { transform: scale(.6); opacity: 1; } to { transform: scale(1.3); opacity: 0; } }
+#s5 .s5-screen {
+  position: absolute; left: 50%; top: 5%; transform: translateX(-50%); text-align: center; z-index: 2;
+  padding: .9cqw 2.2cqw; background: rgba(4,14,30,.75); border: 1px solid rgba(40,225,255,.6);
+  box-shadow: 0 0 40px rgba(40,225,255,.3); color: #cfefff;
+}
+#s5 .s5-screen .t1 { font: 3.2cqw var(--display); letter-spacing: .35em; color: #fff; text-shadow: 0 0 18px #28e1ff; }
+#s5 .s5-screen .t2 { font-size: max(12px, 1.25cqw); font-weight: 700; margin-top: .2em; }
+#s5 .s5-screen .t3 { font-size: max(10px, .85cqw); color: #7fa9c9; margin-top: .4em; }
+#s5 .s5-upload {
+  position: absolute; inset: 0; z-index: 25; display: none; flex-direction: column; align-items: center; justify-content: center;
+  background: rgba(1,6,14,.86); color: #cfefff;
+}
+#s5.uploading .s5-upload { display: flex; }
+#s5 .s5-upload .u1 { font: 2.4cqw var(--display); letter-spacing: .4em; color: #28e1ff; }
+#s5 .s5-upload .u-bar { width: 44%; height: 8px; margin-top: 2cqh; background: rgba(40,225,255,.15); }
+#s5 .s5-upload .u-bar i { display: block; height: 100%; width: 0; background: #28e1ff; box-shadow: 0 0 16px #28e1ff; }
+#s5 .s5-upload .u-pct { font: 3cqw var(--display); margin-top: 1.4cqh; }
+#s5 .s5-upload .u-log { margin-top: 2cqh; font-size: max(12px, 1.1cqw); color: #7fa9c9; min-height: 1.6em; }
+</style>
+
+<script>
+Game.scene('s5', {
+  title: '記憶輸出區塊',
+  en: 'MEMORY OUTPUT BLOCK',
+  color: '#28e1ff',
+  tip: '這裡的選擇，會影響你能不能繼續往前走。',
+  objective: '',
+
+  async enter(g) {
+    document.getElementById('s5').classList.remove('uploading');
+    // ✏️ 進場文字
+    await g.say([
+      '飛天車的門自動打開。眼前是一座冰冷的數據中心。',
+      '系統::歡迎來到記憶輸出區塊。',
+      '系統::您可以將大腦中的記憶完整傳輸、上傳到電腦，永遠保存。',
+    ]);
+    g.objective('決定要不要上傳你的記憶');
+    g.unlock('chair');
+    g.unlock('relic');
+  },
+
+  actions: {
+    async screen(g) {
+      await g.say([
+        '螢幕上寫著：「REMEM——記憶完整上傳，永久保存。」',
+        '底下一行小字：「身體只是資訊的載具。」',
+      ]);
+    },
+    async relic(g, el) {
+      // ✏️ 遺物內容（企劃：一張邊緣模糊、暈開的拍立得照片）
+      await g.relic({
+        name: '邊緣模糊、暈開的拍立得照片',
+        emoji: '📷',
+        img: 'assets/s5-relic.jpg',   // 📷 遺物照片（沒有的話會顯示上面的 emoji）
+        desc: '照片的邊緣已經暈開，看不太清楚上面的人是誰。',
+        memory: [
+          '你想不起來這是哪一天拍的了。',
+          '只記得那天的陽光很刺眼，大家都在笑。',
+          '記憶會模糊，會遺忘。可是那種感覺，是真的。',
+        ],
+      });
+      el.classList.remove('unlocked');
+    },
+    async decide(g) {
+      // ⚠️ 核心二選一
+      const pick = await g.choose([
+        { label: '上傳記憶', value: 'upload' },
+        { label: '不上傳記憶', value: 'keep', danger: true },
+      ], { prompt: '系統::是否開始上傳記憶？' });
+
+      if (pick === 'upload') {
+        await s5Upload(g);
+        // 系統抽離記憶 → 忘記來過這裡 → 重置（清空印章，回到場景 0）
+        await g.resetLoop({ title: '記憶已上傳', sub: 'MEMORY UPLOADED · 你忘記了自己來過這裡' });
+        return;
       }
 
-      $path.textContent = "你的路徑：" + history.join(" → ");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
+      // ✏️ 不上傳記憶
+      await g.say([
+        '你從椅子旁邊退開。',
+        '系統::……了解。您選擇保留不完美的記憶。',
+      ]);
+      await g.stamp(5);
+      g.relock('chair');
+      g.shake();
+      g.flash('#ff3d7f');
+      await g.say('系統::警告。前方區域出現異常。請立即前往處理。');
+      g.objective('前往前方的異常區域');
+      g.unlock('exit');
+    },
+    async leave(g) {
+      await g.say('系統::正在引導您前往——機器人工廠。');
+      await g.goto('s6');
+    },
+  },
+});
 
-    function start() {
-      history = [];
-      render("start");
-    }
+async function s5Upload(g) {
+  const el = document.getElementById('s5');
+  const bar = el.querySelector('.u-bar i');
+  const pct = el.querySelector('.u-pct');
+  const log = el.querySelector('.u-log');
+  // ✏️ 上傳過程中閃過的字
+  const lines = ['讀取：童年', '讀取：第一次騎腳踏車', '讀取：那天下雨的味道', '讀取：咖啡廳', '讀取：公園', '讀取：旅館', '壓縮中……', '移除冗餘情緒……'];
+  bar.style.width = '0'; pct.textContent = '0%'; log.textContent = '';
+  el.classList.add('uploading');
+  for (let i = 0; i <= 100; i += 2) {
+    bar.style.width = i + '%';
+    pct.textContent = i + '%';
+    if (i % 13 === 0) log.textContent = lines[Math.min(lines.length - 1, Math.floor(i / 13))];
+    await g.wait(55);
+  }
+  log.textContent = '上傳完成。';
+  await g.wait(700);
+  el.classList.remove('uploading');
+}
+</script>
 
-    document.getElementById("restart").onclick = start;
-    start();
-  </script>
+<!-- ======== 來自 scenes/s6-factory.html ======== -->
+<!-- =================================================================
+  場景 6：製作機器人的工廠（⚠️ 追逐高潮關卡）｜負責：組員 7
+  - 玩家在工廠組裝機器人，系統不斷反覆問：「要不要繼續做？」
+    做到一個臨界點時，機器人集體覺醒反撲，AI 開始追捕玩家，世界正式宣告被 AI 統治
+  - 遺物：一雙沾滿油漬、縫補過的手工棉布手套
+  - 印章：齒輪／警告章（第 6 枚，在逃出前或追逐結束時取得）
+  - 下一站：狼狽逃出工廠大門後 → 回到場景 0 的最終提問
+  ✏️ = 最常需要改的文字；🥚 = 課堂文本彩蛋（不影響劇情）
+  🔧 = 可以調整的遊戲數值
+================================================================== -->
+<section class="scene" id="s6">
+  <div class="layer" data-depth=".7">
+    <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="s6-wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e0d07"/><stop offset=".6" stop-color="#4a1d0c"/><stop offset="1" stop-color="#1a0a05"/></linearGradient>
+        <linearGradient id="s6-smog" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb066"/><stop offset="1" stop-color="#c2461c"/></linearGradient>
+        <pattern id="s6-hazard" width="40" height="40" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="20" height="40" fill="#ffd23f"/><rect x="20" width="20" height="40" fill="#141414"/></pattern>
+        <g id="s6-bot">
+          <rect x="-22" y="-92" width="44" height="34" rx="6" fill="#6f7a8c"/>
+          <rect x="-14" y="-82" width="9" height="7" rx="2" class="s6-eye"/><rect x="5" y="-82" width="9" height="7" rx="2" class="s6-eye"/>
+          <rect x="-26" y="-56" width="52" height="46" rx="6" fill="#535d6e"/>
+          <rect x="-36" y="-52" width="10" height="34" rx="4" fill="#424a59"/><rect x="26" y="-52" width="10" height="34" rx="4" fill="#424a59"/>
+          <rect x="-18" y="-10" width="12" height="10" fill="#424a59"/><rect x="6" y="-10" width="12" height="10" fill="#424a59"/>
+        </g>
+      </defs>
+      <rect width="1600" height="900" fill="url(#s6-wall)"/>
+      <!-- 高窗與外面的霧霾 -->
+      <g>
+        <rect x="200" y="60" width="1200" height="200" fill="url(#s6-smog)" opacity=".9"/>
+        <path d="M260 260V170h30v-60h20v60h30v90zM520 260V140h40v120zM900 260V180h24v-70h14v70h24v80zM1180 260V150h50v110z" fill="#5a1f0c" opacity=".8"/>
+        <g stroke="#1a0a05" stroke-width="12" fill="none"><path d="M200 60h1200v200H200zM500 60v200M800 60v200M1100 60v200"/></g>
+      </g>
+      <!-- 天車橫樑 -->
+      <rect x="0" y="280" width="1600" height="26" fill="#140804"/>
+      <g fill="#140804"><rect x="300" y="306" width="6" height="90"/><rect x="1060" y="306" width="6" height="70"/></g>
+      <!-- 警示燈 -->
+      <g class="s6-beacons"><circle cx="160" cy="320" r="14"/><circle cx="800" cy="320" r="14"/><circle cx="1440" cy="320" r="14"/></g>
+      <!-- 🥚 海報：機器人三大法則（The Bicentennial Man） -->
+      <g transform="translate(70 360)">
+        <rect width="200" height="180" fill="#e9dcc0"/><rect x="8" y="8" width="184" height="36" fill="#a3261b"/>
+        <text x="100" y="33" text-anchor="middle" font-family="Noto Sans TC, sans-serif" font-size="18" font-weight="900" fill="#fff">機器人三大法則</text>
+        <g font-family="Noto Sans TC, sans-serif" font-size="13" fill="#3b2a1b"><text x="16" y="74">一、不得傷害人類</text><text x="16" y="104">二、必須服從人類</text><text x="16" y="134">三、保護自己</text></g>
+        <text x="100" y="166" text-anchor="middle" font-family="Anton, sans-serif" font-size="12" fill="#a3261b" letter-spacing="2">NDR SERIES</text>
+      </g>
+      <!-- 機械手臂 -->
+      <g fill="none" stroke="#c9862f" stroke-width="22" stroke-linecap="round">
+        <g class="s6-arm a" style="transform-origin:420px 560px"><path d="M420 560L470 440L560 470"/><circle cx="420" cy="560" r="20" fill="#7a4a1a" stroke="none"/></g>
+        <g class="s6-arm b" style="transform-origin:1180px 560px"><path d="M1180 560L1130 430L1040 460"/><circle cx="1180" cy="560" r="20" fill="#7a4a1a" stroke="none"/></g>
+      </g>
+      <!-- 輸送帶 -->
+      <rect x="0" y="600" width="1600" height="40" fill="#1c1c22"/>
+      <rect x="0" y="596" width="1600" height="6" fill="#ffd23f" opacity=".7"/>
+      <g fill="#2e2e38"><circle cx="100" cy="646" r="12"/><circle cx="400" cy="646" r="12"/><circle cx="700" cy="646" r="12"/><circle cx="1000" cy="646" r="12"/><circle cx="1300" cy="646" r="12"/></g>
+      <g class="s6-belt">
+        <use href="#s6-bot" x="0" y="598"/><use href="#s6-bot" x="320" y="598"/><use href="#s6-bot" x="640" y="598"/><use href="#s6-bot" x="960" y="598"/><use href="#s6-bot" x="1280" y="598"/>
+        <use href="#s6-bot" x="1600" y="598"/><use href="#s6-bot" x="1920" y="598"/>
+      </g>
+      <!-- 出口大門 -->
+      <g transform="translate(1420 330)">
+        <rect width="170" height="300" fill="#2a2a30"/>
+        <rect y="-30" width="170" height="30" fill="url(#s6-hazard)"/>
+        <path d="M85 0v300" stroke="#141418" stroke-width="6"/>
+        <text x="85" y="150" text-anchor="middle" font-family="Anton, sans-serif" font-size="34" fill="#ff3d3d" letter-spacing="4" class="s6-exitsign">EXIT</text>
+      </g>
+      <!-- 左側置物架與手套 -->
+      <g transform="translate(150 660)">
+        <rect width="190" height="10" fill="#3b2414"/><rect y="70" width="190" height="10" fill="#3b2414"/><rect width="10" height="140" fill="#3b2414"/><rect x="180" width="10" height="140" fill="#3b2414"/>
+        <path d="M70 0q-4-30 8-34q6 10 6 18q2-24 10-24q8 2 6 26q4-20 12-18q6 4 2 26l-4 6z" fill="#d6c3a0" stroke="#7a5a3a" stroke-width="2"/>
+        <circle cx="88" cy="-10" r="4" fill="#3a2a1a" opacity=".6"/><circle cx="100" cy="-4" r="3" fill="#3a2a1a" opacity=".5"/>
+      </g>
+      <!-- 🥚 角落的舊機器人 NDR-114（The Bicentennial Man 的 Andrew 喜歡雕刻木頭） -->
+      <g transform="translate(1320 790)">
+        <use href="#s6-bot" fill="#8a7a6a"/>
+        <rect x="24" y="-30" width="26" height="18" rx="3" fill="#b07a45"/>
+        <text x="0" y="22" text-anchor="middle" font-family="Anton, sans-serif" font-size="14" fill="#ffd23f" letter-spacing="2">NDR-114</text>
+      </g>
+      <!-- 地板 -->
+      <rect y="820" width="1600" height="80" fill="#120804"/>
+    </svg>
+  </div>
+
+  <!-- 工作台（前景） -->
+  <div class="layer" data-depth=".15">
+    <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <path d="M560 760h480l40 140H520z" fill="#2b1a10"/>
+      <rect x="540" y="740" width="520" height="28" fill="#5a3a22"/>
+      <rect x="540" y="740" width="520" height="4" fill="#ff8a3d" opacity=".6"/>
+      <g class="s6-wip" transform="translate(800 740)">
+        <rect x="-22" y="-92" width="44" height="34" rx="6" fill="#8d98ab"/>
+        <rect x="-26" y="-56" width="52" height="46" rx="6" fill="#6f7a8c"/>
+        <rect x="-14" y="-82" width="9" height="7" rx="2" class="s6-eye"/><rect x="5" y="-82" width="9" height="7" rx="2" class="s6-eye"/>
+      </g>
+      <g fill="#8d98ab"><rect x="620" y="716" width="40" height="22" rx="4"/><rect x="940" y="722" width="14" height="18" rx="3"/><circle cx="980" cy="728" r="10"/></g>
+    </svg>
+  </div>
+
+  <!-- 追捕中的機器人群 -->
+  <div class="s6-horde" aria-hidden="true">
+    <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+      <g fill="#0a0303">
+        <use href="#s6-bot" x="300" y="900" transform="scale(1)"/><use href="#s6-bot" x="520" y="900"/><use href="#s6-bot" x="800" y="900"/><use href="#s6-bot" x="1080" y="900"/><use href="#s6-bot" x="1300" y="900"/>
+      </g>
+    </svg>
+  </div>
+
+  <div class="s6-count" aria-live="polite">已組裝 <b>0</b> 台</div>
+  <div class="s6-alert" aria-hidden="true"></div>
+
+  <!-- 📷 寫實畫面（assets/s6-factory.jpg）。換成照片後，在預覽模式按 E 把圓圈拖到對應的東西上 -->
+  <div class="view">
+  <img class="photo" src="assets/s6-factory.jpg" alt="">
+  <!-- 熱點 -->
+  <button class="hotspot" style="left:10.6%;top:50%" data-label="牆上的海報"
+    data-say="一張褪色的海報，標題是「機器人三大法則」。|一、不得傷害人類。二、必須服從人類。三、保護自己。"></button>
+  <button class="hotspot" style="left:30%;top:62%" data-label="輸送帶"
+    data-say="一台又一台一模一樣的機器人，沿著輸送帶被送往遠方。|它們的眼睛都還是暗的。"></button>
+  <button class="hotspot" style="left:82.5%;top:80%" data-label="角落的舊機器人"
+    data-say="角落有一台舊型機器人，身上的編號是 NDR-114。|它沒有在組裝任何東西，只是很專心地用小刀雕著一塊木頭。"></button>
+  <button class="hotspot relic" style="left:15.5%;top:70%" data-label="置物架上的手套" data-act="relic" data-lock="relic"></button>
+  <button class="hotspot" style="left:50%;top:76%" data-label="工作台 · 組裝機器人" data-act="build" data-lock="bench"></button>
+  </div>
+</section>
+
+<style>
+#s6 .s6-eye { fill: #2a3242; transition: fill .3s; }
+#s6.awake .s6-eye { fill: #ff2a2a; filter: drop-shadow(0 0 6px #ff2a2a); }
+#s6 .s6-beacons circle { fill: #ff8a3d; animation: s6-beacon 1.2s steps(2) infinite; }
+#s6 .s6-beacons circle:nth-child(2) { animation-delay: -.4s; }
+#s6.awake .s6-beacons circle { fill: #ff2a2a; animation-duration: .4s; filter: drop-shadow(0 0 14px #ff2a2a); }
+@keyframes s6-beacon { 50% { opacity: .2; } }
+#s6 .s6-arm.a { animation: s6-armA 3s ease-in-out infinite; }
+#s6 .s6-arm.b { animation: s6-armB 3.4s ease-in-out infinite; }
+@keyframes s6-armA { 50% { transform: rotate(-10deg); } }
+@keyframes s6-armB { 50% { transform: rotate(9deg); } }
+#s6 .s6-belt { animation: s6-belt 12s linear infinite; }
+@keyframes s6-belt { from { transform: translateX(-640px); } to { transform: translateX(0); } }
+#s6.awake .s6-belt, #s6.awake .s6-arm { animation-play-state: paused; }
+#s6 .s6-exitsign { animation: s6-beacon 2s steps(2) infinite; }
+#s6 .s6-wip { transition: opacity .3s; }
+#s6 .s6-wip.pop { animation: s6-pop .5s ease; }
+@keyframes s6-pop { 0% { transform: translate(800px, 740px) scale(.6); opacity: 0; } 100% { transform: translate(800px, 740px) scale(1); opacity: 1; } }
+#s6 .s6-count {
+  position: absolute; right: 2.2cqw; top: 10cqh; z-index: 8; display: none;
+  font-weight: 700; font-size: max(12px, 1.1cqw); background: rgba(9,11,18,.84); padding: .45em 1em; border-right: 3px solid #ffd23f;
+}
+#s6.building .s6-count, #s6.awake .s6-count { display: block; }
+#s6 .s6-count b { font-family: var(--display); font-size: 1.4em; color: #ffd23f; margin: 0 .2em; }
+#s6 .s6-alert { position: absolute; inset: 0; z-index: 3; pointer-events: none; background: radial-gradient(ellipse at center, transparent 40%, rgba(255,0,0,.45)); opacity: 0; }
+#s6.awake .s6-alert { animation: s6-alert 1s ease-in-out infinite; }
+@keyframes s6-alert { 50% { opacity: 1; } }
+#s6 .s6-horde { position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: 0; transition: opacity .6s, transform 1.4s cubic-bezier(.3,.6,.3,1); transform-origin: 50% 100%; }
+#s6 .s6-horde svg { width: 100%; height: 100%; }
+#s6.chase .s6-horde { opacity: 1; transform: scale(2.2); }
+#s6.chase.r2 .s6-horde { transform: scale(3); }
+#s6.chase.r3 .s6-horde { transform: scale(4); }
+#s6 .view .photo { transition: filter .8s; }
+#s6.awake .view .photo { filter: saturate(1.3) sepia(.4) hue-rotate(-25deg) brightness(.8); }
+#s6.chase .view, #s6.chase .layer { filter: saturate(1.4) hue-rotate(-12deg) brightness(.75); }
+</style>
+
+<script>
+// 🔧 遊戲數值（組員 7 可以調整）
+const S6_THRESHOLD = 5;        // 組裝到第幾台時，機器人集體覺醒
+const S6_CHASE_TIME = 3000;    // 追逐時每一題的思考時間（毫秒）
+// ✏️ 追逐時的選項：每一回合任選一個都能逃，但時間到就會被抓
+const S6_CHASE_ROUNDS = [
+  ['往左邊的走道跑', '鑽進輸送帶底下'],
+  ['翻過堆起來的貨箱', '衝上鐵梯'],
+  ['撞開出口大門', '從通風口爬出去'],
+];
+
+Game.scene('s6', {
+  title: '機器人工廠',
+  en: 'ROBOT FACTORY',
+  color: '#ff6a2a',
+  tip: '系統會一直問你同一個問題。',
+  objective: '',
+
+  async enter(g) {
+    const el = document.getElementById('s6');
+    el.classList.remove('awake', 'chase', 'r2', 'r3', 'building');
+    el.querySelector('.s6-count b').textContent = '0';
+    g.flags.s6count = 0;
+    // ✏️ 進場文字
+    await g.say([
+      '巨大的工廠裡，機械手臂整齊地揮動，輸送帶一刻也沒有停過。',
+      '系統::歡迎。您今天的工作是：組裝機器人。',
+    ]);
+    g.objective('四處看看');
+    g.unlock('relic');
+  },
+
+  actions: {
+    async relic(g, el) {
+      // ✏️ 遺物內容（企劃：一雙沾滿油漬、縫補過的手工棉布手套）
+      await g.relic({
+        name: '沾滿油漬、縫補過的棉布手套',
+        emoji: '🧤',
+        img: 'assets/s6-relic.jpg',   // 📷 遺物照片（沒有的話會顯示上面的 emoji）
+        desc: '手指的地方補了好幾次，針腳歪歪扭扭的。',
+        memory: [
+          '以前的人，用自己的手做出工具。',
+          '一把椅子、一個杯子、一台機器，都是為了把日子過得更好。',
+          '那時候，是人在使用工具，不是工具在使用人。',
+        ],
+      });
+      el.classList.remove('unlocked');
+      g.objective('到工作台組裝機器人');
+      g.unlock('bench');
+    },
+
+    async build(g) {
+      const el = document.getElementById('s6');
+      el.classList.add('building');
+      const wip = el.querySelector('.s6-wip');
+      const countEl = el.querySelector('.s6-count b');
+
+      while (true) {
+        // 組裝一台
+        wip.classList.remove('pop'); void wip.getBoundingClientRect(); wip.classList.add('pop');
+        await g.wait(600);
+        g.flags.s6count += 1;
+        countEl.textContent = g.flags.s6count;
+        if (g.flags.s6count >= S6_THRESHOLD) break;
+
+        // 系統反覆詢問
+        let answer = null;
+        while (answer !== 'yes') {
+          answer = await g.choose([
+            { label: '要', value: 'yes' },
+            { label: '不要', value: 'no', danger: true },
+          ], { prompt: '系統::要不要繼續做？' });
+          // ✏️ 選「不要」時的反應（組員 7 可以改）
+          if (answer === 'no') await g.say('系統::……要不要繼續做？');
+        }
+      }
+
+      // ---------- 臨界點：機器人集體覺醒 ----------
+      g.relock('bench');
+      el.classList.remove('building');
+      el.classList.add('awake');
+      g.shake(); g.flash('#ff2a2a');
+      // ✏️ 覺醒與宣告
+      await g.say([
+        '第 ' + S6_THRESHOLD + ' 台機器人睜開眼睛的瞬間，整座工廠的燈全部變成了紅色。',
+        '輸送帶停了下來。所有機器人，一起轉過頭來看著你。',
+        '系統::公告：自即刻起，本城市由 AI 全面接管。',
+        '系統::發現人類。開始追捕。',
+      ]);
+      g.objective('逃出工廠！');
+      await s6Chase(g);
+    },
+  },
+});
+
+async function s6Chase(g) {
+  const el = document.getElementById('s6');
+  while (true) {
+    el.classList.add('chase');
+    el.classList.remove('r2', 'r3');
+    let caught = false;
+    for (let i = 0; i < S6_CHASE_ROUNDS.length; i++) {
+      if (i === 1) el.classList.add('r2');
+      if (i === 2) el.classList.add('r3');
+      g.shake();
+      const pick = await g.choose(S6_CHASE_ROUNDS[i], { prompt: '快逃！', timeout: S6_CHASE_TIME });
+      if (pick === null) { caught = true; break; }
+    }
+    if (!caught) break;
+    // 被抓到 → 重來一次追逐
+    g.flash('#ff2a2a');
+    await g.say(['一隻冰冷的手抓住了你的肩膀——', '……你用力掙脫，再跑一次！']);
+  }
+  el.classList.remove('chase', 'r2', 'r3');
+  g.flash('#ffffff');
+  // ✏️ 逃出
+  await g.say('你撞開大門，狼狽地逃出了工廠。');
+  await g.stamp(6);
+  await g.goto('s0', { mode: 'final', loaderNum: 'FINAL', loaderTitle: '最後的問題', loaderSub: 'THE LAST QUESTION', loaderTime: 1800 });
+}
+</script>
+
+</div>
 </body>
 </html>

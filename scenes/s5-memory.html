@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>場景 5 · 記憶輸出區塊（預覽）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Noto+Sans+TC:wght@400;700;900&family=Noto+Serif+TC:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../src/engine.css">
+<script src="../src/engine.js"></script>
+</head>
+<body data-preview="s5">
+<div id="stage">
+<!-- SCENE:START -->
+<!-- =================================================================
+  場景 5：記憶輸出區塊（⚠️ 關鍵機關關卡）｜負責：組員 6
+  - 冰冷的數據中心，系統提示可以把大腦記憶「完整傳輸上傳到電腦」永遠保存
+  - 核心二選一：
+      上傳記憶   → 系統抽離記憶，玩家忘記自己來過這裡，觸發遊戲重置（清空印章，回到場景 0）
+      不上傳記憶 → 保留自己的不完美記憶，獲得記憶印章（第 5 枚）並離開
+  - 遺物：一張邊緣模糊、暈開的拍立得照片
+  - 下一站：拒絕上傳後，系統顯示前方異常 → 被引導至「機器人工廠」（場景 6）
+  ✏️ = 最常需要改的文字；🥚 = 課堂文本彩蛋（不影響劇情）
+================================================================== -->
+<section class="scene" id="s5">
+  <div class="layer" data-depth=".6">
+    <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="s5-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#030814"/><stop offset=".55" stop-color="#0a1f3d"/><stop offset="1" stop-color="#020611"/></linearGradient>
+        <linearGradient id="s5-rack" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0b1426"/><stop offset="1" stop-color="#16243d"/></linearGradient>
+        <linearGradient id="s5-rackR" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#0b1426"/><stop offset="1" stop-color="#16243d"/></linearGradient>
+        <linearGradient id="s5-beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fe9ff" stop-opacity=".7"/><stop offset="1" stop-color="#28e1ff" stop-opacity="0"/></linearGradient>
+        <radialGradient id="s5-vp" cx=".5" cy=".46" r=".3"><stop offset="0" stop-color="#28e1ff" stop-opacity=".35"/><stop offset="1" stop-color="#28e1ff" stop-opacity="0"/></radialGradient>
+      </defs>
+      <rect width="1600" height="900" fill="url(#s5-bg)"/>
+      <rect width="1600" height="900" fill="url(#s5-vp)"/>
+      <!-- 地板透視格線 -->
+      <g stroke="#28e1ff" stroke-opacity=".18" stroke-width="2">
+        <path d="M800 420L0 900M800 420L400 900M800 420L1200 900M800 420L1600 900M800 420L800 900"/>
+        <path d="M560 560H1040M380 660H1220M160 790H1440"/>
+      </g>
+      <!-- 左側機櫃 -->
+      <g>
+        <polygon points="0,60 560,330 560,520 0,820" fill="url(#s5-rack)"/>
+        <polygon points="0,60 560,330 560,340 0,80" fill="#1f3355"/>
+        <g class="s5-leds" fill="#28e1ff">
+          <rect x="80" y="200" width="10" height="5"/><rect x="140" y="240" width="8" height="4"/><rect x="220" y="270" width="8" height="4" fill="#ff3d7f"/>
+          <rect x="300" y="300" width="7" height="4"/><rect x="380" y="330" width="6" height="3"/><rect x="460" y="360" width="5" height="3" fill="#ffd23f"/>
+          <rect x="80" y="400" width="10" height="5" fill="#ffd23f"/><rect x="180" y="410" width="8" height="4"/><rect x="300" y="420" width="7" height="4"/><rect x="420" y="430" width="6" height="3" fill="#ff3d7f"/>
+          <rect x="100" y="600" width="10" height="5"/><rect x="240" y="560" width="8" height="4"/><rect x="380" y="520" width="6" height="3"/>
+        </g>
+        <path d="M120 120V770M260 190V700M390 250V640M490 300V570" stroke="#050b16" stroke-width="6"/>
+      </g>
+      <!-- 右側機櫃 -->
+      <g>
+        <polygon points="1600,60 1040,330 1040,520 1600,820" fill="url(#s5-rackR)"/>
+        <polygon points="1600,60 1040,330 1040,340 1600,80" fill="#1f3355"/>
+        <g class="s5-leds b" fill="#28e1ff">
+          <rect x="1510" y="200" width="10" height="5"/><rect x="1450" y="240" width="8" height="4" fill="#ffd23f"/><rect x="1370" y="270" width="8" height="4"/>
+          <rect x="1290" y="300" width="7" height="4" fill="#ff3d7f"/><rect x="1210" y="330" width="6" height="3"/><rect x="1130" y="360" width="5" height="3"/>
+          <rect x="1500" y="420" width="10" height="5"/><rect x="1380" y="430" width="8" height="4" fill="#ff3d7f"/><rect x="1240" y="440" width="7" height="4"/>
+          <rect x="1490" y="600" width="10" height="5" fill="#ffd23f"/><rect x="1350" y="560" width="8" height="4"/><rect x="1210" y="520" width="6" height="3"/>
+        </g>
+        <path d="M1480 120V770M1340 190V700M1210 250V640M1110 300V570" stroke="#050b16" stroke-width="6"/>
+      </g>
+      <!-- 光束與上傳椅 -->
+      <polygon points="740,0 860,0 960,760 640,760" fill="url(#s5-beam)" class="s5-beam"/>
+      <ellipse cx="800" cy="770" rx="210" ry="38" fill="#0c2340" stroke="#28e1ff" stroke-width="4"/>
+      <ellipse cx="800" cy="770" rx="150" ry="24" fill="none" stroke="#28e1ff" stroke-opacity=".5" stroke-width="2" class="s5-ring"/>
+      <g transform="translate(800 760)">
+        <path d="M-70 0h140l-20-80h-100z" fill="#cfd8ea"/>
+        <path d="M-60-80q0-150 60-160q60 10 60 160z" fill="#e8eef8"/>
+        <ellipse cx="0" cy="-230" rx="58" ry="22" fill="none" stroke="#28e1ff" stroke-width="5" class="s5-halo"/>
+      </g>
+      <!-- 地上的拍立得 -->
+      <g transform="translate(1180 800) rotate(-18)"><rect width="56" height="66" fill="#f1ebdc"/><rect x="5" y="5" width="46" height="44" fill="#8a7458"/></g>
+      <!-- 終端機 -->
+      <g transform="translate(330 640)"><rect width="140" height="100" rx="6" fill="#0b1830" stroke="#28e1ff" stroke-opacity=".6" stroke-width="2"/><rect x="60" y="100" width="20" height="80" fill="#0b1830"/>
+        <text x="70" y="40" text-anchor="middle" font-family="Anton, sans-serif" font-size="16" fill="#28e1ff" letter-spacing="2">ROLLBACK</text>
+        <text x="70" y="68" text-anchor="middle" font-family="Noto Sans TC, sans-serif" font-size="13" fill="#9fd8ff">回溯至 3 天前</text></g>
+    </svg>
+  </div>
+
+  <!-- 🥚 大螢幕：REMEM（The Truth of Fact, the Truth of Feeling）＋ Moravec（How We Became Posthuman） -->
+  <div class="s5-screen svg-only">
+    <div class="t1">REMEM</div>
+    <div class="t2">記憶完整上傳 ・ 永久保存</div>
+    <div class="t3">MORAVEC 傳輸協定 v2　｜　身體只是資訊的載具</div>
+  </div>
+
+  <!-- 上傳進度（選擇上傳時才出現） -->
+  <div class="s5-upload" aria-hidden="true">
+    <div class="u1">UPLOADING MEMORY</div>
+    <div class="u-bar"><i></i></div>
+    <div class="u-pct">0%</div>
+    <div class="u-log"></div>
+  </div>
+
+  <!-- 📷 寫實畫面（assets/s5-memory.jpg）。換成照片後，在預覽模式按 E 把圓圈拖到對應的東西上 -->
+  <div class="view">
+  <img class="photo" src="../assets/s5-memory.jpg" alt="">
+  <!-- 熱點 -->
+  <button class="hotspot" style="left:50%;top:70%" data-label="上傳座椅" data-act="decide" data-lock="chair"></button>
+  <button class="hotspot" style="left:50%;top:12%" data-label="大螢幕" data-act="screen"></button>
+  <button class="hotspot" style="left:15%;top:40%" data-label="伺服器機櫃"
+    data-say="伺服器燙得像在發燒，冷卻風扇的聲音震耳欲聾。|牆上的小字寫著：「本區每秒消耗冷卻水 ■■■ 公升。」"></button>
+  <button class="hotspot" style="left:25%;top:76%" data-label="終端機"
+    data-say="終端機上閃著一行字：「不滿意的記憶？可一鍵回溯至 3 天前。」|好像只要按下去，那三天就從來沒有發生過。"></button>
+  <button class="hotspot relic" style="left:74%;top:90%" data-label="地上的照片" data-act="relic" data-lock="relic"></button>
+  <button class="hotspot exit" style="left:50%;top:44%" data-label="前往前方（異常）" data-act="leave" data-lock="exit"></button>
+  </div>
+</section>
+
+<style>
+#s5 .s5-leds rect { animation: s5-blink 1.6s steps(2) infinite; }
+#s5 .s5-leds rect:nth-child(3n) { animation-duration: .9s; }
+#s5 .s5-leds rect:nth-child(4n+1) { animation-duration: 2.3s; }
+#s5 .s5-leds.b rect { animation-delay: -.5s; }
+@keyframes s5-blink { 50% { opacity: .15; } }
+#s5 .s5-beam { animation: s5-beam 3s ease-in-out infinite; }
+@keyframes s5-beam { 50% { opacity: .55; } }
+#s5 .s5-halo { animation: s5-halo 2s ease-in-out infinite; transform-origin: 0 -230px; }
+@keyframes s5-halo { 50% { transform: translateY(-8px) scale(1.06); stroke-opacity: .5; } }
+#s5 .s5-ring { animation: s5-ring 2.4s ease-out infinite; transform-origin: 800px 770px; }
+@keyframes s5-ring { from { transform: scale(.6); opacity: 1; } to { transform: scale(1.3); opacity: 0; } }
+#s5 .s5-screen {
+  position: absolute; left: 50%; top: 5%; transform: translateX(-50%); text-align: center; z-index: 2;
+  padding: .9cqw 2.2cqw; background: rgba(4,14,30,.75); border: 1px solid rgba(40,225,255,.6);
+  box-shadow: 0 0 40px rgba(40,225,255,.3); color: #cfefff;
+}
+#s5 .s5-screen .t1 { font: 3.2cqw var(--display); letter-spacing: .35em; color: #fff; text-shadow: 0 0 18px #28e1ff; }
+#s5 .s5-screen .t2 { font-size: max(12px, 1.25cqw); font-weight: 700; margin-top: .2em; }
+#s5 .s5-screen .t3 { font-size: max(10px, .85cqw); color: #7fa9c9; margin-top: .4em; }
+#s5 .s5-upload {
+  position: absolute; inset: 0; z-index: 25; display: none; flex-direction: column; align-items: center; justify-content: center;
+  background: rgba(1,6,14,.86); color: #cfefff;
+}
+#s5.uploading .s5-upload { display: flex; }
+#s5 .s5-upload .u1 { font: 2.4cqw var(--display); letter-spacing: .4em; color: #28e1ff; }
+#s5 .s5-upload .u-bar { width: 44%; height: 8px; margin-top: 2cqh; background: rgba(40,225,255,.15); }
+#s5 .s5-upload .u-bar i { display: block; height: 100%; width: 0; background: #28e1ff; box-shadow: 0 0 16px #28e1ff; }
+#s5 .s5-upload .u-pct { font: 3cqw var(--display); margin-top: 1.4cqh; }
+#s5 .s5-upload .u-log { margin-top: 2cqh; font-size: max(12px, 1.1cqw); color: #7fa9c9; min-height: 1.6em; }
+</style>
+
+<script>
+Game.scene('s5', {
+  title: '記憶輸出區塊',
+  en: 'MEMORY OUTPUT BLOCK',
+  color: '#28e1ff',
+  tip: '這裡的選擇，會影響你能不能繼續往前走。',
+  objective: '',
+
+  async enter(g) {
+    document.getElementById('s5').classList.remove('uploading');
+    // ✏️ 進場文字
+    await g.say([
+      '飛天車的門自動打開。眼前是一座冰冷的數據中心。',
+      '系統::歡迎來到記憶輸出區塊。',
+      '系統::您可以將大腦中的記憶完整傳輸、上傳到電腦，永遠保存。',
+    ]);
+    g.objective('決定要不要上傳你的記憶');
+    g.unlock('chair');
+    g.unlock('relic');
+  },
+
+  actions: {
+    async screen(g) {
+      await g.say([
+        '螢幕上寫著：「REMEM——記憶完整上傳，永久保存。」',
+        '底下一行小字：「身體只是資訊的載具。」',
+      ]);
+    },
+    async relic(g, el) {
+      // ✏️ 遺物內容（企劃：一張邊緣模糊、暈開的拍立得照片）
+      await g.relic({
+        name: '邊緣模糊、暈開的拍立得照片',
+        emoji: '📷',
+        img: '../assets/s5-relic.jpg',   // 📷 遺物照片（沒有的話會顯示上面的 emoji）
+        desc: '照片的邊緣已經暈開，看不太清楚上面的人是誰。',
+        memory: [
+          '你想不起來這是哪一天拍的了。',
+          '只記得那天的陽光很刺眼，大家都在笑。',
+          '記憶會模糊，會遺忘。可是那種感覺，是真的。',
+        ],
+      });
+      el.classList.remove('unlocked');
+    },
+    async decide(g) {
+      // ⚠️ 核心二選一
+      const pick = await g.choose([
+        { label: '上傳記憶', value: 'upload' },
+        { label: '不上傳記憶', value: 'keep', danger: true },
+      ], { prompt: '系統::是否開始上傳記憶？' });
+
+      if (pick === 'upload') {
+        await s5Upload(g);
+        // 系統抽離記憶 → 忘記來過這裡 → 重置（清空印章，回到場景 0）
+        await g.resetLoop({ title: '記憶已上傳', sub: 'MEMORY UPLOADED · 你忘記了自己來過這裡' });
+        return;
+      }
+
+      // ✏️ 不上傳記憶
+      await g.say([
+        '你從椅子旁邊退開。',
+        '系統::……了解。您選擇保留不完美的記憶。',
+      ]);
+      await g.stamp(5);
+      g.relock('chair');
+      g.shake();
+      g.flash('#ff3d7f');
+      await g.say('系統::警告。前方區域出現異常。請立即前往處理。');
+      g.objective('前往前方的異常區域');
+      g.unlock('exit');
+    },
+    async leave(g) {
+      await g.say('系統::正在引導您前往——機器人工廠。');
+      await g.goto('s6');
+    },
+  },
+});
+
+async function s5Upload(g) {
+  const el = document.getElementById('s5');
+  const bar = el.querySelector('.u-bar i');
+  const pct = el.querySelector('.u-pct');
+  const log = el.querySelector('.u-log');
+  // ✏️ 上傳過程中閃過的字
+  const lines = ['讀取：童年', '讀取：第一次騎腳踏車', '讀取：那天下雨的味道', '讀取：咖啡廳', '讀取：公園', '讀取：旅館', '壓縮中……', '移除冗餘情緒……'];
+  bar.style.width = '0'; pct.textContent = '0%'; log.textContent = '';
+  el.classList.add('uploading');
+  for (let i = 0; i <= 100; i += 2) {
+    bar.style.width = i + '%';
+    pct.textContent = i + '%';
+    if (i % 13 === 0) log.textContent = lines[Math.min(lines.length - 1, Math.floor(i / 13))];
+    await g.wait(55);
+  }
+  log.textContent = '上傳完成。';
+  await g.wait(700);
+  el.classList.remove('uploading');
+}
+</script>
+<!-- SCENE:END -->
+</div>
+</body>
+</html>

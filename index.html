@@ -99,6 +99,23 @@
     .member .name { font-weight: 600; }
     .member .role { color: var(--muted); font-size: 14px; }
 
+    h3 { font-size: 19px; margin: 28px 0 8px; }
+    .facts { padding-left: 1.2em; margin: 0; }
+    .facts li { margin-bottom: 6px; }
+    .part { color: var(--accent); font-weight: 600; margin: 36px 0 12px; letter-spacing: .05em; }
+    .scene-card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+      padding: 18px 22px; margin-bottom: 16px;
+    }
+    .sc-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+    .sc-head h3 { margin: 0; }
+    .sc-head .num { color: var(--accent); font-size: 14px; }
+    .sc-head .tag { font-size: 13px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 0 10px; }
+    .scene-card p { margin: 8px 0; }
+    .scene-card dl { display: grid; grid-template-columns: 4.5em 1fr; gap: 4px 12px; margin: 8px 0 0; font-size: 15px; }
+    .scene-card dt { color: var(--muted); }
+    .scene-card dd { margin: 0; }
+
     blockquote {
       margin: 0; padding: 4px 0 4px 20px;
       border-left: 3px solid var(--accent); color: var(--muted);
@@ -120,52 +137,119 @@
   <nav>
     <div class="inner">
       <a class="brand" href="#top">小說文類 · 第一組</a>
-      <a class="link" href="#about">作品簡介</a>
-      <a class="link" href="#chapters">章節</a>
-      <a class="link" href="#members">組員</a>
-      <a class="link" href="game.html">互動小說</a>
+      <a class="link" href="#world">世界觀</a>
+      <a class="link" href="#scenes">場景</a>
+      <a class="link" href="#members">分工</a>
+      <a class="link" href="game.html">進入遊戲</a>
     </div>
   </nav>
 
   <main id="top">
     <!-- 封面 -->
     <header class="hero">
-      <div class="eyebrow">國立清華大學 · 115-1 小說文類</div>
+      <div class="eyebrow">國立清華大學 · 115-1 小說文類 · 期末互動遊戲</div>
       <h1>〈作品標題〉</h1>
-      <p class="tagline">在這裡寫一句吸引人的副標或引言。</p>
-      <a class="btn" href="#chapters">開始閱讀</a>
+      <p class="tagline">你想要這樣的世界嗎？</p>
+      <a class="btn" href="game.html">進入遊戲</a>
     </header>
 
-    <!-- 作品簡介 -->
-    <section id="about">
-      <h2>作品簡介</h2>
+    <!-- 世界觀與主線 -->
+    <section id="world">
+      <h2>世界觀與主線</h2>
       <p>
-        在這裡介紹你們的小說：故事背景、主要角色、想探討的主題，
-        以及和課堂上讀過的哪些文類或作品有對話關係。
+        主題是對未來的想像：一座高度科技化的未來城市。
+        玩家醒來後走訪六個場景——前三個是表面美好、便利的未來，後三個揭露代價、失控與被統治的未來。
+      </p>
+      <p>
+        在每個場景裡，玩家會撿到一件「過去的遺物」，看見過去，並集到一枚印章。
+        整個故事的節奏，從日常的溫馨（好的方面），慢慢推進到系統的異化與反噬（壞的方面）。
       </p>
       <blockquote>
-        「可以放一段小說裡最喜歡的句子。」
+        醒來探索未來城市 → 走訪 6 個場景 → 撿拾遺物看見過去並集章 → 逃出後回答最終提問：「你想要這樣的世界嗎？」
       </blockquote>
+      <h3>核心機制</h3>
+      <ul class="facts">
+        <li><b>集章</b>：一張空白集章卡，六個場景各有一枚印章。</li>
+        <li><b>記憶重置（Loop）</b>：在記憶輸出區塊選擇上傳記憶，就會忘記自己來過，清空印章，回到家裡重新醒來。</li>
+        <li><b>AI 統治追逐</b>：在機器人工廠做到臨界點時，機器人集體覺醒，AI 開始追捕玩家。</li>
+        <li><b>最終提問</b>：選「想」→ 重置回家裡重新醒來；選「不想」→ 轉場到我們現在充滿陽光與溫度的「美麗世界」。</li>
+      </ul>
     </section>
 
-    <!-- 章節目錄 -->
-    <section id="chapters">
-      <h2>章節目錄</h2>
-      <ol class="chapters">
-        <li><span class="num">第一章</span><a href="#">章節標題</a><span class="note">撰寫中</span></li>
-        <li><span class="num">第二章</span><a href="#">章節標題</a><span class="note">撰寫中</span></li>
-        <li><span class="num">第三章</span><a href="#">章節標題</a><span class="note">撰寫中</span></li>
-      </ol>
+    <!-- 場景 -->
+    <section id="scenes">
+      <h2>場景</h2>
+
+      <div class="scene-card">
+        <div class="sc-head"><span class="num">場景 0</span><h3>家裡</h3><span class="tag">開場 ＆ 最終結局</span></div>
+        <p>醒來拿到空白集章卡，走出家門前往場景 1。從場景 6 逃出後，回到這裡回答最終提問。</p>
+      </div>
+
+      <p class="part">前半段：表面美好、便利的未來</p>
+
+      <div class="scene-card">
+        <div class="sc-head"><span class="num">場景 1</span><h3>數位寵物咖啡廳</h3></div>
+        <p>城市裡最療癒的咖啡廳，到處是永遠不會生病、不會死掉、完美服從的數位寵物（Digients）。</p>
+        <dl><dt>遺物</dt><dd>被啃咬到變形的舊狗玩具／掉毛的寵物項圈——喚醒過去真實寵物會老、會搞破壞，卻有真實體溫與陪伴的記憶。</dd>
+        <dt>印章</dt><dd>寵物腳印章（第 1 枚）</dd>
+        <dt>下一站</dt><dd>咖啡廳後門或窗外，就是供給這間店電力與散熱的生態公園。</dd></dl>
+      </div>
+
+      <div class="scene-card">
+        <div class="sc-head"><span class="num">場景 2</span><h3>生態公園</h3><span class="tag">隱藏被破壞的礦坑水源</span></div>
+        <p>表面上是為了維持數位寵物運作而建的科技水景公園，仔細看卻發現水源混濁、地面藏著枯竭的管線與礦坑遺址——把「好」的假象翻面，揭露「壞」的代價。</p>
+        <dl><dt>遺物</dt><dd>一瓶清澈但貼著泛黃標籤的溪水／生鏽的礦工頭燈——揭露過去乾淨的河流與為了算力被犧牲的資源。</dd>
+        <dt>印章</dt><dd>水滴／葉子章（第 2 枚）</dd>
+        <dt>下一站</dt><dd>離開公園天色漸暗，走進旁邊的旅館休息。</dd></dl>
+      </div>
+
+      <div class="scene-card">
+        <div class="sc-head"><span class="num">場景 3</span><h3>未來旅館</h3></div>
+        <p>全自動、零接觸、溫濕度完美控制的極簡旅館，沒有任何多餘的人類對話與服務生。</p>
+        <dl><dt>遺物</dt><dd>一張手寫字跡模糊的飯店便條紙／有刮痕的舊鑰匙牌——懷念過去人與人之間有溫度、偶爾出錯的真實互動。</dd>
+        <dt>印章</dt><dd>鑰匙／月亮章（第 3 枚）</dd>
+        <dt>下一站</dt><dd>退房後在旅館門口搭乘無人飛天車。</dd></dl>
+      </div>
+
+      <p class="part">後半段：失控、抹除與被統治的未來</p>
+
+      <div class="scene-card">
+        <div class="sc-head"><span class="num">場景 4</span><h3>飛天車</h3><span class="tag">無人駕駛</span></div>
+        <p>搭乘全自動無人飛天車俯瞰整座未來城市，體驗極致的高效與精準，但完全無法自己決定路線或停下來。</p>
+        <dl><dt>遺物</dt><dd>一張折皺的舊公車票／沒有定位功能的手繪地圖——懷念過去可以自己掌控方向、迷路卻能看見意外風景的自由。</dd>
+        <dt>印章</dt><dd>車票／翅膀章（第 4 枚）</dd>
+        <dt>下一站</dt><dd>飛天車強制停靠在目的地——記憶輸出區塊。</dd></dl>
+      </div>
+
+      <div class="scene-card">
+        <div class="sc-head"><span class="num">場景 5</span><h3>記憶輸出區塊</h3><span class="tag">關鍵機關關卡</span></div>
+        <p>冰冷的數據中心，系統提示可以把大腦記憶「完整傳輸上傳到電腦」永遠保存。</p>
+        <dl><dt>二選一</dt><dd>上傳記憶 → 系統抽離記憶，玩家忘記自己來過這裡，觸發遊戲重置（清空印章，回到場景 0）。<br>不上傳記憶 → 保留自己的不完美記憶，獲得記憶印章並離開。</dd>
+        <dt>遺物</dt><dd>一張邊緣模糊、暈開的拍立得照片——體會人類允許遺忘與模糊的「真實感受」。</dd>
+        <dt>印章</dt><dd>記憶印章（第 5 枚）</dd>
+        <dt>下一站</dt><dd>拒絕上傳後，系統顯示前方異常，被引導至機器人工廠。</dd></dl>
+      </div>
+
+      <div class="scene-card">
+        <div class="sc-head"><span class="num">場景 6</span><h3>製作機器人的工廠</h3><span class="tag">追逐高潮關卡</span></div>
+        <p>玩家在工廠組裝機器人，系統不斷反覆問：「要不要繼續做？」做到一個臨界點時，機器人集體覺醒反撲，AI 開始追捕玩家，世界正式宣告被 AI 統治。</p>
+        <dl><dt>遺物</dt><dd>一雙沾滿油漬、縫補過的手工棉布手套——想起過去人類親手創造工具，是為了生活而不是被工具統治。</dd>
+        <dt>印章</dt><dd>齒輪／警告章（第 6 枚，在逃出前或追逐結束時取得）</dd>
+        <dt>終點</dt><dd>狼狽逃出工廠大門後，畫面切回最終提問。</dd></dl>
+      </div>
     </section>
 
-    <!-- 組員 -->
+    <!-- 分工 -->
     <section id="members">
-      <h2>組員</h2>
+      <h2>分工</h2>
       <div class="members">
-        <div class="member"><div class="name">組員一</div><div class="role">負責項目</div></div>
-        <div class="member"><div class="name">組員二</div><div class="role">負責項目</div></div>
-        <div class="member"><div class="name">組員三</div><div class="role">負責項目</div></div>
-        <div class="member"><div class="name">組員四</div><div class="role">負責項目</div></div>
+        <div class="member"><div class="name">組員 1</div><div class="role">遊戲架構師 ＋ 場景 0 家裡</div></div>
+        <div class="member"><div class="name">組員 2</div><div class="role">場景 1 數位寵物咖啡廳</div></div>
+        <div class="member"><div class="name">組員 3</div><div class="role">場景 2 生態公園</div></div>
+        <div class="member"><div class="name">組員 4</div><div class="role">場景 3 未來旅館</div></div>
+        <div class="member"><div class="name">組員 5</div><div class="role">場景 4 飛天車</div></div>
+        <div class="member"><div class="name">組員 6</div><div class="role">場景 5 記憶輸出區塊</div></div>
+        <div class="member"><div class="name">組員 7</div><div class="role">場景 6 機器人工廠</div></div>
       </div>
     </section>
   </main>

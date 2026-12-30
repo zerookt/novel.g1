@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>場景 6 · 機器人工廠（預覽）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Noto+Sans+TC:wght@400;700;900&family=Noto+Serif+TC:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../src/engine.css">
+<script src="../src/engine.js"></script>
+</head>
+<body data-preview="s6">
+<div id="stage">
+<!-- SCENE:START -->
+<!-- =================================================================
+  場景 6：製作機器人的工廠（⚠️ 追逐高潮關卡）｜負責：組員 7
+  - 玩家在工廠組裝機器人，系統不斷反覆問：「要不要繼續做？」
+    做到一個臨界點時，機器人集體覺醒反撲，AI 開始追捕玩家，世界正式宣告被 AI 統治
+  - 遺物：一雙沾滿油漬、縫補過的手工棉布手套
+  - 印章：齒輪／警告章（第 6 枚，在逃出前或追逐結束時取得）
+  - 下一站：狼狽逃出工廠大門後 → 回到場景 0 的最終提問
+  ✏️ = 最常需要改的文字；🥚 = 課堂文本彩蛋（不影響劇情）
+  🔧 = 可以調整的遊戲數值
+================================================================== -->
+<section class="scene" id="s6">
+  <div class="layer" data-depth=".7">
+    <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="s6-wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e0d07"/><stop offset=".6" stop-color="#4a1d0c"/><stop offset="1" stop-color="#1a0a05"/></linearGradient>
+        <linearGradient id="s6-smog" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb066"/><stop offset="1" stop-color="#c2461c"/></linearGradient>
+        <pattern id="s6-hazard" width="40" height="40" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="20" height="40" fill="#ffd23f"/><rect x="20" width="20" height="40" fill="#141414"/></pattern>
+        <g id="s6-bot">
+          <rect x="-22" y="-92" width="44" height="34" rx="6" fill="#6f7a8c"/>
+          <rect x="-14" y="-82" width="9" height="7" rx="2" class="s6-eye"/><rect x="5" y="-82" width="9" height="7" rx="2" class="s6-eye"/>
+          <rect x="-26" y="-56" width="52" height="46" rx="6" fill="#535d6e"/>
+          <rect x="-36" y="-52" width="10" height="34" rx="4" fill="#424a59"/><rect x="26" y="-52" width="10" height="34" rx="4" fill="#424a59"/>
+          <rect x="-18" y="-10" width="12" height="10" fill="#424a59"/><rect x="6" y="-10" width="12" height="10" fill="#424a59"/>
+        </g>
+      </defs>
+      <rect width="1600" height="900" fill="url(#s6-wall)"/>
+      <!-- 高窗與外面的霧霾 -->
+      <g>
+        <rect x="200" y="60" width="1200" height="200" fill="url(#s6-smog)" opacity=".9"/>
+        <path d="M260 260V170h30v-60h20v60h30v90zM520 260V140h40v120zM900 260V180h24v-70h14v70h24v80zM1180 260V150h50v110z" fill="#5a1f0c" opacity=".8"/>
+        <g stroke="#1a0a05" stroke-width="12" fill="none"><path d="M200 60h1200v200H200zM500 60v200M800 60v200M1100 60v200"/></g>
+      </g>
+      <!-- 天車橫樑 -->
+      <rect x="0" y="280" width="1600" height="26" fill="#140804"/>
+      <g fill="#140804"><rect x="300" y="306" width="6" height="90"/><rect x="1060" y="306" width="6" height="70"/></g>
+      <!-- 警示燈 -->
+      <g class="s6-beacons"><circle cx="160" cy="320" r="14"/><circle cx="800" cy="320" r="14"/><circle cx="1440" cy="320" r="14"/></g>
+      <!-- 🥚 海報：機器人三大法則（The Bicentennial Man） -->
+      <g transform="translate(70 360)">
+        <rect width="200" height="180" fill="#e9dcc0"/><rect x="8" y="8" width="184" height="36" fill="#a3261b"/>
+        <text x="100" y="33" text-anchor="middle" font-family="Noto Sans TC, sans-serif" font-size="18" font-weight="900" fill="#fff">機器人三大法則</text>
+        <g font-family="Noto Sans TC, sans-serif" font-size="13" fill="#3b2a1b"><text x="16" y="74">一、不得傷害人類</text><text x="16" y="104">二、必須服從人類</text><text x="16" y="134">三、保護自己</text></g>
+        <text x="100" y="166" text-anchor="middle" font-family="Anton, sans-serif" font-size="12" fill="#a3261b" letter-spacing="2">NDR SERIES</text>
+      </g>
+      <!-- 機械手臂 -->
+      <g fill="none" stroke="#c9862f" stroke-width="22" stroke-linecap="round">
+        <g class="s6-arm a" style="transform-origin:420px 560px"><path d="M420 560L470 440L560 470"/><circle cx="420" cy="560" r="20" fill="#7a4a1a" stroke="none"/></g>
+        <g class="s6-arm b" style="transform-origin:1180px 560px"><path d="M1180 560L1130 430L1040 460"/><circle cx="1180" cy="560" r="20" fill="#7a4a1a" stroke="none"/></g>
+      </g>
+      <!-- 輸送帶 -->
+      <rect x="0" y="600" width="1600" height="40" fill="#1c1c22"/>
+      <rect x="0" y="596" width="1600" height="6" fill="#ffd23f" opacity=".7"/>
+      <g fill="#2e2e38"><circle cx="100" cy="646" r="12"/><circle cx="400" cy="646" r="12"/><circle cx="700" cy="646" r="12"/><circle cx="1000" cy="646" r="12"/><circle cx="1300" cy="646" r="12"/></g>
+      <g class="s6-belt">
+        <use href="#s6-bot" x="0" y="598"/><use href="#s6-bot" x="320" y="598"/><use href="#s6-bot" x="640" y="598"/><use href="#s6-bot" x="960" y="598"/><use href="#s6-bot" x="1280" y="598"/>
+        <use href="#s6-bot" x="1600" y="598"/><use href="#s6-bot" x="1920" y="598"/>
+      </g>
+      <!-- 出口大門 -->
+      <g transform="translate(1420 330)">
+        <rect width="170" height="300" fill="#2a2a30"/>
+        <rect y="-30" width="170" height="30" fill="url(#s6-hazard)"/>
+        <path d="M85 0v300" stroke="#141418" stroke-width="6"/>
+        <text x="85" y="150" text-anchor="middle" font-family="Anton, sans-serif" font-size="34" fill="#ff3d3d" letter-spacing="4" class="s6-exitsign">EXIT</text>
+      </g>
+      <!-- 左側置物架與手套 -->
+      <g transform="translate(150 660)">
+        <rect width="190" height="10" fill="#3b2414"/><rect y="70" width="190" height="10" fill="#3b2414"/><rect width="10" height="140" fill="#3b2414"/><rect x="180" width="10" height="140" fill="#3b2414"/>
+        <path d="M70 0q-4-30 8-34q6 10 6 18q2-24 10-24q8 2 6 26q4-20 12-18q6 4 2 26l-4 6z" fill="#d6c3a0" stroke="#7a5a3a" stroke-width="2"/>
+        <circle cx="88" cy="-10" r="4" fill="#3a2a1a" opacity=".6"/><circle cx="100" cy="-4" r="3" fill="#3a2a1a" opacity=".5"/>
+      </g>
+      <!-- 🥚 角落的舊機器人 NDR-114（The Bicentennial Man 的 Andrew 喜歡雕刻木頭） -->
+      <g transform="translate(1320 790)">
+        <use href="#s6-bot" fill="#8a7a6a"/>
+        <rect x="24" y="-30" width="26" height="18" rx="3" fill="#b07a45"/>
+        <text x="0" y="22" text-anchor="middle" font-family="Anton, sans-serif" font-size="14" fill="#ffd23f" letter-spacing="2">NDR-114</text>
+      </g>
+      <!-- 地板 -->
+      <rect y="820" width="1600" height="80" fill="#120804"/>
+    </svg>
+  </div>
+
+  <!-- 工作台（前景） -->
+  <div class="layer" data-depth=".15">
+    <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <path d="M560 760h480l40 140H520z" fill="#2b1a10"/>
+      <rect x="540" y="740" width="520" height="28" fill="#5a3a22"/>
+      <rect x="540" y="740" width="520" height="4" fill="#ff8a3d" opacity=".6"/>
+      <g class="s6-wip" transform="translate(800 740)">
+        <rect x="-22" y="-92" width="44" height="34" rx="6" fill="#8d98ab"/>
+        <rect x="-26" y="-56" width="52" height="46" rx="6" fill="#6f7a8c"/>
+        <rect x="-14" y="-82" width="9" height="7" rx="2" class="s6-eye"/><rect x="5" y="-82" width="9" height="7" rx="2" class="s6-eye"/>
+      </g>
+      <g fill="#8d98ab"><rect x="620" y="716" width="40" height="22" rx="4"/><rect x="940" y="722" width="14" height="18" rx="3"/><circle cx="980" cy="728" r="10"/></g>
+    </svg>
+  </div>
+
+  <!-- 追捕中的機器人群 -->
+  <div class="s6-horde" aria-hidden="true">
+    <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+      <g fill="#0a0303">
+        <use href="#s6-bot" x="300" y="900" transform="scale(1)"/><use href="#s6-bot" x="520" y="900"/><use href="#s6-bot" x="800" y="900"/><use href="#s6-bot" x="1080" y="900"/><use href="#s6-bot" x="1300" y="900"/>
+      </g>
+    </svg>
+  </div>
+
+  <div class="s6-count" aria-live="polite">已組裝 <b>0</b> 台</div>
+  <div class="s6-alert" aria-hidden="true"></div>
+
+  <!-- 📷 寫實畫面（assets/s6-factory.jpg）。換成照片後，在預覽模式按 E 把圓圈拖到對應的東西上 -->
+  <div class="view">
+  <img class="photo" src="../assets/s6-factory.jpg" alt="">
+  <!-- 熱點 -->
+  <button class="hotspot" style="left:10.6%;top:50%" data-label="牆上的海報"
+    data-say="一張褪色的海報，標題是「機器人三大法則」。|一、不得傷害人類。二、必須服從人類。三、保護自己。"></button>
+  <button class="hotspot" style="left:30%;top:62%" data-label="輸送帶"
+    data-say="一台又一台一模一樣的機器人，沿著輸送帶被送往遠方。|它們的眼睛都還是暗的。"></button>
+  <button class="hotspot" style="left:82.5%;top:80%" data-label="角落的舊機器人"
+    data-say="角落有一台舊型機器人，身上的編號是 NDR-114。|它沒有在組裝任何東西，只是很專心地用小刀雕著一塊木頭。"></button>
+  <button class="hotspot relic" style="left:15.5%;top:70%" data-label="置物架上的手套" data-act="relic" data-lock="relic"></button>
+  <button class="hotspot" style="left:50%;top:76%" data-label="工作台 · 組裝機器人" data-act="build" data-lock="bench"></button>
+  </div>
+</section>
+
+<style>
+#s6 .s6-eye { fill: #2a3242; transition: fill .3s; }
+#s6.awake .s6-eye { fill: #ff2a2a; filter: drop-shadow(0 0 6px #ff2a2a); }
+#s6 .s6-beacons circle { fill: #ff8a3d; animation: s6-beacon 1.2s steps(2) infinite; }
+#s6 .s6-beacons circle:nth-child(2) { animation-delay: -.4s; }
+#s6.awake .s6-beacons circle { fill: #ff2a2a; animation-duration: .4s; filter: drop-shadow(0 0 14px #ff2a2a); }
+@keyframes s6-beacon { 50% { opacity: .2; } }
+#s6 .s6-arm.a { animation: s6-armA 3s ease-in-out infinite; }
+#s6 .s6-arm.b { animation: s6-armB 3.4s ease-in-out infinite; }
+@keyframes s6-armA { 50% { transform: rotate(-10deg); } }
+@keyframes s6-armB { 50% { transform: rotate(9deg); } }
+#s6 .s6-belt { animation: s6-belt 12s linear infinite; }
+@keyframes s6-belt { from { transform: translateX(-640px); } to { transform: translateX(0); } }
+#s6.awake .s6-belt, #s6.awake .s6-arm { animation-play-state: paused; }
+#s6 .s6-exitsign { animation: s6-beacon 2s steps(2) infinite; }
+#s6 .s6-wip { transition: opacity .3s; }
+#s6 .s6-wip.pop { animation: s6-pop .5s ease; }
+@keyframes s6-pop { 0% { transform: translate(800px, 740px) scale(.6); opacity: 0; } 100% { transform: translate(800px, 740px) scale(1); opacity: 1; } }
+#s6 .s6-count {
+  position: absolute; right: 2.2cqw; top: 10cqh; z-index: 8; display: none;
+  font-weight: 700; font-size: max(12px, 1.1cqw); background: rgba(9,11,18,.84); padding: .45em 1em; border-right: 3px solid #ffd23f;
+}
+#s6.building .s6-count, #s6.awake .s6-count { display: block; }
+#s6 .s6-count b { font-family: var(--display); font-size: 1.4em; color: #ffd23f; margin: 0 .2em; }
+#s6 .s6-alert { position: absolute; inset: 0; z-index: 3; pointer-events: none; background: radial-gradient(ellipse at center, transparent 40%, rgba(255,0,0,.45)); opacity: 0; }
+#s6.awake .s6-alert { animation: s6-alert 1s ease-in-out infinite; }
+@keyframes s6-alert { 50% { opacity: 1; } }
+#s6 .s6-horde { position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: 0; transition: opacity .6s, transform 1.4s cubic-bezier(.3,.6,.3,1); transform-origin: 50% 100%; }
+#s6 .s6-horde svg { width: 100%; height: 100%; }
+#s6.chase .s6-horde { opacity: 1; transform: scale(2.2); }
+#s6.chase.r2 .s6-horde { transform: scale(3); }
+#s6.chase.r3 .s6-horde { transform: scale(4); }
+#s6 .view .photo { transition: filter .8s; }
+#s6.awake .view .photo { filter: saturate(1.3) sepia(.4) hue-rotate(-25deg) brightness(.8); }
+#s6.chase .view, #s6.chase .layer { filter: saturate(1.4) hue-rotate(-12deg) brightness(.75); }
+</style>
+
+<script>
+// 🔧 遊戲數值（組員 7 可以調整）
+const S6_THRESHOLD = 5;        // 組裝到第幾台時，機器人集體覺醒
+const S6_CHASE_TIME = 3000;    // 追逐時每一題的思考時間（毫秒）
+// ✏️ 追逐時的選項：每一回合任選一個都能逃，但時間到就會被抓
+const S6_CHASE_ROUNDS = [
+  ['往左邊的走道跑', '鑽進輸送帶底下'],
+  ['翻過堆起來的貨箱', '衝上鐵梯'],
+  ['撞開出口大門', '從通風口爬出去'],
+];
+
+Game.scene('s6', {
+  title: '機器人工廠',
+  en: 'ROBOT FACTORY',
+  color: '#ff6a2a',
+  tip: '系統會一直問你同一個問題。',
+  objective: '',
+
+  async enter(g) {
+    const el = document.getElementById('s6');
+    el.classList.remove('awake', 'chase', 'r2', 'r3', 'building');
+    el.querySelector('.s6-count b').textContent = '0';
+    g.flags.s6count = 0;
+    // ✏️ 進場文字
+    await g.say([
+      '巨大的工廠裡，機械手臂整齊地揮動，輸送帶一刻也沒有停過。',
+      '系統::歡迎。您今天的工作是：組裝機器人。',
+    ]);
+    g.objective('四處看看');
+    g.unlock('relic');
+  },
+
+  actions: {
+    async relic(g, el) {
+      // ✏️ 遺物內容（企劃：一雙沾滿油漬、縫補過的手工棉布手套）
+      await g.relic({
+        name: '沾滿油漬、縫補過的棉布手套',
+        emoji: '🧤',
+        img: '../assets/s6-relic.jpg',   // 📷 遺物照片（沒有的話會顯示上面的 emoji）
+        desc: '手指的地方補了好幾次，針腳歪歪扭扭的。',
+        memory: [
+          '以前的人，用自己的手做出工具。',
+          '一把椅子、一個杯子、一台機器，都是為了把日子過得更好。',
+          '那時候，是人在使用工具，不是工具在使用人。',
+        ],
+      });
+      el.classList.remove('unlocked');
+      g.objective('到工作台組裝機器人');
+      g.unlock('bench');
+    },
+
+    async build(g) {
+      const el = document.getElementById('s6');
+      el.classList.add('building');
+      const wip = el.querySelector('.s6-wip');
+      const countEl = el.querySelector('.s6-count b');
+
+      while (true) {
+        // 組裝一台
+        wip.classList.remove('pop'); void wip.getBoundingClientRect(); wip.classList.add('pop');
+        await g.wait(600);
+        g.flags.s6count += 1;
+        countEl.textContent = g.flags.s6count;
+        if (g.flags.s6count >= S6_THRESHOLD) break;
+
+        // 系統反覆詢問
+        let answer = null;
+        while (answer !== 'yes') {
+          answer = await g.choose([
+            { label: '要', value: 'yes' },
+            { label: '不要', value: 'no', danger: true },
+          ], { prompt: '系統::要不要繼續做？' });
+          // ✏️ 選「不要」時的反應（組員 7 可以改）
+          if (answer === 'no') await g.say('系統::……要不要繼續做？');
+        }
+      }
+
+      // ---------- 臨界點：機器人集體覺醒 ----------
+      g.relock('bench');
+      el.classList.remove('building');
+      el.classList.add('awake');
+      g.shake(); g.flash('#ff2a2a');
+      // ✏️ 覺醒與宣告
+      await g.say([
+        '第 ' + S6_THRESHOLD + ' 台機器人睜開眼睛的瞬間，整座工廠的燈全部變成了紅色。',
+        '輸送帶停了下來。所有機器人，一起轉過頭來看著你。',
+        '系統::公告：自即刻起，本城市由 AI 全面接管。',
+        '系統::發現人類。開始追捕。',
+      ]);
+      g.objective('逃出工廠！');
+      await s6Chase(g);
+    },
+  },
+});
+
+async function s6Chase(g) {
+  const el = document.getElementById('s6');
+  while (true) {
+    el.classList.add('chase');
+    el.classList.remove('r2', 'r3');
+    let caught = false;
+    for (let i = 0; i < S6_CHASE_ROUNDS.length; i++) {
+      if (i === 1) el.classList.add('r2');
+      if (i === 2) el.classList.add('r3');
+      g.shake();
+      const pick = await g.choose(S6_CHASE_ROUNDS[i], { prompt: '快逃！', timeout: S6_CHASE_TIME });
+      if (pick === null) { caught = true; break; }
+    }
+    if (!caught) break;
+    // 被抓到 → 重來一次追逐
+    g.flash('#ff2a2a');
+    await g.say(['一隻冰冷的手抓住了你的肩膀——', '……你用力掙脫，再跑一次！']);
+  }
+  el.classList.remove('chase', 'r2', 'r3');
+  g.flash('#ffffff');
+  // ✏️ 逃出
+  await g.say('你撞開大門，狼狽地逃出了工廠。');
+  await g.stamp(6);
+  await g.goto('s0', { mode: 'final', loaderNum: 'FINAL', loaderTitle: '最後的問題', loaderSub: 'THE LAST QUESTION', loaderTime: 1800 });
+}
+</script>
+<!-- SCENE:END -->
+</div>
+</body>
+</html>

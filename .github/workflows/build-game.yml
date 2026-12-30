@@ -1,0 +1,42 @@
+# 只要有人改了 scenes/ 或 src/，就自動重新合併 game.html 並推回 main。
+# 這樣就算組員忘記在自己電腦上執行 node build.js，game.html 也會保持最新。
+name: 自動合併 game.html
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scenes/**'
+      - 'src/**'
+      - 'assets/**'
+      - 'build.js'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-game
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: 合併場景
+        run: node build.js
+      - name: 有變動就提交
+        run: |
+          if git diff --quiet -- game.html; then
+            echo "game.html 已經是最新的"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add game.html
+          git commit -m "自動更新 game.html"
+          git push
