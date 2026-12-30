@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>互動小說 · 第一組</title>
+  <meta name="description" content="小說文類第一組：分支選擇互動小說">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f7f3ec;
+      --surface: #fffdf8;
+      --text: #2b2622;
+      --muted: #6f655b;
+      --accent: #8c3b2e;
+      --line: #e2d9cc;
+      --max: 680px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1c1917;
+        --surface: #26221f;
+        --text: #ece6dd;
+        --muted: #a89e92;
+        --accent: #d98b74;
+        --line: #3a342f;
+      }
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Noto Serif TC", "PMingLiU", serif;
+      line-height: 1.9;
+      font-size: 17px;
+    }
+    a { color: var(--accent); }
+
+    nav {
+      border-bottom: 1px solid var(--line);
+    }
+    nav .inner {
+      max-width: var(--max); margin: 0 auto; padding: 12px 16px;
+      display: flex; gap: 16px; align-items: center;
+    }
+    nav .brand { font-weight: 700; margin-right: auto; text-decoration: none; color: var(--text); }
+    nav button {
+      font: inherit; font-size: 14px; color: var(--muted);
+      background: none; border: 1px solid var(--line); border-radius: 999px;
+      padding: 4px 14px; cursor: pointer;
+    }
+    nav button:hover { color: var(--accent); border-color: var(--accent); }
+
+    main { max-width: var(--max); margin: 0 auto; padding: 40px 16px 64px; }
+
+    .scene-title {
+      color: var(--accent); font-size: 14px; letter-spacing: .2em; margin: 0 0 8px;
+    }
+    .story p { margin: 0 0 1.1em; text-indent: 2em; }
+    .story { min-height: 200px; animation: fade .5s ease; }
+    @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+    .choices { display: grid; gap: 12px; margin-top: 32px; }
+    .choice {
+      font: inherit; text-align: left; color: var(--text);
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: 10px; padding: 14px 18px; cursor: pointer;
+      transition: border-color .2s, transform .2s;
+    }
+    .choice:hover, .choice:focus-visible {
+      border-color: var(--accent); transform: translateX(4px); outline: none;
+    }
+    .choice::before { content: "▸ "; color: var(--accent); }
+
+    .ending {
+      text-align: center; margin-top: 36px; padding: 24px;
+      border-top: 1px solid var(--line);
+    }
+    .ending .label { color: var(--accent); letter-spacing: .3em; }
+    .ending .name { font-size: 22px; font-weight: 700; margin: 4px 0 16px; }
+
+    .path { color: var(--muted); font-size: 13px; margin-top: 40px; }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="inner">
+      <a class="brand" href="index.html">← 小說文類 · 第一組</a>
+      <button id="restart" type="button">重新開始</button>
+    </div>
+  </nav>
+
+  <main>
+    <p class="scene-title" id="title"></p>
+    <div class="story" id="story"></div>
+    <div class="choices" id="choices"></div>
+    <p class="path" id="path"></p>
+  </main>
+
+  <script>
+    /*
+     * 故事資料：每個場景有 title、text（段落陣列）、choices（選項）。
+     * 選項的 to 指向下一個場景的 id。
+     * 結局場景不放 choices，改放 ending: "結局名稱"。
+     * 直接改這裡的內容就能換成你們自己的故事。
+     */
+    const STORY = {
+      start: {
+        title: "序章",
+        text: [
+          "雨下了整整三天。你在舊書店的角落找到一本沒有書名的小說，扉頁上只寫著一行字：「讀到最後的人，會成為下一個作者。」",
+          "店主不在櫃檯，門口的風鈴卻響了。"
+        ],
+        choices: [
+          { label: "翻開第一頁", to: "read" },
+          { label: "回頭看是誰進來了", to: "door" }
+        ]
+      },
+      read: {
+        title: "第一章",
+        text: [
+          "第一頁寫的是你今天早上的事——連你打翻咖啡都寫得一清二楚。",
+          "再往後翻，字跡逐漸模糊，最後幾頁是空白的。"
+        ],
+        choices: [
+          { label: "拿起筆，在空白頁上寫字", to: "write" },
+          { label: "把書闔上，放回書架", to: "leave" }
+        ]
+      },
+      door: {
+        title: "第一章",
+        text: [
+          "門口站著一個撐黑傘的人，傘沿壓得很低，看不清臉。",
+          "「那本書，」對方說，「你還沒讀吧？」"
+        ],
+        choices: [
+          { label: "「還沒，這是你的書嗎？」", to: "stranger" },
+          { label: "抱著書從後門離開", to: "leave" }
+        ]
+      },
+      stranger: {
+        title: "第二章",
+        text: [
+          "對方收起傘。那張臉，和你每天在鏡子裡看到的一模一樣，只是老了許多。",
+          "「我寫到這裡就寫不下去了，」他把筆遞給你，「接下來交給你。」"
+        ],
+        choices: [
+          { label: "接過筆", to: "write" }
+        ]
+      },
+      write: {
+        title: "終章",
+        text: [
+          "你寫下第一個字，窗外的雨就停了。",
+          "你這才明白：你一直以為自己是讀者，其實你從來都是這個故事的作者。"
+        ],
+        ending: "作者"
+      },
+      leave: {
+        title: "終章",
+        text: [
+          "你走出書店，雨還在下。",
+          "回家路上，你總覺得有人在你背後，把你走的每一步都寫了下來。"
+        ],
+        ending: "讀者"
+      }
+    };
+
+    const $title = document.getElementById("title");
+    const $story = document.getElementById("story");
+    const $choices = document.getElementById("choices");
+    const $path = document.getElementById("path");
+    let history = [];
+
+    function render(id) {
+      const scene = STORY[id];
+      history.push(scene.title);
+
+      $title.textContent = scene.title;
+      $story.innerHTML = "";
+      $story.style.animation = "none";
+      void $story.offsetWidth;          // 重新觸發淡入動畫
+      $story.style.animation = "";
+      scene.text.forEach(t => {
+        const p = document.createElement("p");
+        p.textContent = t;
+        $story.appendChild(p);
+      });
+
+      $choices.innerHTML = "";
+      if (scene.ending) {
+        const box = document.createElement("div");
+        box.className = "ending";
+        box.innerHTML = `<div class="label">結局</div><div class="name"></div>`;
+        box.querySelector(".name").textContent = scene.ending;
+        const btn = document.createElement("button");
+        btn.className = "choice";
+        btn.textContent = "再讀一次";
+        btn.onclick = start;
+        box.appendChild(btn);
+        $choices.appendChild(box);
+      } else {
+        scene.choices.forEach(c => {
+          const btn = document.createElement("button");
+          btn.className = "choice";
+          btn.textContent = c.label;
+          btn.onclick = () => render(c.to);
+          $choices.appendChild(btn);
+        });
+      }
+
+      $path.textContent = "你的路徑：" + history.join(" → ");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function start() {
+      history = [];
+      render("start");
+    }
+
+    document.getElementById("restart").onclick = start;
+    start();
+  </script>
+</body>
+</html>
