@@ -1,0 +1,65 @@
+---
+name: novel-game
+description: 小說文類第一組期末互動遊戲（未來城市、集章、記憶重置）的開發規則。只要要新增或修改遊戲場景、對白、熱點、遺物、印章、寫實照片、生圖提示詞、game.html、index.html（劇情與世界觀紀錄），或要加入課堂文本彩蛋，就先載入這個 skill。
+---
+
+# 第一組互動遊戲：開發規則
+
+## 最重要的四條規則
+
+1. **不要改寫劇本。** 劇本以組員的企劃為準（看 `index.html` 的「場景」區塊）。場景內容、遺物、印章名稱、二選一結果、場景串接順序都不能自己改。需要補對白時寫短一點，加上 `✏️` 標記讓組員改，並在回覆裡說明哪些是你補寫的。
+2. **課堂概念只能當彩蛋。** `lecture/` 裡的文本概念只能放在背景物件、招牌、新聞跑馬燈、可點的小物件裡，並標 `🥚`，絕對不能變成主線劇情。
+3. **`game.html` 不要手動改。** 它是 `node build.js` 從 `scenes/` 合併出來的，最終繳交的就是它。
+4. **`index.html` 只記錄劇情和世界觀**，不放任何遊戲場景或互動。
+
+## 檔案結構
+
+| 路徑 | 用途 |
+|---|---|
+| `scenes/s0-home.html` … `s6-factory.html` | 每個場景一個檔案，可以單獨用瀏覽器預覽（`<body data-preview="sN">`） |
+| `src/engine.js`、`src/engine.css` | 共用引擎（HUD、對話、選項、遺物回憶、集章卡、Loop 重置、第一人稱鏡頭） |
+| `src/game.template.html` | game.html 的外殼 |
+| `build.js` | 合併場景＋把 `assets/` 圖片轉成 data URI 打包進 game.html。`--watch` 會持續合併 |
+| `assets/` | AI 生成的寫實圖片；提示詞在 `assets/PROMPTS.md` |
+| `.github/workflows/build-game.yml` | push 後自動重新合併 game.html 並推回 main |
+
+場景與負責人：s0 家裡（組員 1，開場＋最終提問＋`#end` 美麗世界）、s1 數位寵物咖啡廳（2）、s2 生態公園（3）、s3 未來旅館（4）、s4 飛天車（5）、s5 記憶輸出區塊（6）、s6 機器人工廠（7）。
+
+## 場景檔的寫法
+
+- 只有 `<!-- SCENE:START -->` 到 `<!-- SCENE:END -->` 之間會被合併，這兩行絕對不能刪。
+- 場景結構：`<section class="scene" id="sN">` → 插圖 `.layer`（SVG，沒有照片時的備用畫面）→ `.view`（寫實照片＋熱點）→ `<style>` → `<script>Game.scene('sN', {...})</script>`。
+- **避免撞名**：CSS 一律用 `#sN` 開頭；SVG 的 id、JS 的全域變數和函式都加上場景前綴（`s2-sky`、`s4CheckTried`、`S6_THRESHOLD`）。
+- 熱點：`<button class="hotspot [relic|exit]" style="left:X%;top:Y%" data-label="名稱" data-say="句子|句子">`，或用 `data-act="函式名"` 呼叫 `actions`。`data-lock="名稱"` 代表一開始隱藏，要 `g.unlock('名稱')` 才出現。座標是相對於 `.view`（照片）的百分比。
+- 只屬於插圖的 HTML 疊層要加 `class="svg-only"`，換成照片時會自動隱藏。
+- 每個場景的固定流程：探索 → 撿遺物 `g.relic()` → 看見過去 → `g.stamp(n)` → `g.unlock('exit')` → `g.goto('下一場景')`。
+
+## 引擎 API（`enter(g, opts)` 和 `actions` 裡用）
+
+`g.say([...])`（`名字::內容` 會顯示說話者）、`g.choose(options, {prompt, timeout})`、`g.relic({name, emoji, img, desc, memory})`、`g.stamp(n)`、`g.objective(text)`、`g.unlock/relock(name)`、`g.goto(id, opts)`、`g.resetLoop()`、`g.hasStamp(n)`、`g.stampCount`、`g.loop`、`g.flags`、`g.shake()`、`g.flash(color)`、`g.toast(html)`、`g.wait(ms)`。
+
+第一人稱：`g.eyes(0~1, ms)`、`g.blink()`、`g.blur(px, ms)`、`g.look(x%, y%, ms)`、`g.view('名稱', {from:'up'})`、`g.hasPhoto(name)`。場景設定 `eyesClosed: true` 代表進場時眼睛是閉著的。`.view` 的 `data-motion`：`breath`（預設）、`lying`、`car`、`none`。
+
+## 畫風
+
+- 目標是**寫實、像 AAA 歐美開放世界遊戲**：第一人稱視角、電影調色、景深。風格可以類似 GTA，但不能用它的名稱、標誌、字型或角色。
+- 寫實畫面來自 AI 生圖。新增或修改場景時，也要同步更新 `assets/PROMPTS.md`：英文提示詞、統一畫風後綴、檔名、要放的熱點清單。
+- 圖片放 `assets/`，在場景裡寫 `../assets/檔名`，build 時會自動打包。建議每張壓到 1 MB 以內。
+- 換了照片之後，熱點位置要重新對準：預覽模式按 **E** 拖曳圓圈，把面板上的 `style` 複製回場景檔。
+
+## 課堂文本彩蛋對照（目前已使用）
+
+- The Lifecycle of Software Objects：Digients、Blue Gamma 口號、Jax、Marco & Polo、回溯（rollback）3 天、摩擦係數
+- Atlas of AI：冷卻水、礦坑、算力中心
+- The Machine Stops：旅館 VASHTI、唯一的按鈕、《使用說明》書、「請勿自行開窗」
+- The Tale of the Omega Team：PROMETHEUS 導航、Omega 工作室
+- The Fable of the Dragon-Tyrant：往龍山的列車
+- The Truth of Fact, the Truth of Feeling：REMEM
+- How We Became Posthuman：Moravec 傳輸協定、「身體只是資訊的載具」
+- The Bicentennial Man：NDR-114 雕木頭、機器人三大法則
+
+## 改完之後一定要做
+
+1. `node build.js`，確認沒有錯誤，也沒有「缺少 SCENE 標記」。
+2. 用瀏覽器打開改過的場景檔預覽；有改到串接的話，打開 `game.html` 走完整個流程（包含 s5 上傳記憶 → 重置、s0 最終提問兩種答案）。
+3. commit 前先 `git pull`，因為 GitHub Action 可能已經推了新的 game.html。
