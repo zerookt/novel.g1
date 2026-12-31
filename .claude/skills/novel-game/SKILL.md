@@ -40,9 +40,12 @@ description: 小說文類第一組期末互動遊戲（未來城市、集章、�
 
 第一人稱：`g.eyes(0~1, ms)`、`g.blink()`、`g.blur(px, ms)`、`g.look(x%, y%, ms)`、`g.view('名稱', {from:'up'})`、`g.hasPhoto(name)`。場景設定 `eyesClosed: true` 代表進場時眼睛是閉著的。`.view` 的 `data-motion`：`breath`（預設）、`lying`、`car`、`none`。
 
-## 畫風
+## 畫風（基準：`assets/home/`）
 
-- 目標是**寫實、像 AAA 歐美開放世界遊戲**：第一人稱視角、電影調色、景深。風格可以類似 GTA，但不能用它的名稱、標誌、字型或角色。
+- **所有場景都要跟 `assets/home/` 的 3D 房間同一種質感**：寫實即時渲染、陰天柔和自然光、偏灰藍的低飽和調色、有使用痕跡的材質、廣角輕微變形、邊緣色差、明顯底片顆粒、深暗角、淺景深、安靜憂鬱的氣氛。第一人稱，可以帶到主角的手和灰色毛衣袖子。
+- **未來感要落地**：科技寫實地融入日常，不要霓虹、賽博龐克或卡通感。
+- 介面也跟房間一致：毛玻璃膠囊按鈕、白色圓點熱點加深色標籤、置中的半透明字幕、安靜的黑底載入畫面。不要用花俏的遊戲 HUD。
+- 場景 0 直接使用組員做的 3D 房間（iframe）。原始檔 `assets/home/room-interactive.html` 不要改；遊戲用的版本由 `node tools/patch-room.mjs` 產生 `assets/home/room-game.html`（加上卡片圓點、拿到卡片後才能出門、postMessage 跟遊戲溝通）。原始房間更新時要重新執行這支程式。build 會用 `<!-- INLINE-TEXT:… AS 變數 -->` 把房間打包進 game.html。
 - 寫實畫面來自 AI 生圖。新增或修改場景時，也要同步更新 `assets/PROMPTS.md`：英文提示詞、統一畫風後綴、檔名、要放的熱點清單。
 - 圖片放 `assets/`，在場景裡寫 `../assets/檔名`，build 時會自動打包。建議每張壓到 1 MB 以內。
 - 換了照片之後，熱點位置要重新對準：預覽模式按 **E** 拖曳圓圈，把面板上的 `style` 複製回場景檔。

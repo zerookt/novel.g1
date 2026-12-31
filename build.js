@@ -46,9 +46,19 @@ function build() {
   // 把 ../assets/ 裡的圖片直接打包進 game.html（變成 data URI），繳交時只需要一個檔案
   const MIME = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif', mp3: 'audio/mpeg', ogg: 'audio/ogg', m4a: 'audio/mp4', mp4: 'video/mp4', webm: 'video/webm' };
   const used = new Set(), missing = new Set(), cache = {};
-  const inlineAssets = (s) => s.replace(/\.\.\/assets\/([\w\-.]+)/g, (m, name) => {
+  // 整份 HTML（例如 3D 房間）：<!-- INLINE-TEXT:../assets/home/room-game.html AS 變數名 -->
+  // 會變成 <script>window.變數名 = "整份檔案的文字";</script>，場景再用 Blob 放進 iframe
+  const inlineText = (s) => s.replace(/<!--\s*INLINE-TEXT:\.\.\/assets\/([\w\-./]+)\s+AS\s+(\w+)\s*-->/g, (m, name, varName) => {
     const file = path.join(ROOT, 'assets', name);
-    if (!fs.existsSync(file)) { missing.add(name); return 'assets/' + name; }
+    if (!fs.existsSync(file)) { missing.add(name); return ''; }
+    used.add(name);
+    const text = fs.readFileSync(file, 'utf8');
+    const lit = JSON.stringify(text).replace(/<\/(script)/gi, '<\\/$1').replace(/<!--/g, '<\\!--');
+    return `<script>window.${varName}=${lit};</script>`;
+  });
+  const inlineAssets = (s) => s.replace(/\.\.\/assets\/([\w\-./]+\.[A-Za-z0-9]+)/g, (m, name) => {
+    const file = path.join(ROOT, 'assets', name);
+    if (!fs.existsSync(file) || !fs.statSync(file).isFile()) { missing.add(name); return 'assets/' + name; }
     if (!cache[name]) {
       const buf = fs.readFileSync(file);
       const ext = name.split('.').pop().toLowerCase();
@@ -58,7 +68,12 @@ function build() {
     used.add(name);
     return cache[name];
   });
-  for (let i = 0; i < parts.length; i++) parts[i] = inlineAssets(parts[i]);
+  // 先把文字型的大檔案抽出來，避免裡面的 ../assets/ 被誤換
+  const textBlocks = [];
+  for (let i = 0; i < parts.length; i++) {
+    parts[i] = inlineText(parts[i]).replace(/<script>window\.\w+=".*?";<\/script>/gs, (m) => { textBlocks.push(m); return `\u0000TEXT${textBlocks.length - 1}\u0000`; });
+    parts[i] = inlineAssets(parts[i]).replace(/\u0000TEXT(\d+)\u0000/g, (m, k) => textBlocks[+k]);
+  }
 
   const notice = '<!-- ⚠ 這個檔案由 build.js 自動產生，請不要直接修改！要改場景請改 scenes/ 資料夾，再執行 node build.js -->';
   const out = template

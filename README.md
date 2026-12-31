@@ -19,6 +19,8 @@ scenes/                 ← 每個人改自己的檔案
   s5-memory.html        場景 5　記憶輸出區塊　　　　　　組員 6
   s6-factory.html       場景 6　機器人工廠　　　　　　　組員 7
 assets/                 ← 寫實場景圖片（AI 生成），提示詞在 assets/PROMPTS.md
+  home/                 場景 0 的 3D 房間與參考截圖（所有場景的畫風基準）
+tools/patch-room.mjs    把 3D 房間接進遊戲（加卡片、出門機關），產生 assets/home/room-game.html
 src/                    共用引擎（組員 1 維護，其他人不用動）
   engine.js / engine.css / game.template.html
 build.js                把 scenes/ 合併成 game.html 的程式
