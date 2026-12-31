@@ -54,7 +54,7 @@ description: 小說文類第一組期末互動遊戲（未來城市、集章、�
 
 - The Lifecycle of Software Objects：Digients、Blue Gamma 口號、Jax、Marco & Polo、回溯（rollback）3 天、摩擦係數
 - Atlas of AI：冷卻水、礦坑、算力中心
-- The Machine Stops：旅館 VASHTI、唯一的按鈕、《使用說明》書、「請勿自行開窗」
+- The Machine Stops：旅館 VASHTI、唯一的按鈕、《使用說明》書；**場景 0 家裡整體以它的居住艙為設計參考**（組員指定）：模擬外景的窗戶螢幕、無光源柔光與導光條、圓形通訊螢幕（round plate）、按鈕面板、機器低鳴。這些都在 `tools/patch-room.mjs` 的 shader 裡（`deco()`、`__tex()`），位置用房間座標調整
 - The Tale of the Omega Team：PROMETHEUS 導航、Omega 工作室
 - The Fable of the Dragon-Tyrant：往龍山的列車
 - The Truth of Fact, the Truth of Feeling：REMEM
