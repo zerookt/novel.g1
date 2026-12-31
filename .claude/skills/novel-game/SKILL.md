@@ -1,6 +1,6 @@
 ---
 name: novel-game
-description: 小說文類第一組期末互動遊戲（未來城市、集章、記憶重置）的開發規則。只要要新增或修改遊戲場景、對白、熱點、遺物、印章、寫實照片、生圖提示詞、game.html、index.html（劇情與世界觀紀錄），或要加入課堂文本彩蛋，就先載入這個 skill。
+description: 小說文類第一組期末互動遊戲（未來城市、集章、記憶重置）的開發規則。只要要新增或修改遊戲場景、對白、熱點、遺物、印章、寫實照片、生圖提示詞、game.html、index.html（劇情與世界觀紀錄）、場景的公開分享連結，或要加入課堂文本彩蛋，就先載入這個 skill。
 ---
 
 # 第一組互動遊戲：開發規則
@@ -61,8 +61,23 @@ description: 小說文類第一組期末互動遊戲（未來城市、集章、�
 - How We Became Posthuman：Moravec 傳輸協定、「身體只是資訊的載具」
 - The Bicentennial Man：NDR-114 雕木頭、機器人三大法則
 
+## 公開連結（GitHub Pages）
+
+repo 是 public，Pages 從 main 根目錄發佈（有 `.nojekyll`）。push 後約一分鐘，同一個連結就會更新，不用重發。
+
+- 完整遊戲：https://zerookt.github.io/novel.g1/game.html
+- 劇情與世界觀：https://zerookt.github.io/novel.g1/
+- 單一場景：`https://zerookt.github.io/novel.g1/scenes/<檔名>.html`，目前有 `s0-home`、`s1-pet-cafe`、`s2-eco-park`、`s3-hotel`、`s4-flying-car`、`s5-memory`、`s6-factory`
+
+場景檔用相對路徑讀 `../src/`、`../assets/`，所以 `src/`、`assets/` 必須一起 commit，單一場景連結才能動。新增場景檔時，回覆裡給使用者它的公開連結。要確認連結活著：`Invoke-WebRequest -Method Head <網址>` 回 200。
+
+## 目前的工作方式
+
+組員要求**先只改 s0，一次改一小步**，每步給使用者確認後才往下，其他場景先不動；全部改好再統整成 game.html。commit／push 只在使用者要求時做。
+
 ## 改完之後一定要做
 
 1. `node build.js`，確認沒有錯誤，也沒有「缺少 SCENE 標記」。
 2. 用瀏覽器打開改過的場景檔預覽；有改到串接的話，打開 `game.html` 走完整個流程（包含 s5 上傳記憶 → 重置、s0 最終提問兩種答案）。
 3. commit 前先 `git pull`，因為 GitHub Action 可能已經推了新的 game.html。
+4. push 之後，把改過的場景的公開連結給使用者。
