@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Future World · Lobby（預覽）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Noto+Sans+TC:wght@400;700;900&family=Noto+Serif+TC:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../src/engine.css">
+<script src="../src/engine.js"></script>
+</head>
+<body data-preview="lobby">
+<div id="stage">
+<!-- SCENE:START -->
+<!-- =================================================================
+  遊戲初始畫面（大廳）｜依 assets/lobby/ 的手繪初稿＋AI 參考圖發想
+  - 畫風跟場景 0 的居住艙一樣：陰天柔光、灰藍低飽和、木頭與灰泥、
+    底片顆粒、深暗角、邊緣色差。
+  - 主視覺（右邊）：牆上的圓形螢幕（The Machine Stops 的 round plate 🥚）
+    播著「模擬」的未來城市外景。整個畫面是即時繪製的 shader，沒有用圖片。
+  - 左邊：Future World／未來世界、角色設定（女孩／男孩，語氣不同）、進入遊戲
+  - 右上：ENG／中文（預設英文）。中文只換字幕，配音一律英文。
+  - 設定存在 window.GAME_SETTINGS（也記在瀏覽器裡）：
+      { lang: 'en' | 'zh', gender: 'female' | 'male' | 'cat' }
+    之後統整 game.html 時，字幕和語氣會讀這裡。
+  ⚠ 目前還沒接進遊戲流程（game.html 仍然從 s0 開始），全部改好再統整。
+================================================================== -->
+<section class="scene" id="lobby">
+  <canvas class="lb-gl" aria-hidden="true"></canvas>
+  <div class="lb-shade" aria-hidden="true"></div>
+
+  <div class="lb-lang" role="group" aria-label="Language">
+    <div class="lb-seg">
+      <button type="button" data-lang="en" aria-pressed="true">ENG</button>
+      <button type="button" data-lang="zh" aria-pressed="false">中文</button>
+    </div>
+    <div class="lb-langnote" data-en="Voice: English · Subtitles: English" data-zh="配音：英文 · 字幕：中文"></div>
+  </div>
+
+  <div class="lb-menu">
+    <!-- ✏️ 小標 -->
+    <div class="lb-kicker">NOVEL STUDIES · GROUP 1</div>
+    <h1 class="lb-title">
+      <span class="lb-t-en">Future World</span>
+      <span class="lb-t-zh">未來世界</span>
+    </h1>
+
+    <div class="lb-block">
+      <div class="lb-label" data-en="Character" data-zh="角色設定"></div>
+      <div class="lb-gender" role="radiogroup">
+        <button type="button" role="radio" aria-checked="false" data-gender="female"><span class="lb-sym">♀</span><span data-en="Female" data-zh="女性"></span></button>
+        <button type="button" role="radio" aria-checked="false" data-gender="male"><span class="lb-sym">♂</span><span data-en="Male" data-zh="男性"></span></button>
+        <!-- 🥚 貓咪：點圓窗後面的尾巴才會出現 -->
+        <button type="button" role="radio" aria-checked="false" data-gender="cat" class="lb-cat" hidden><svg class="lb-paw" viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><circle cx="6.5" cy="9" r="2.1"/><circle cx="10" cy="5.5" r="2.1"/><circle cx="14" cy="5.5" r="2.1"/><circle cx="17.5" cy="9" r="2.1"/><path d="M12 11c-3.2 0-6 3.4-6 5.8 0 1.7 1.3 2.7 2.9 2.7 1.3 0 2-.7 3.1-.7s1.8.7 3.1.7c1.6 0 2.9-1 2.9-2.7 0-2.4-2.8-5.8-6-5.8z"/></g></svg><span data-en="Cat" data-zh="貓咪"></span></button>
+      </div>
+      <div class="lb-sample" aria-live="polite">
+        <button type="button" class="lb-voice" aria-label="Play voice" hidden>▶</button>
+        <span class="lb-sample-text" data-en="Choose who wakes up in the cell. Their tone will differ." data-zh="選擇在房間裡醒來的人，說話的語氣會不同。"></span>
+      </div>
+    </div>
+
+    <button type="button" class="lb-enter">
+      <span class="lb-enter-main" data-en="Enter Game" data-zh="進入遊戲"></span>
+      <span class="lb-enter-sub" data-en="進入遊戲" data-zh="Enter Game"></span>
+    </button>
+  </div>
+
+  <!-- 🥚 The Machine Stops：窗戶不是真的窗戶，是模擬外景的螢幕 -->
+  <div class="lb-plate-tag">ROUND PLATE · SIMULATED VIEW</div>
+  <!-- 🥚 圓窗木框後面露出來的貓尾巴 -->
+  <button type="button" class="lb-tail" aria-label="?">
+    <svg viewBox="0 0 60 120" aria-hidden="true"><path d="M8 118 C 10 90, 4 70, 14 52 C 24 34, 44 38, 46 22 C 47 12, 40 6, 33 9" fill="none" stroke="#c98446" stroke-width="14" stroke-linecap="round"/><path d="M8 118 C 10 90, 4 70, 14 52 C 24 34, 44 38, 46 22 C 47 12, 40 6, 33 9" fill="none" stroke="#8f5327" stroke-width="14" stroke-dasharray="5 9" opacity=".75"/><path d="M8 118 C 10 90, 4 70, 14 52 C 24 34, 44 38, 46 22" fill="none" stroke="rgba(255,226,190,.5)" stroke-width="2.5" stroke-linecap="round" transform="translate(-3 -1)"/><circle cx="34" cy="9" r="6" fill="#e9b98a"/></svg>
+  </button>
+  <div class="lb-foot">小說文類 · 第一組</div>
+</section>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&display=swap');
+#lobby { background: radial-gradient(ellipse at 70% 50%, #4d5b63 0%, #1d2224 45%, #0b0d0d 100%); }
+#lobby .lb-gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 1; }
+#lobby .lb-shade { position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  background: linear-gradient(90deg, rgba(6,8,8,.55) 0%, rgba(6,8,8,.25) 30%, transparent 46%); }
+#lobby.active .lb-gl { animation: lb-wake 3.2s ease both; }
+#lobby.still .lb-gl, #lobby.still .lb-menu { animation: none; }
+@keyframes lb-wake { from { opacity: 0; filter: blur(10px); } to { opacity: 1; filter: none; } }
+
+/* 語言 */
+#lobby .lb-lang { position: absolute; right: 2.4cqw; top: 3.4cqh; z-index: 6; display: flex; flex-direction: column; align-items: flex-end; gap: .6em; }
+#lobby .lb-seg { display: flex; padding: 4px; border-radius: 999px; background: var(--glass); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+#lobby .lb-seg button { height: 32px; min-width: 58px; padding: 0 14px; border: 0; border-radius: 999px; cursor: pointer; background: transparent; color: #c3c9c5; font-size: 13px; letter-spacing: .12em; transition: background .25s, color .25s; }
+#lobby .lb-seg button:hover { color: var(--text); }
+#lobby .lb-seg button[aria-pressed="true"] { background: rgba(233,235,232,.92); color: #14181a; }
+#lobby .lb-langnote { font-size: max(11px, .8cqw); color: rgba(233,235,232,.55); letter-spacing: .08em; text-shadow: 0 1px 4px #000; }
+
+/* 左側選單 */
+#lobby .lb-menu { position: absolute; left: 6.5cqw; top: 17cqh; width: 34cqw; z-index: 6; animation: lb-in 1.6s .9s ease both; }
+@keyframes lb-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+#lobby .lb-kicker { font-size: max(10px, .78cqw); letter-spacing: .42em; color: var(--muted); }
+#lobby .lb-title { margin: .5em 0 0; font-weight: 400; line-height: 1; text-shadow: 0 2px 30px rgba(0,0,0,.6); }
+#lobby .lb-t-en { display: block; font-family: "Cormorant Garamond", var(--serif); font-weight: 300; font-size: 5.2cqw; letter-spacing: .03em; white-space: nowrap; }
+#lobby .lb-t-zh { display: block; margin-top: .55em; font-family: var(--serif); font-weight: 400; font-size: 1.7cqw; letter-spacing: .9em; color: #cfd5d1; }
+#lobby.zh .lb-t-en { font-size: 3.6cqw; color: #cfd5d1; letter-spacing: .12em; }
+#lobby.zh .lb-t-zh { margin-top: .25em; font-size: 4.6cqw; letter-spacing: .3em; color: var(--text); }
+#lobby.zh .lb-title { display: flex; flex-direction: column-reverse; }
+
+#lobby .lb-block { margin-top: 7cqh; padding-top: 2.6cqh; border-top: 1px solid var(--line); }
+#lobby .lb-label { font-size: max(11px, .85cqw); letter-spacing: .3em; color: var(--muted); text-transform: uppercase; }
+#lobby .lb-gender { display: flex; gap: 12px; margin-top: 1.4cqh; }
+#lobby .lb-gender button, #lobby .lb-enter {
+  border: 0; cursor: pointer; color: var(--text);
+  background: var(--glass); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  transition: background .25s, color .25s, box-shadow .25s;
+}
+#lobby .lb-gender button { height: 46px; padding: 0 24px 0 18px; border-radius: 23px; font-size: 15px; display: flex; align-items: center; gap: .6em; }
+#lobby .lb-sym { font-size: 1.15em; opacity: .7; }
+#lobby .lb-gender button:hover { background: rgba(233,235,232,.18); }
+#lobby .lb-gender button[aria-checked="true"] { background: rgba(233,235,232,.92); color: #14181a; }
+#lobby .lb-gender.need { animation: lb-need .5s ease; }
+@keyframes lb-need { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+#lobby .lb-sample { display: flex; align-items: flex-start; gap: .7em; min-height: 3.2em; margin-top: 1.8cqh; font-family: var(--serif); font-size: max(13px, 1.05cqw); line-height: 1.6; color: #c9cfcb; }
+#lobby .lb-sample.line .lb-sample-text { color: var(--text); }
+#lobby .lb-sample.line .lb-sample-text::before { content: "“"; } #lobby .lb-sample.line .lb-sample-text::after { content: "”"; }
+#lobby .lb-voice { flex: none; width: 26px; height: 26px; margin-top: .1em; border-radius: 50%; border: 1px solid var(--line); background: transparent; color: var(--accent); font-size: 10px; cursor: pointer; }
+#lobby .lb-voice:hover { background: rgba(233,235,232,.12); }
+
+#lobby .lb-enter { margin-top: 4.5cqh; height: 64px; min-width: 260px; padding: 0 40px; border-radius: 32px; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+#lobby .lb-enter-main { font-size: 18px; letter-spacing: .14em; }
+#lobby .lb-enter-sub { font-size: 11px; letter-spacing: .3em; color: var(--muted); transition: color .25s; }
+#lobby .lb-enter:hover, #lobby .lb-enter:focus-visible { background: rgba(233,235,232,.92); color: #14181a; box-shadow: 0 0 40px rgba(170,200,220,.18); outline: none; }
+#lobby .lb-enter:hover .lb-enter-sub, #lobby .lb-enter:focus-visible .lb-enter-sub { color: #4a5250; }
+
+#lobby .lb-plate-tag { position: absolute; left: 69%; bottom: 2.2cqh; transform: translateX(-50%); z-index: 6; font-size: max(9px, .65cqw); letter-spacing: .4em; color: rgba(233,235,232,.28); pointer-events: none; }
+#lobby .lb-paw { width: 1.1em; height: 1.1em; opacity: .75; }
+#lobby .lb-cat:not([hidden]) { animation: lb-in .8s ease both; }
+#lobby .lb-tail { position: absolute; left: 93.2%; top: 53.5%; -webkit-mask-image: linear-gradient(to top, transparent 0, #000 22%); mask-image: linear-gradient(to top, transparent 0, #000 22%); width: 3.2cqw; height: 6.4cqw; padding: 0; border: 0; background: none; cursor: pointer; z-index: 5;
+  transform-origin: 15% 100%; animation: lb-swish 4.5s ease-in-out infinite; filter: blur(.4px); }
+#lobby .lb-tail svg { width: 100%; height: 100%; display: block; }
+#lobby .lb-tail:hover { animation-duration: 1.2s; }
+#lobby.cat .lb-tail { opacity: 0; pointer-events: none; transition: opacity .6s; }
+@keyframes lb-swish { 0%, 100% { transform: rotate(-4deg); } 30% { transform: rotate(9deg); } 45% { transform: rotate(2deg); } 60% { transform: rotate(12deg); } }
+#lobby .lb-foot { position: absolute; left: 6.5cqw; bottom: 3.4cqh; z-index: 6; font-size: max(10px, .75cqw); letter-spacing: .3em; color: rgba(233,235,232,.35); }
+</style>
+
+<script>
+/* ---------- 設定（語言／性別） ---------- */
+const LB_KEY = 'fw-settings';
+window.GAME_SETTINGS = (function () {
+  let s = {};
+  try { s = JSON.parse(localStorage.getItem(LB_KEY) || '{}') || {}; } catch (e) { s = {}; }
+  return { lang: s.lang === 'zh' ? 'zh' : 'en', gender: ({ girl: 'female', boy: 'male' })[s.gender] || (['female', 'male'].includes(s.gender) ? s.gender : null), catFound: false };
+})();
+function lbSave() {
+  // 🥚 貓咪不記住：重新整理後要再點一次尾巴才會出現
+  const S = window.GAME_SETTINGS;
+  try { localStorage.setItem(LB_KEY, JSON.stringify({ lang: S.lang, gender: S.gender === 'cat' ? null : S.gender })); } catch (e) { /* 無痕模式等：只存在這次 */ }
+}
+
+/* ✏️ 角色語氣試聽（語氣不同；配音一律英文，字幕跟著語言） */
+const LB_LINES = {
+  female: { en: 'Another grey morning… I wonder what the city looks like today.', zh: '又是灰濛濛的早上……不知道今天的城市是什麼樣子。', pitch: 1.15, rate: 0.92, voice: /female|zira|aria|jenny|samantha|susan|hazel|libby/i },
+  male:   { en: "Grey again. Fine — let's go see what's out there.",              zh: '又是陰天。好吧——出去看看外面有什麼。',             pitch: 0.4, rate: 0.82, voice: /\bmale|david|guy|mark|george|daniel|alex|ryan|christopher/i },   // 低沉一點
+  // 🥚 貓咪：配音一樣是「英文」的喵（翻譯只出現在字幕）
+  cat:    { en: 'Meow meow meow.', zh: '喵喵喵。', pitch: 2, rate: 1 },
+};
+
+function lbApply() {
+  const el = document.getElementById('lobby');
+  const S = window.GAME_SETTINGS;
+  el.classList.toggle('zh', S.lang === 'zh');
+  el.classList.toggle('cat', S.gender === 'cat');
+  el.querySelector('.lb-cat').hidden = !S.catFound;
+  LB.catT = S.gender === 'cat' ? 1 : 0;
+  el.querySelectorAll('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === S.lang)));
+  el.querySelectorAll('[data-gender]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.gender === S.gender)));
+  el.querySelectorAll('[data-en]').forEach((n) => { n.textContent = n.dataset[S.lang]; });
+  const sample = el.querySelector('.lb-sample');
+  const text = el.querySelector('.lb-sample-text');
+  const voice = el.querySelector('.lb-voice');
+  if (S.gender) {
+    text.textContent = LB_LINES[S.gender][S.lang];
+    sample.classList.add('line');
+    voice.hidden = !('speechSynthesis' in window);
+  } else {
+    sample.classList.remove('line');
+    voice.hidden = true;
+  }
+}
+
+/* ✏️ 暫時用瀏覽器的英文語音；之後換成錄好的英文配音檔 */
+function lbSpeak() {
+  const S = window.GAME_SETTINGS;
+  if (!S.gender || !('speechSynthesis' in window)) return;
+  const L = LB_LINES[S.gender];
+  const u = new SpeechSynthesisUtterance(L.en);
+  u.lang = 'en-US';
+  const v = speechSynthesis.getVoices().filter((x) => /^en(-|_)/i.test(x.lang));
+  // 盡量挑符合角色的英文聲音；沒有的話就用預設的英文聲音，再靠音高區分
+  if (v.length) u.voice = (L.voice && v.find((x) => L.voice.test(x.name) && !(S.gender === 'male' && /female/i.test(x.name)))) || v.find((x) => /US/i.test(x.lang)) || v[0];
+  u.pitch = L.pitch;
+  u.rate = L.rate;
+  speechSynthesis.cancel();
+  speechSynthesis.speak(u);
+}
+
+document.addEventListener('click', (e) => {
+  const el = document.getElementById('lobby');
+  if (!el || !el.classList.contains('active') || !el.contains(e.target)) return;
+  const S = window.GAME_SETTINGS;
+  const lang = e.target.closest('[data-lang]');
+  const gen = e.target.closest('[data-gender]');
+  if (lang) { S.lang = lang.dataset.lang; lbSave(); lbApply(); }
+  if (gen) { S.gender = gen.dataset.gender; lbSave(); lbApply(); lbSpeak(); }
+  if (e.target.closest('.lb-voice')) lbSpeak();
+  if (e.target.closest('.lb-tail')) {   // 🥚 找到貓了
+    S.catFound = true; S.gender = 'cat'; lbSave(); lbApply(); lbSpeak();
+    Game.toast(S.lang === 'zh' ? '🐾 你找到了一隻貓。' : '🐾 You found a cat.');
+  }
+  if (e.target.closest('.lb-enter')) {
+    if (!S.gender) {
+      const g = el.querySelector('.lb-gender');
+      g.classList.remove('need'); void g.offsetWidth; g.classList.add('need');
+      Game.toast(S.lang === 'zh' ? '先選擇角色' : 'Choose a character first');
+      return;
+    }
+    if ('speechSynthesis' in window) speechSynthesis.cancel();
+    Game.goto('s0', { mode: 'wake', loaderNum: 'LOOP 01', loaderTitle: S.lang === 'zh' ? '家裡' : 'Home', loaderSub: S.lang === 'zh' ? 'HOME' : '家裡' });
+  }
+});
+
+/* ---------- 主視覺：即時 shader（居住艙的牆＋圓形螢幕裡的模擬城市） ---------- */
+const LB = { gl: null, prog: null, raf: 0, t0: 0, on: 0, mx: 0, my: 0, tx: 0, ty: 0, cat: 0, catT: 0, u: {} };
+const LB_VS = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+const LB_FS = `
+precision highp float;
+uniform vec2 uR; uniform float uT; uniform vec2 uM; uniform float uOn; uniform float uCat;
+float h1(float n){return fract(sin(n*127.1)*43758.5453);}
+float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+  return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
+float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*vn(p);p=p*2.03+17.1;a*=.5;}return s;}
+const vec3 FOG=vec3(.66,.72,.76);
+const vec3 SCR=vec3(.50,.62,.74);   // 螢幕投到牆上的冷光
+const vec3 LAMP=vec3(1.,.70,.42);   // 畫面外左下的檯燈
+
+vec3 city(vec2 u){
+  float t=uT;
+  // 偶爾一條橫向雜訊：外景是模擬出來的
+  float gk=floor(t*3.);
+  if(h1(gk)>.985){ u.x+=.025*step(abs(u.y-h1(gk+1.)),.025); }
+  vec3 col=mix(vec3(.74,.78,.80),vec3(.40,.49,.57),smoothstep(.3,1.,u.y));
+  float cl=fbm(vec2(u.x*2.2+t*.006,u.y*6.));
+  col=mix(col,vec3(.80,.83,.85),smoothstep(.45,.8,cl)*smoothstep(.35,.9,u.y)*.5);
+  col+=vec3(1.,.94,.86)*.16*exp(-length((u-vec2(.3,.8))*vec2(1.,1.6))*3.);
+  for(int i=0;i<5;i++){
+    float fi=float(i);
+    float z=1.-fi/4.;                       // 1 = 最遠, 0 = 最近
+    float sc=mix(4.5,14.,z);
+    float par=mix(.09,.012,z);
+    float x=(u.x+uM.x*par)*sc+fi*13.7;
+    float id=floor(x), fx=fract(x);
+    float r1=h1(id+fi*31.), r2=h1(id*1.7+fi*7.), r3=h1(id*3.1+fi*11.);
+    float base=mix(.02,.33,z)+uM.y*par*.4;
+    float hgt=mix(.07,.27,r1)*(1.+z*.6);
+    bool tall=r2>.86;
+    if(tall) hgt+=.15*(.5+z);
+    float gap=.06+.22*r3, w0=gap, w1=1.-gap*.6;
+    float yy=(u.y-base)/hgt;
+    float tp=tall?smoothstep(.72,1.,yy)*.32:0.;
+    if(fx>w0+tp && fx<w1-tp && u.y<base+hgt){
+      float lx=(fx-w0)/(w1-w0);
+      vec3 b=mix(vec3(.15,.17,.19),vec3(.31,.35,.38),z);
+      b*=lx<.32?1.14:.9;
+      b*=.82+.3*clamp(yy,0.,1.);                          // 上面接到天光
+      b=mix(b,vec3(.55,.6,.65),.12+.1*z);                  // 玻璃映著陰天
+      float wy=u.y*mix(70.,190.,z);
+      b*=.93+.07*smoothstep(0.,.12,fract(wy));             // 樓層線
+      b*=.95+.05*step(.12,fract(lx*mix(9.,5.,z)));          // 窗框
+      float lit=step(.94,h2(vec2(floor(lx*mix(9.,5.,z)),floor(wy))+id*3.3+fi));
+      b+=LAMP*lit*(.18+.2*h2(vec2(id,floor(wy))))*(1.-z*.5);
+      b+=vec3(.7,.75,.78)*.08*smoothstep(.985,1.,yy);    // 屋頂邊緣
+      float fog=mix(.12,.8,z)+.12*z*(1.-smoothstep(0.,.2,u.y-base));
+      col=mix(b,FOG,clamp(fog,0.,1.));
+    }
+    if(i==1){   // 遠方的環形軌道
+      vec2 e=(u-vec2(.56+uM.x*.07,.62))/vec2(.32,.045);
+      float band=smoothstep(.08,0.,abs(length(e)-1.));
+      col=mix(col,mix(vec3(.84,.88,.9),FOG,.45),band*.8);
+    }
+    if(i==2){   // 安靜飛過的車
+      for(int k=0;k<6;k++){
+        float fk=float(k);
+        float dir=h1(fk*2.3)>.5?1.:-1.;
+        float sp=.008+.018*h1(fk*9.1);
+        float px=fract(h1(fk*3.7)+t*sp*dir)*1.3-.15+uM.x*.05;
+        float py=.46+.26*h1(fk*5.3)+sin(t*.3+fk)*.008;
+        vec2 d=u-vec2(px,py);
+        float l=exp(-dot(d,d)*60000.);
+        float tr=d.x*dir<0.?exp(-d.y*d.y*300000.)*exp(d.x*dir*30.):0.;
+        col+=vec3(1.,.9,.76)*(l*.8+tr*.14)*.55;
+      }
+    }
+  }
+  // 樹冠與廣場（落地的未來：有植物，不是霓虹）
+  float ty=.14+.05*fbm(vec2(u.x*9.+uM.x*1.2,1.3));
+  if(u.y<ty){
+    vec3 tc=mix(vec3(.15,.2,.18),vec3(.3,.35,.31),fbm(u*vec2(40.,30.)));
+    col=mix(tc,FOG,.18+.3*smoothstep(ty-.03,ty,u.y)*.3);
+  }
+  if(u.y<.05){
+    vec3 wet=mix(vec3(.3,.33,.35),vec3(.62,.67,.7),.35+.3*vn(vec2(u.x*30.,u.y*200.)));
+    col=mix(wet,col,smoothstep(.0,.05,u.y));
+  }
+  return col;
+}
+
+vec3 scene(vec2 p){
+  float a=uR.x/uR.y;
+  // 貓咪視角：蹲到地板高度、視野比較廣，抬頭看圓窗
+  float zm=mix(1.,1.18,uCat);
+  vec2 q=vec2((p.x-.5)*a*zm+.5*a,p.y*zm-.34*uCat)+uM*vec2(-.012,.008)*(1.+uCat);
+  vec2 C=vec2(.69*a,.5); float R=.39;
+  float d=length(q-C);
+  // 牆：灰泥＋裂痕，下半部木頭護牆板
+  float pl=fbm(q*7.)*.5+vn(q*60.)*.5;
+  vec3 plaster=vec3(.64,.65,.64)*(.88+.2*pl);
+  float crack=smoothstep(.0025,0.,abs(fbm(q*2.6+3.)-.5))*smoothstep(.66,.82,vn(q*1.5+9.));
+  plaster*=1.-.3*crack;
+  float g=vn(vec2(q.x*30.,q.y*2.))*.6+vn(vec2(q.x*120.,q.y*6.))*.4;
+  vec3 wood=vec3(.24,.145,.09)*(.7+.5*g);
+  float bd=fract(q.x/.24);
+  wood*=.75+.25*smoothstep(0.,.02,bd)*smoothstep(1.,.98,bd);
+  float wain=.26;
+  vec3 alb=q.y<wain?wood:plaster;
+  alb=mix(alb,vec3(.28,.17,.1),smoothstep(.012,0.,abs(q.y-wain-.008)));
+  alb=mix(alb,vec3(.17,.1,.06),smoothstep(.955,.96,q.y));
+  if(q.y<.02) alb=vec3(.12,.075,.045);                       // 踢腳板
+  if(q.y<0.){                                                // 木地板（只有貓咪視角看得到）
+    float dz=.06/(-q.y+.012);
+    float fxw=(q.x-.5*a)*dz;
+    float bw=vn(vec2(fxw*3.,dz*.4))*.5+vn(vec2(fxw*40.,dz*2.))*.5;
+    alb=vec3(.27,.16,.1)*(.65+.5*bw)*(.85+.15*step(.03,fract(fxw*2.5)));
+  }
+  float ds=max(d-R,0.);
+  vec3 L=vec3(.16,.18,.2);
+  L+=SCR*.75*exp(-ds*4.2);
+  L+=LAMP*.6*exp(-length((q-vec2(.1,.02))*vec2(1.,1.3))*2.6);
+  L*=.8+.2*smoothstep(1.,.3,q.y);
+  float fr1=R+.055;
+  float ds2=length(q-C-vec2(.012,-.02));
+  vec3 col=alb*L*(1.-.55*exp(-max(ds2-fr1,0.)*28.));
+  // 圓形木框
+  if(d<fr1 && d>=R){
+    float t=(d-R)/(fr1-R);
+    float ang=atan(q.y-C.y,q.x-C.x);
+    float wg=vn(vec2(ang*40.,t*3.))*.5+vn(vec2(ang*160.,t*8.))*.5;
+    vec3 fw=vec3(.26,.155,.095)*(.7+.5*wg);
+    vec2 n2=normalize(q-C)*cos(t*3.14159);
+    float key=.55+.45*dot(n2,normalize(vec2(-.6,.8)));
+    vec3 Lf=vec3(.16,.18,.2)*key*1.6+SCR*.9*(1.-t)*(1.-t)+LAMP*.3*exp(-length(q-vec2(.1,.02))*2.6);
+    col=fw*Lf*(.75+.35*sin(t*3.14159));
+    col*=1.-.5*smoothstep(.05,0.,abs(t-.62));
+  }
+  float ri=R-.007;
+  if(d<R && d>=ri){
+    col=vec3(.62,.5,.32)*(.45+.6*smoothstep(ri,R,d));
+  } else if(d<ri){
+    vec2 s=(q-C)/ri;
+    float rr=dot(s,s);
+    vec2 u=s*(.88+.12*rr)*.5+.5;
+    vec3 c=city(u);
+    c*=1.-.5*smoothstep(.55,1.,rr);
+    c+=vec3(.9,.95,1.)*.05*smoothstep(.22,0.,abs(s.x*.8+s.y+.9));   // 玻璃反光
+    c*=.97+.03*sin(gl_FragCoord.y*2.2);
+    col=mix(vec3(.02,.025,.03),c,uOn);
+  }
+  col+=SCR*.1*exp(-ds*14.)*uOn;
+  return col;
+}
+
+void main(){
+  vec2 p=gl_FragCoord.xy/uR;
+  vec2 dv=p-.5;
+  float ca=dot(dv,dv)*.012;
+  vec3 col=vec3(scene(p+dv*ca).r,scene(p).g,scene(p-dv*ca).b);
+  // 貓眼：紅綠分不太清楚、暗處比較亮
+  float lum=dot(col,vec3(.3,.59,.11));
+  vec3 yb=vec3((col.r+col.g)*.5,(col.r+col.g)*.5,col.b*1.08);
+  col=mix(col,pow(mix(yb,vec3(lum),.25),vec3(.82)),uCat);
+  // 鬍鬚（畫面下緣，失焦）
+  for(int i=0;i<3;i++){
+    float fi=float(i);
+    vec2 w=vec2(min(p.x,1.-p.x),p.y);
+    float y0=.03+fi*.045+.55*w.x*w.x*(1.+fi*.6);
+    float th=mix(.006,.0015,w.x/.24);
+    float wl=smoothstep(th,0.,abs(w.y-y0))*smoothstep(.24,.0,w.x);
+    col+=vec3(.9,.92,.94)*wl*.3*uCat;
+  }
+  col*=1.05; col=col/(1.+col*.15);
+  col=mix(col,col*vec3(.93,1.,1.05),.6*(1.-col.g));
+  col*=.32+.68*smoothstep(1.05,.25,length(dv*vec2(1.25,1.05)));
+  col+=(h2(gl_FragCoord.xy+fract(uT)*100.)-.5)*.05;
+  gl_FragColor=vec4(max(col,0.),1.);
+}`;
+
+function lbInitGL() {
+  if (LB.gl) return true;
+  const cv = document.querySelector('#lobby .lb-gl');
+  const gl = cv.getContext('webgl', { antialias: false, alpha: false, preserveDrawingBuffer: true });
+  if (!gl) return false;
+  const sh = (type, src) => {
+    const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { console.error(gl.getShaderInfoLog(s)); return null; }
+    return s;
+  };
+  const vs = sh(gl.VERTEX_SHADER, LB_VS), fs = sh(gl.FRAGMENT_SHADER, LB_FS);
+  if (!vs || !fs) return false;
+  const pr = gl.createProgram(); gl.attachShader(pr, vs); gl.attachShader(pr, fs); gl.linkProgram(pr);
+  if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { console.error(gl.getProgramInfoLog(pr)); return false; }
+  gl.useProgram(pr);
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(pr, 'p');
+  gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  ['uR', 'uT', 'uM', 'uOn', 'uCat'].forEach((n) => { LB.u[n] = gl.getUniformLocation(pr, n); });
+  LB.gl = gl; LB.cv = cv;
+  cv.parentElement.addEventListener('pointermove', (e) => {
+    const r = cv.getBoundingClientRect();
+    LB.tx = (e.clientX - r.left) / r.width - 0.5;
+    LB.ty = 0.5 - (e.clientY - r.top) / r.height;
+  });
+  return true;
+}
+function lbFrame(now) {
+  LB.raf = requestAnimationFrame(lbFrame);
+  if (document.hidden) return;
+  const gl = LB.gl, cv = LB.cv;
+  // 解析度壓低一點：效能較好，也有一點淺景深的柔焦
+  LB.cat += (LB.catT - LB.cat) * 0.035;
+  const scale = Math.min(1, 1400 / Math.max(1, cv.clientWidth)) * (0.8 - 0.3 * LB.cat);   // 貓咪看得比較模糊
+  const w = Math.max(2, Math.round(cv.clientWidth * scale)), h = Math.max(2, Math.round(cv.clientHeight * scale));
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); }
+  const t = (now - LB.t0) / 1000;
+  LB.mx += (LB.tx - LB.mx) * 0.04; LB.my += (LB.ty - LB.my) * 0.04;
+  LB.on = LB.still ? 1 : Math.min(1, Math.max(0, (t - 0.8) / 2.2));   // 網址加 ?still 可以跳過開機動畫（截圖用）
+  gl.uniform2f(LB.u.uR, w, h);
+  gl.uniform1f(LB.u.uT, t);
+  gl.uniform2f(LB.u.uM, LB.mx + Math.sin(t / 7) * 0.04, LB.my + Math.sin(t / 5) * 0.02);
+  gl.uniform1f(LB.u.uOn, LB.on * LB.on * (3 - 2 * LB.on));
+  gl.uniform1f(LB.u.uCat, LB.cat * LB.cat * (3 - 2 * LB.cat));
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+}
+
+Game.scene('lobby', {
+  num: '',
+  title: '未來世界',
+  en: 'FUTURE WORLD',
+  color: '#c9d3d8',
+  noHud: true,
+  loaderTime: 900,
+  enter() {
+    lbApply();
+    if ('speechSynthesis' in window) speechSynthesis.getVoices();   // 先載入語音清單
+    LB.cat = LB.catT;   // 一進來就是上次選的角色視角，不播轉場
+    LB.still = /[?&]still\b/.test(location.search);
+    document.getElementById('lobby').classList.toggle('still', LB.still);
+    if (lbInitGL()) { LB.t0 = performance.now(); cancelAnimationFrame(LB.raf); LB.raf = requestAnimationFrame(lbFrame); }
+  },
+  leave() {
+    cancelAnimationFrame(LB.raf);
+    if ('speechSynthesis' in window) speechSynthesis.cancel();
+  },
+});
+</script>
+<!-- SCENE:END -->
+</div>
+</body>
+</html>
