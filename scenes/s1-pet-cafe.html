@@ -866,6 +866,7 @@ Game.scene('s1', {
     /* ---- Click 5：意想不到的跟隨 ---- */
     async exit(g) {
       if (!g.hasStamp(1)) return;
+      if (g.flags.done_s1) return g.goto('map', { from: 's1' });   // 再訪：直接回街區
       g.relock('exit');
       await g.look(6, 50, 1200);
       s1Tone([880, 660], .5, .05, 'square'); setTimeout(() => s1Tone([880, 660], .5, .05, 'square'), 700);
@@ -883,8 +884,8 @@ Game.scene('s1', {
       ]);
       g.flags.mochi = true;   // 麻糬跟著主角（場景 2 可以用）
       g.objective('');
-      await g.choose([{ label: s1T('進入場景 2：生態公園', 'Enter Scene 2: Eco Park') }]);
-      await g.goto('s2');
+      await g.choose([{ label: s1T('走出咖啡廳，前往生態公園', 'Step outside and head for the Eco Park') }]);   // ✏️ 統整後先回到街區
+      await g.goto('map', { from: 's1' });
     },
   },
 });

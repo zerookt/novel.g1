@@ -165,8 +165,8 @@ Game.scene('s5', {
       g.unlock('exit');
     },
     async leave(g) {
-      await g.say(['退房手續自動完成。', '系統::正在引導您前往——機器人工廠。']);   // ✏️
-      await g.goto('s6');
+      if (!g.flags.done_s5) await g.say(['退房手續自動完成。', '系統::正在引導您前往——機器人工廠。']);   // ✏️
+      await g.goto('map', { from: 's5' });   // 離開場景 → 街區（工廠在對面）
     },
   },
 });

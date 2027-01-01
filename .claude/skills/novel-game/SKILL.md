@@ -23,7 +23,14 @@ description: 小說文類第一組期末互動遊戲（未來城市、集章、�
 | `assets/` | AI 生成的寫實圖片；提示詞在 `assets/PROMPTS.md` |
 | `.github/workflows/build-game.yml` | push 後自動重新合併 game.html 並推回 main |
 
-場景與負責人：s0 家裡（組員 1，開場＋最終提問＋`#end` 美麗世界）、s1 數位寵物咖啡廳（2）、s2 生態公園（3）、s3 記憶輸出區塊（6）、s4 飛天車（5）、s5 未來旅館（4）、s6 機器人工廠（7）。
+場景與負責人：s0 家裡（組員 1，開場＋最終提問＋`#end` 美麗世界）、s1 數位寵物咖啡廳（2）、s2 生態公園（3）、s3 記憶輸出區塊（6）、s4 飛天車（5）、s5 未來旅館（4）、s6 機器人工廠（7）。另外有 `lobby`（大廳：語言、角色、貓咪彩蛋）和 `map`（街區，3D 本體在 `assets/map/street.html`）。
+
+**遊戲流程（統整後）**：大廳 → s0 家 → 出門到街區（map）→ 在街區走到各門口進入場景 → **每個場景結束都回到街區** `g.goto('map', { from: 'sN' })`（站在那個場景的門口；要站在別的門口用 `spawn`，例如飛天車強制停靠 → `{ from: 's4', spawn: 's5' }`）→ 集滿六章後東邊的黑洞打開 → s0 最終提問。
+- 開放規則：拿到集章卡後開家和 S1；S2～S6 要有前一站的印章；黑洞要第 6 枚。s3 上傳記憶會重置一切。
+- **再訪**：回街區時引擎會記 `flags.done_sN`。之後從街區再進去，引擎不會重播 `enter`、不會清掉解開的熱點和畫面，改呼叫場景的 `revisit(g)`；沒寫的話預設是「打開出口」或給一個「回到街區」按鈕。s0 用 `ownRevisit: true` 自己處理（從街區回家：房間維持原狀、不再醒來，透過 `{room:'return'}`）。
+- 出口動作要能處理再訪：已經 `done_sN` 就直接 `goto('map')`，不要重播離場劇情。
+
+**街區 `assets/map/street.html` 的做法（改之前先讀）**：預設第一人稱（V 切第三人稱、C 蹲下、滑鼠指貓會停下來看你、點貓直接摸）；人物用 three.js 官方 Michelle／Soldier glTF（CDN），貓是手工模型＋多層殼做毛。建築走場景 0 的材質路線：canvas 牆面貼圖兼凹凸（雨痕、髒污、接縫、裂痕、木牆裙），窗框／窗台／玻璃是立體的 InstancedMesh，亮窗用屋內貼圖；天空做反射環境；GTAO 環境光遮蔽（葉子、貓毛、招牌、透明物件用 `userData.noAO` 排除）；後製 4× MSAA。葉子是 `leafBlob()` 的一片片卡片，最後 `flushFoliage()` 一次建好；葉子只投影不收影、`alphaToCoverage`，避免閃爍。鏡頭邊框的模糊／色差要保持很輕。預覽參數：`?all ?from=sN ?who= ?view=tp ?overview ?freeze ?cam=x,y,z,lx,ly,lz ?crouch`。
 
 ## 場景檔的寫法
 
@@ -32,7 +39,7 @@ description: 小說文類第一組期末互動遊戲（未來城市、集章、�
 - **避免撞名**：CSS 一律用 `#sN` 開頭；SVG 的 id、JS 的全域變數和函式都加上場景前綴（`s2-sky`、`s4CheckTried`、`S6_THRESHOLD`）。
 - 熱點：`<button class="hotspot [relic|exit]" style="left:X%;top:Y%" data-label="名稱" data-say="句子|句子">`，或用 `data-act="函式名"` 呼叫 `actions`。`data-lock="名稱"` 代表一開始隱藏，要 `g.unlock('名稱')` 才出現。座標是相對於 `.view`（照片）的百分比。
 - 只屬於插圖的 HTML 疊層要加 `class="svg-only"`，換成照片時會自動隱藏。
-- 每個場景的固定流程：探索 → 撿遺物 `g.relic()` → 看見過去 → `g.stamp(n)` → `g.unlock('exit')` → `g.goto('下一場景')`。
+- 每個場景的固定流程：探索 → 撿遺物 `g.relic()` → 看見過去 → `g.stamp(n)` → `g.unlock('exit')` → `g.goto('map', { from: 'sN' })`（回街區，不再直接跳下一場景）。
 
 ## 引擎 API（`enter(g, opts)` 和 `actions` 裡用）
 
@@ -75,7 +82,7 @@ repo 是 public，Pages 從 main 根目錄發佈（有 `.nojekyll`）。push 後
 
 ## 目前的工作方式
 
-組員要求**先只改 s0，一次改一小步**，每步給使用者確認後才往下，其他場景先不動；全部改好再統整成 game.html。commit／push 只在使用者要求時做。
+組員要求**一次改一小步**，每步給使用者確認後才往下。2027-01-01 已開始統整 game.html：大廳接在開頭，所有場景的出口都接回街區（見上面的「遊戲流程」）。commit／push 只在使用者要求時做。
 
 ## 改完之後一定要做
 

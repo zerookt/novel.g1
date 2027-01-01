@@ -214,7 +214,7 @@ Game.scene('s3', {
       g.unlock('exit');
     },
     async leave(g) {
-      await g.goto('s4');
+      await g.goto('map', { from: 's3' });   // 離開場景 → 街區（飛天車站就在旁邊）
     },
   },
 });

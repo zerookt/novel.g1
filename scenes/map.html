@@ -106,7 +106,8 @@ Game.scene('map', {
   tip: 'W A S D 或點地面走動，拖曳轉動視角，在門口按 E 進入。',
   enter(g, opts) {
     // 從哪個場景出來：goto('map', {from:'s3'})；預覽時用網址 #s3
-    MAPW.from = opts.from || (/^(s\d|hole)$/.test(opts.mode || '') ? opts.mode : 's0');
+    // opts.spawn：站在別的門口（例如飛天車強制停靠在旅館 → 站在旅館門口）
+    MAPW.from = opts.spawn || opts.from || (/^(s\d|hole)$/.test(opts.mode || '') ? opts.mode : 's0');
     mapFx(false);          // 街區本身已經有底片質感，不再疊一層
     mapMount();
     g.objective(mapObjective());

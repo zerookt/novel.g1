@@ -187,7 +187,7 @@ Game.scene('s2', {
       g.unlock('exit');
     },
     async leave(g) {
-      await g.goto('s3');
+      await g.goto('map', { from: 's2' });   // 離開場景 → 街區
     },
   },
 });

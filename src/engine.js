@@ -366,6 +366,9 @@
     const def = scenes[id];
     if (!def) return missing(id);
     def.el = def.el || document.getElementById(id);
+    // 地圖（街區）：從某個場景出來 = 那個場景已經完成；之後從街區再進去就是「再訪」
+    if (id === 'map' && opts.from && opts.from !== 'map') state.flags['done_' + opts.from] = true;
+    const revisit = opts.from === 'map' && !!state.flags['done_' + id] && !def.ownRevisit;
     setLock(1);
     try {
       hideDialog();
@@ -374,9 +377,11 @@
       if (prev && prev.el) { prev.el.classList.remove('active'); if (prev.leave) prev.leave(Game); }
       state.current = id;
       def.el.classList.add('active');
-      def.el.querySelectorAll('[data-lock]').forEach((n) => n.classList.remove('unlocked'));
-      def.el.querySelectorAll('.hotspot.seen').forEach((n) => n.classList.remove('seen'));
-      def.el.querySelectorAll('.view').forEach((v, i) => v.classList.toggle('active', i === 0));
+      if (!revisit) {
+        def.el.querySelectorAll('[data-lock]').forEach((n) => n.classList.remove('unlocked'));
+        def.el.querySelectorAll('.hotspot.seen').forEach((n) => n.classList.remove('seen'));
+        def.el.querySelectorAll('.view').forEach((v, i) => v.classList.toggle('active', i === 0));
+      }
       refreshPhoto(def.el);
       clampHotspots();
       cam.x = cam.y = cam.tx = cam.ty = 0; cam.lockUntil = 0;
@@ -386,7 +391,21 @@
       if (closed) { eyes(0, 0); blur(20, 0); }
       if (!opts.fast) { await wait(opts.loaderTime || 1300); ui.loader.classList.remove('show'); await wait(350); }
     } finally { setLock(-1); }
-    if (def.enter) run(() => def.enter(Game, opts));
+    if (revisit) run(() => (def.revisit ? def.revisit(Game, opts) : defaultRevisit(def)));
+    else if (def.enter) run(() => def.enter(Game, opts));
+  }
+  /* 再次進入已完成的場景：不重播開場，畫面、撿過的遺物、解開的出口都維持離開時的樣子 */
+  async function defaultRevisit(def) {
+    const en = window.GAME_SETTINGS && window.GAME_SETTINGS.lang === 'en';
+    if (def.el.querySelector('[data-lock="exit"]')) {   // 有出口熱點：打開它，看完自己走出去
+      objective(en ? 'Leave whenever you like and head back to the block' : '看完了就可以離開，回到街區');
+      unlock('exit');
+      return;
+    }
+    objective('');                                       // 沒有出口（例如飛天車、工廠）：給一個回街區的按鈕
+    await wait(800);
+    await choose([{ label: en ? 'Back to the block' : '回到街區', value: 'back' }]);
+    await goto('map', { from: def.id });
   }
 
   function showLoader(def, opts) {
@@ -649,7 +668,8 @@
     }
     // 預覽時可在網址後加 #模式 來測試，例如 s0-home.html#final
     const mode = (preview && location.hash.slice(1)) || 'wake';
-    goto(preview || 's0', { mode });
+    // 完整遊戲從大廳（語言、角色）開始；沒有大廳時直接從家裡開始
+    goto(preview || (scenes.lobby ? 'lobby' : 's0'), { mode });
   }
 
   const Game = {

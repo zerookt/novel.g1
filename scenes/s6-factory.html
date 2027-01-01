@@ -291,7 +291,8 @@ async function s6Chase(g) {
   // ✏️ 逃出
   await g.say('你撞開大門，狼狽地逃出了工廠。');
   await g.stamp(6);
-  await g.goto('s0', { mode: 'final', loaderNum: 'FINAL', loaderTitle: '最後的問題', loaderSub: 'THE LAST QUESTION', loaderTime: 1800 });
+  // 逃出 → 街區；集滿六枚印章後東邊的黑洞打開，走進去就是最後的問題（s0 #final）
+  await g.goto('map', { from: 's6' });
 }
 </script>
 <!-- SCENE:END -->

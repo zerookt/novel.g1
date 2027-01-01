@@ -199,6 +199,7 @@ Game.scene('s0', {
   color: '#c9b89a',
   tip: '先選中文或 EN；拖曳畫面轉頭，點白色圓點查看；起身後可以用 W A S D 走動。',
   objective: '',
+  ownRevisit: true,   // 從街區回家由下面的 enter 自己處理（房間維持原狀）
 
   async enter(g, opts) {
     const el = document.getElementById('s0');
