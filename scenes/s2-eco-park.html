@@ -19,7 +19,7 @@
     仔細看卻發現水源混濁、地面藏著枯竭的管線與礦坑遺址
   - 遺物：一瓶清澈但貼著泛黃標籤的溪水／生鏽的礦工頭燈
   - 印章：水滴／葉子章（第 2 枚）
-  - 下一站：離開公園天色漸暗 → 旁邊的旅館（場景 3）
+  - 下一站：離開公園天色漸暗 → 記憶輸出區塊（場景 3）
   ✏️ = 最常需要改的文字；🥚 = 課堂文本彩蛋（不影響劇情）
 ================================================================== -->
 <section class="scene" id="s2">
@@ -46,7 +46,7 @@
         <ellipse cx="980" cy="110" rx="40" ry="24" opacity=".2"/><ellipse cx="1120" cy="80" rx="50" ry="28" opacity=".2"/>
       </g>
       <text x="1080" y="540" text-anchor="middle" font-family="Anton, sans-serif" font-size="28" fill="#28e1ff" letter-spacing="6" opacity=".9">COMPUTE CENTER 03</text>
-      <!-- 遠方的旅館（下一站） -->
+      <!-- 遠方的旅館 -->
       <g transform="translate(1440 250)">
         <rect width="140" height="320" fill="#120d22"/>
         <g fill="#ffd9a0" opacity=".7"><rect x="20" y="40" width="20" height="14"/><rect x="60" y="40" width="20" height="14"/><rect x="100" y="80" width="20" height="14"/><rect x="20" y="120" width="20" height="14"/><rect x="60" y="160" width="20" height="14"/><rect x="100" y="200" width="20" height="14"/></g>
@@ -119,7 +119,7 @@
     data-say="地面裂開了，底下露出一截截生鏽的管線。|管子是乾的，裡面早就沒有水了。"></button>
   <button class="hotspot" style="left:88.8%;top:76%" data-label="礦坑入口" data-act="mine"></button>
   <button class="hotspot relic" style="left:81%;top:74%" data-label="管線旁的瓶子" data-act="relic" data-lock="relic"></button>
-  <button class="hotspot exit" style="left:94.5%;top:44%" data-label="去旅館休息" data-act="leave" data-lock="exit"></button>
+  <button class="hotspot exit" style="left:94.5%;top:44%" data-label="前往記憶輸出區塊" data-act="leave" data-lock="exit"></button>
   </div>
 
   <div class="s2-dusk" aria-hidden="true"></div>
@@ -183,7 +183,7 @@ Game.scene('s2', {
       await g.stamp(2);
       document.getElementById('s2').classList.add('dusk');
       await g.say('離開公園的時候，天色漸漸暗了下來。');
-      g.objective('走進旁邊的旅館休息');
+      g.objective('前往記憶輸出區塊');   // ✏️ 順序調整後改寫
       g.unlock('exit');
     },
     async leave(g) {

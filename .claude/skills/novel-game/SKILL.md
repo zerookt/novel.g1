@@ -23,7 +23,7 @@ description: 小說文類第一組期末互動遊戲（未來城市、集章、�
 | `assets/` | AI 生成的寫實圖片；提示詞在 `assets/PROMPTS.md` |
 | `.github/workflows/build-game.yml` | push 後自動重新合併 game.html 並推回 main |
 
-場景與負責人：s0 家裡（組員 1，開場＋最終提問＋`#end` 美麗世界）、s1 數位寵物咖啡廳（2）、s2 生態公園（3）、s3 未來旅館（4）、s4 飛天車（5）、s5 記憶輸出區塊（6）、s6 機器人工廠（7）。
+場景與負責人：s0 家裡（組員 1，開場＋最終提問＋`#end` 美麗世界）、s1 數位寵物咖啡廳（2）、s2 生態公園（3）、s3 記憶輸出區塊（6）、s4 飛天車（5）、s5 未來旅館（4）、s6 機器人工廠（7）。
 
 ## 場景檔的寫法
 
@@ -67,7 +67,7 @@ repo 是 public，Pages 從 main 根目錄發佈（有 `.nojekyll`）。push 後
 
 - 完整遊戲：https://zerookt.github.io/novel.g1/game.html
 - 劇情與世界觀：https://zerookt.github.io/novel.g1/
-- 單一場景：`https://zerookt.github.io/novel.g1/scenes/<檔名>.html`，目前有 `s0-home`、`s1-pet-cafe`、`s2-eco-park`、`s3-hotel`、`s4-flying-car`、`s5-memory`、`s6-factory`
+- 單一場景：`https://zerookt.github.io/novel.g1/scenes/<檔名>.html`，目前有 `s0-home`、`s1-pet-cafe`、`s2-eco-park`、`s3-memory`、`s4-flying-car`、`s5-hotel`、`s6-factory`
 
 場景檔用相對路徑讀 `../src/`、`../assets/`，所以 `src/`、`assets/` 必須一起 commit，單一場景連結才能動。新增場景檔時，回覆裡給使用者它的公開連結。要確認連結活著：`Invoke-WebRequest -Method Head <網址>` 回 200。
 
@@ -78,6 +78,6 @@ repo 是 public，Pages 從 main 根目錄發佈（有 `.nojekyll`）。push 後
 ## 改完之後一定要做
 
 1. `node build.js`，確認沒有錯誤，也沒有「缺少 SCENE 標記」。
-2. 用瀏覽器打開改過的場景檔預覽；有改到串接的話，打開 `game.html` 走完整個流程（包含 s5 上傳記憶 → 重置、s0 最終提問兩種答案）。
+2. 用瀏覽器打開改過的場景檔預覽；有改到串接的話，打開 `game.html` 走完整個流程（包含 s3 上傳記憶 → 重置、s0 最終提問兩種答案）。
 3. commit 前先 `git pull`，因為 GitHub Action 可能已經推了新的 game.html。
 4. push 之後，把改過的場景的公開連結給使用者。

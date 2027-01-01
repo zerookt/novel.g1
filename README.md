@@ -14,9 +14,9 @@ scenes/                 ← 每個人改自己的檔案
   s0-home.html          場景 0　家裡（開場＆最終結局）　組員 1
   s1-pet-cafe.html      場景 1　數位寵物咖啡廳　　　　　組員 2
   s2-eco-park.html      場景 2　生態公園　　　　　　　　組員 3
-  s3-hotel.html         場景 3　未來旅館　　　　　　　　組員 4
+  s3-memory.html        場景 3　記憶輸出區塊　　　　　　組員 6
   s4-flying-car.html    場景 4　飛天車　　　　　　　　　組員 5
-  s5-memory.html        場景 5　記憶輸出區塊　　　　　　組員 6
+  s5-hotel.html         場景 5　未來旅館　　　　　　　　組員 4
   s6-factory.html       場景 6　機器人工廠　　　　　　　組員 7
 assets/                 ← 寫實場景圖片（AI 生成），提示詞在 assets/PROMPTS.md
   home/                 場景 0 的 3D 房間與參考截圖（所有場景的畫風基準）

@@ -3,38 +3,38 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>場景 3 · 未來旅館（預覽）</title>
+<title>場景 5 · 未來旅館（預覽）</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Noto+Sans+TC:wght@400;700;900&family=Noto+Serif+TC:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../src/engine.css">
 <script src="../src/engine.js"></script>
 </head>
-<body data-preview="s3">
+<body data-preview="s5">
 <div id="stage">
 <!-- SCENE:START -->
 <!-- =================================================================
-  場景 3：未來旅館｜負責：組員 4
+  場景 5：未來旅館｜負責：組員 4
   - 全自動、零接觸、溫濕度完美控制的極簡旅館，沒有任何多餘的人類對話與服務生
   - 遺物：一張手寫字跡模糊的飯店便條紙／有刮痕的舊鑰匙牌
-  - 印章：鑰匙／月亮章（第 3 枚）
-  - 下一站：退房後在旅館門口搭乘無人飛天車（場景 4）
+  - 印章：鑰匙／月亮章（第 5 枚）
+  - 下一站：退房時系統顯示前方異常 → 被引導至「機器人工廠」（場景 6）
   ✏️ = 最常需要改的文字；🥚 = 課堂文本彩蛋（不影響劇情）
 ================================================================== -->
-<section class="scene" id="s3">
+<section class="scene" id="s5">
   <!-- 窗外夜景 -->
   <div class="layer" data-depth="1.1">
     <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <defs>
-        <linearGradient id="s3-night" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050a1c"/><stop offset="1" stop-color="#1b2a55"/></linearGradient>
-        <radialGradient id="s3-moon"><stop offset="0" stop-color="#f4f6ff"/><stop offset=".25" stop-color="#dfe6ff" stop-opacity=".8"/><stop offset="1" stop-color="#9fb4ff" stop-opacity="0"/></radialGradient>
-        <pattern id="s3-lights" width="24" height="20" patternUnits="userSpaceOnUse"><rect width="24" height="20" fill="#0a1230"/><rect x="6" y="6" width="6" height="5" fill="#ffd9a0" opacity=".5"/></pattern>
+        <linearGradient id="s5-night" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050a1c"/><stop offset="1" stop-color="#1b2a55"/></linearGradient>
+        <radialGradient id="s5-moon"><stop offset="0" stop-color="#f4f6ff"/><stop offset=".25" stop-color="#dfe6ff" stop-opacity=".8"/><stop offset="1" stop-color="#9fb4ff" stop-opacity="0"/></radialGradient>
+        <pattern id="s5-lights" width="24" height="20" patternUnits="userSpaceOnUse"><rect width="24" height="20" fill="#0a1230"/><rect x="6" y="6" width="6" height="5" fill="#ffd9a0" opacity=".5"/></pattern>
       </defs>
-      <rect width="1600" height="900" fill="url(#s3-night)"/>
+      <rect width="1600" height="900" fill="url(#s5-night)"/>
       <g fill="#fff"><circle cx="980" cy="140" r="1.5"/><circle cx="1180" cy="90" r="1.2"/><circle cx="1360" cy="180" r="1.5"/><circle cx="1460" cy="70" r="1"/><circle cx="1080" cy="230" r="1"/></g>
-      <circle cx="1280" cy="210" r="150" fill="url(#s3-moon)"/>
+      <circle cx="1280" cy="210" r="150" fill="url(#s5-moon)"/>
       <circle cx="1280" cy="210" r="46" fill="#f4f6ff"/>
-      <g><path d="M900 640V430h70v210zM990 640V380h90v260zM1100 640V460h60v180zM1180 640V340h80v300zM1280 640V420h110v220zM1410 640V390h70v250zM1500 640V450h100v190z" fill="url(#s3-lights)"/></g>
+      <g><path d="M900 640V430h70v210zM990 640V380h90v260zM1100 640V460h60v180zM1180 640V340h80v300zM1280 640V420h110v220zM1410 640V390h70v250zM1500 640V450h100v190z" fill="url(#s5-lights)"/></g>
     </svg>
   </div>
 
@@ -42,21 +42,21 @@
   <div class="layer" data-depth=".3">
     <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <defs>
-        <linearGradient id="s3-wall" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#aab6cc"/><stop offset=".6" stop-color="#d6deeb"/><stop offset="1" stop-color="#9aa7c0"/></linearGradient>
-        <linearGradient id="s3-floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8f9bb3"/><stop offset="1" stop-color="#4a5470"/></linearGradient>
-        <radialGradient id="s3-moonlight" cx=".72" cy=".5" r=".5"><stop offset="0" stop-color="#cfe0ff" stop-opacity=".45"/><stop offset="1" stop-color="#cfe0ff" stop-opacity="0"/></radialGradient>
+        <linearGradient id="s5-wall" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#aab6cc"/><stop offset=".6" stop-color="#d6deeb"/><stop offset="1" stop-color="#9aa7c0"/></linearGradient>
+        <linearGradient id="s5-floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8f9bb3"/><stop offset="1" stop-color="#4a5470"/></linearGradient>
+        <radialGradient id="s5-moonlight" cx=".72" cy=".5" r=".5"><stop offset="0" stop-color="#cfe0ff" stop-opacity=".45"/><stop offset="1" stop-color="#cfe0ff" stop-opacity="0"/></radialGradient>
       </defs>
-      <path fill-rule="evenodd" fill="url(#s3-wall)" d="M0 0H1600V900H0Z M860 110H1560V640H860Z"/>
+      <path fill-rule="evenodd" fill="url(#s5-wall)" d="M0 0H1600V900H0Z M860 110H1560V640H860Z"/>
       <rect x="860" y="110" width="700" height="530" fill="none" stroke="#eef2f8" stroke-width="14"/>
       <path d="M1210 110v530" stroke="#eef2f8" stroke-width="8"/>
-      <rect y="680" width="1600" height="220" fill="url(#s3-floor)"/>
+      <rect y="680" width="1600" height="220" fill="url(#s5-floor)"/>
       <polygon points="860,690 1560,690 1600,900 700,900" fill="#cfe0ff" opacity=".18"/>
-      <rect width="1600" height="900" fill="url(#s3-moonlight)"/>
+      <rect width="1600" height="900" fill="url(#s5-moonlight)"/>
       <!-- 天花板的服務攝影機 -->
-      <g transform="translate(560 0)"><rect x="-4" y="0" width="8" height="40" fill="#7c879e"/><path d="M-40 40h80a40 40 0 0 1-80 0z" fill="#1b2236"/><circle cx="0" cy="58" r="8" fill="#28e1ff" class="s3-eye"/></g>
+      <g transform="translate(560 0)"><rect x="-4" y="0" width="8" height="40" fill="#7c879e"/><path d="M-40 40h80a40 40 0 0 1-80 0z" fill="#1b2236"/><circle cx="0" cy="58" r="8" fill="#28e1ff" class="s5-eye"/></g>
       <!-- 門 -->
       <rect x="60" y="210" width="200" height="480" fill="#c7d0e0" stroke="#a3aec4" stroke-width="4"/>
-      <rect x="226" y="440" width="16" height="44" rx="4" fill="#1b2236"/><rect x="230" y="446" width="8" height="8" fill="#ff3d7f" class="s3-lock"/>
+      <rect x="226" y="440" width="16" height="44" rx="4" fill="#1b2236"/><rect x="230" y="446" width="8" height="8" fill="#ff3d7f" class="s5-lock"/>
       <!-- 🥚 牆上的歡迎螢幕：旅館名 VASHTI（The Machine Stops 的主角） -->
       <rect x="320" y="200" width="250" height="140" rx="8" fill="#0d1424"/>
       <text x="445" y="250" text-anchor="middle" font-family="Anton, sans-serif" font-size="28" fill="#9fd8ff" letter-spacing="6">HOTEL VASHTI</text>
@@ -64,7 +64,7 @@
       <text x="445" y="312" text-anchor="middle" font-family="Noto Sans TC, sans-serif" font-size="13" fill="#7f93b8">22.0°C ・ 濕度 45% ・ 空氣品質 完美</text>
       <!-- 唯一的按鈕 -->
       <rect x="640" y="380" width="70" height="110" rx="35" fill="#eef2f8" stroke="#a3aec4" stroke-width="3"/>
-      <circle cx="675" cy="435" r="20" fill="#28e1ff" class="s3-btn"/>
+      <circle cx="675" cy="435" r="20" fill="#28e1ff" class="s5-btn"/>
       <!-- 床 -->
       <rect x="300" y="590" width="520" height="110" rx="6" fill="#f2f5fa"/>
       <rect x="300" y="560" width="520" height="40" rx="6" fill="#ffffff"/>
@@ -77,9 +77,9 @@
     </svg>
   </div>
 
-  <!-- 📷 寫實畫面（assets/s3-hotel.jpg）。換成照片後，在預覽模式按 E 把圓圈拖到對應的東西上 -->
+  <!-- 📷 寫實畫面（assets/s5-hotel.jpg）。換成照片後，在預覽模式按 E 把圓圈拖到對應的東西上 -->
   <div class="view">
-  <img class="photo" src="../assets/s3-hotel.jpg" alt="">
+  <img class="photo" src="../assets/s5-hotel.jpg" alt="">
   <!-- 熱點 -->
   <button class="hotspot" style="left:42.2%;top:48.3%" data-label="牆上的按鈕" data-act="button"></button>
   <button class="hotspot" style="left:27.8%;top:29%" data-label="歡迎螢幕"
@@ -90,22 +90,22 @@
   <button class="hotspot" style="left:80%;top:24%" data-label="窗外的月亮"
     data-say="月亮很圓，城市很亮。|整棟旅館安靜得聽不見任何一個人的聲音。"></button>
   <button class="hotspot relic" style="left:57.5%;top:74%" data-label="床頭櫃的抽屜" data-act="relic"></button>
-  <button class="hotspot exit" style="left:10%;top:52%" data-label="退房 → 搭飛天車" data-act="leave" data-lock="exit"></button>
+  <button class="hotspot exit" style="left:10%;top:52%" data-label="退房 → 前往異常區域" data-act="leave" data-lock="exit"></button>
   </div>
 </section>
 
 <style>
-#s3 .s3-eye { animation: s3-eye 3s ease-in-out infinite; }
-@keyframes s3-eye { 50% { opacity: .35; } }
-#s3 .s3-btn { animation: s3-eye 2s ease-in-out infinite; filter: drop-shadow(0 0 8px #28e1ff); }
-#s3 .s3-lock { animation: s3-eye 1.4s steps(2) infinite; }
-#s3 .view .photo { transition: filter 2.5s; }
-#s3.morning .view .photo { filter: brightness(1.3) saturate(.85) sepia(.15); }
-#s3.morning .layer:first-child { filter: hue-rotate(-30deg) brightness(1.8) saturate(.7); transition: filter 2.5s; }
+#s5 .s5-eye { animation: s5-eye 3s ease-in-out infinite; }
+@keyframes s5-eye { 50% { opacity: .35; } }
+#s5 .s5-btn { animation: s5-eye 2s ease-in-out infinite; filter: drop-shadow(0 0 8px #28e1ff); }
+#s5 .s5-lock { animation: s5-eye 1.4s steps(2) infinite; }
+#s5 .view .photo { transition: filter 2.5s; }
+#s5.morning .view .photo { filter: brightness(1.3) saturate(.85) sepia(.15); }
+#s5.morning .layer:first-child { filter: hue-rotate(-30deg) brightness(1.8) saturate(.7); transition: filter 2.5s; }
 </style>
 
 <script>
-Game.scene('s3', {
+Game.scene('s5', {
   title: '未來旅館',
   en: 'HOTEL · ZERO CONTACT',
   color: '#7fb2ff',
@@ -113,10 +113,10 @@ Game.scene('s3', {
   objective: '在房間裡休息',
 
   async enter(g) {
-    document.getElementById('s3').classList.remove('morning');
+    document.getElementById('s5').classList.remove('morning');
     // ✏️ 進場文字
     await g.say([
-      '全自動、零接觸的旅館。',
+      '飛天車停在一棟全自動、零接觸的旅館門口。',   // ✏️ 順序調整後補寫（現在接在飛天車後面）
       '入住、開門、點燈、調整溫度，全都不需要跟任何人說話。',
       '櫃檯沒有人，走廊沒有人。整間旅館，好像只有你一個。',
     ]);
@@ -140,13 +140,13 @@ Game.scene('s3', {
       ]);
     },
     async relic(g) {
-      if (g.hasStamp(3)) return g.say('抽屜裡已經空了。');
+      if (g.hasStamp(5)) return g.say('抽屜裡已經空了。');
       await g.say('你拉開抽屜。在一堆整齊的說明卡下面，夾著一張皺皺的紙。');
       // ✏️ 遺物內容（企劃：手寫字跡模糊的飯店便條紙／有刮痕的舊鑰匙牌）
       await g.relic({
         name: '手寫字跡模糊的飯店便條紙',
         emoji: '📝',
-        img: '../assets/s3-relic.jpg',   // 📷 遺物照片（沒有的話會顯示上面的 emoji）
+        img: '../assets/s5-relic.jpg',   // 📷 遺物照片（沒有的話會顯示上面的 emoji）
         desc: '紙上的字被水暈開了，還有一個寫錯又劃掉的字。',
         memory: [
           '以前的旅館，櫃檯後面會站著一個人。',
@@ -154,15 +154,19 @@ Game.scene('s3', {
           '那些偶爾出錯的話，是有溫度的。',
         ],
       });
-      await g.stamp(3);
-      document.getElementById('s3').classList.add('morning');
+      await g.stamp(5);
+      document.getElementById('s5').classList.add('morning');
       await g.say('天亮了。');
-      g.objective('退房，到旅館門口搭乘飛天車');
+      // ✏️ 順序調整後：「前方異常 → 工廠」從記憶輸出區塊移到這裡
+      g.shake();
+      g.flash('#ff3d7f');
+      await g.say('系統::警告。前方區域出現異常。請立即前往處理。');
+      g.objective('退房，前往前方的異常區域');
       g.unlock('exit');
     },
     async leave(g) {
-      await g.say('退房手續自動完成。旅館門口，一台無人飛天車已經在等你了。');
-      await g.goto('s4');
+      await g.say(['退房手續自動完成。', '系統::正在引導您前往——機器人工廠。']);   // ✏️
+      await g.goto('s6');
     },
   },
 });

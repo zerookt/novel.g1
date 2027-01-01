@@ -12,9 +12,9 @@
   const STAMPS = [
     { n: 1, name: '寵物腳印章',   icon: 'paw' },
     { n: 2, name: '水滴／葉子章', icon: 'drop' },
-    { n: 3, name: '鑰匙／月亮章', icon: 'moon' },
+    { n: 3, name: '記憶印章',     icon: 'photo' },
     { n: 4, name: '車票／翅膀章', icon: 'ticket' },
-    { n: 5, name: '記憶印章',     icon: 'photo' },
+    { n: 5, name: '鑰匙／月亮章', icon: 'moon' },
     { n: 6, name: '齒輪／警告章', icon: 'gear' },
   ];
 

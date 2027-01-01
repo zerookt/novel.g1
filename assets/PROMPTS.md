@@ -52,12 +52,12 @@ First-person view standing inside a small quiet café in the near future, worn w
 First-person view standing in a high-tech ecological park at dusk built to cool a giant data center, a pale holographic fountain made of faint blue light, slim metal solar trees, but the pond in the foreground is murky yellow-green with an oily sheen, cracked dry ground revealing rusty exposed pipes, an old abandoned mine entrance with rotting wooden support beams on the right, a small metal information sign near the fountain, a massive grey data center with steaming cooling towers in the background, a small hotel building with a few warm windows far on the right, overcast purple-grey sky
 ```
 
-## 場景 3｜未來旅館（組員 4）
+## 場景 3｜記憶輸出區塊（組員 6）
 
-### `s3-hotel.jpg`
-沒有任何人。熱點：牆上唯一的按鈕、歡迎螢幕、天花板的攝影機、床頭的書、床頭櫃抽屜、窗外的月亮、門。
+### `s3-memory.jpg`
+熱點：中間的上傳座椅、上方大螢幕、伺服器機櫃、左邊終端機、地上的拍立得。
 ```
-First-person view standing inside a minimalist fully automated zero-contact hotel room at night, clean but slightly worn white and pale grey surfaces, a perfectly made bed, a single softly glowing round button on the wall, a small dark welcome screen on the wall, a dome security camera with a tiny blue light on the ceiling, a white bedside table with a drawer and a thick book on top, a large window showing a full moon over a quiet city, cold moonlight, sterile and silent, eerily perfect, nobody around
+First-person view standing in a cold data center corridor, long rows of server racks with small blinking status lights fading into the distance, in the center a white reclining memory upload chair under a pale vertical beam of light with a thin glowing ring above it, a large screen hanging above the chair, light haze on the floor, a small terminal on the left, a single faded polaroid photo lying on the floor on the right, clinical cold blue-grey light, lonely atmosphere
 ```
 
 ## 場景 4｜飛天車（組員 5）
@@ -68,12 +68,12 @@ First-person view standing inside a minimalist fully automated zero-contact hote
 First-person view from the passenger seat inside a fully autonomous flying car, worn grey fabric seats, there is no steering wheel only a smooth covered panel, a dashboard with a small navigation display, a red STOP button and a route button, a seat-back pocket on the right, my knees and hands in grey sweater sleeves visible at the bottom, through the windshield a vast grey city seen from above at early morning with other flying cars moving in orderly lanes, a large floating advertisement billboard, a distant dark mountain on the horizon, hazy overcast light
 ```
 
-## 場景 5｜記憶輸出區塊（組員 6）
+## 場景 5｜未來旅館（組員 4）
 
-### `s5-memory.jpg`
-熱點：中間的上傳座椅、上方大螢幕、伺服器機櫃、左邊終端機、地上的拍立得。
+### `s5-hotel.jpg`
+沒有任何人。熱點：牆上唯一的按鈕、歡迎螢幕、天花板的攝影機、床頭的書、床頭櫃抽屜、窗外的月亮、門。
 ```
-First-person view standing in a cold data center corridor, long rows of server racks with small blinking status lights fading into the distance, in the center a white reclining memory upload chair under a pale vertical beam of light with a thin glowing ring above it, a large screen hanging above the chair, light haze on the floor, a small terminal on the left, a single faded polaroid photo lying on the floor on the right, clinical cold blue-grey light, lonely atmosphere
+First-person view standing inside a minimalist fully automated zero-contact hotel room at night, clean but slightly worn white and pale grey surfaces, a perfectly made bed, a single softly glowing round button on the wall, a small dark welcome screen on the wall, a dome security camera with a tiny blue light on the ceiling, a white bedside table with a drawer and a thick book on top, a large window showing a full moon over a quiet city, cold moonlight, sterile and silent, eerily perfect, nobody around
 ```
 
 ## 場景 6｜機器人工廠（組員 7）
@@ -99,7 +99,7 @@ nostalgic analog film photograph, warm sepia tones, soft natural window light, s
 |---|---|
 | `s1-relic.jpg` | An old chewed-up and deformed dog toy, worn and torn fabric, lying on a wooden floor |
 | `s2-relic.jpg` | A glass bottle filled with crystal clear stream water, with an old yellowed handwritten paper label |
-| `s3-relic.jpg` | A crumpled handwritten hotel note paper, ink smudged by water, one word crossed out |
+| `s5-relic.jpg` | A crumpled handwritten hotel note paper, ink smudged by water, one word crossed out |
 | `s4-relic.jpg` | A crumpled old paper bus ticket, soft and worn, printed with a station name |
-| `s5-relic.jpg` | A faded polaroid photo with blurry, bleeding edges, the people in it barely recognizable |
+| `s3-relic.jpg` | A faded polaroid photo with blurry, bleeding edges, the people in it barely recognizable |
 | `s6-relic.jpg` | A pair of oil-stained cotton work gloves, patched and hand-stitched many times |
