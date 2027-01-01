@@ -10,7 +10,7 @@
 
   /* ---------- 六枚印章（名稱照企劃書） ---------- */
   const STAMPS = [
-    { n: 1, name: '寵物腳印章',   icon: 'paw' },
+    { n: 1, name: '數位貓掌印',   icon: 'paw' },
     { n: 2, name: '水滴／葉子章', icon: 'drop' },
     { n: 3, name: '記憶印章',     icon: 'photo' },
     { n: 4, name: '車票／翅膀章', icon: 'ticket' },

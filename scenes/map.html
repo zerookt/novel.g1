@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>地圖 · 街區（預覽）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Noto+Sans+TC:wght@400;700;900&family=Noto+Serif+TC:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../src/engine.css">
+<script src="../src/engine.js"></script>
+</head>
+<!-- 預覽：網址最後加 #s3 代表「剛從場景 3 出來」，會站在記憶館門口；加 ?all 會全部開放 -->
+<body data-preview="map">
+<div id="stage">
+<!-- SCENE:START -->
+<!-- =================================================================
+  地圖場景：街區（依 assets/map/ 的手繪原稿）
+  - 離開任何場景都會切換到這個畫面（統整時把各場景的出口改成 goto('map', {from:'sN'})）
+  - 站的位置隨離開的場景而不同；切換成第三人稱
+  - 還沒觸發的場景不能進入；進入過的可以再進入（場景狀態不重置：統整時處理）
+  - 街上有野貓（可以摸、餵食）；東邊的黑洞通往結局
+  - 3D 街區本身在 assets/map/street.html（three.js，跟場景 0 的房間同一套畫面處理）
+  開放規則（照劇情順序）：
+    S1 咖啡廳：拿到集章卡後   S2～S6：拿到前一站的印章後   黑洞：拿到第 6 枚印章後
+================================================================== -->
+<section class="scene" id="map">
+  <div class="map-world"></div>
+</section>
+<!-- 建置時會把整個街區打包成文字放在這裡（預覽時直接讀檔案） -->
+<!-- INLINE-TEXT:../assets/map/street.html AS MAP_STREET_HTML -->
+
+<style>
+#map .map-world { position: absolute; inset: 0; z-index: 1; background: #000; }
+#map .map-world iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+</style>
+
+<script>
+const MAPW = { frame: null, url: null, from: 's0' };
+const MAP_NAMES = { s1: ['寵物咖啡廳', 'Pet Café'], s2: ['生態公園', 'Eco Park'], s3: ['記憶館', 'Memory Archive'], s4: ['飛天車站', 'Sky Car Station'], s5: ['旅館', 'Hotel'], s6: ['工廠', 'Factory'], hole: ['黑洞', 'Black Hole'] };
+function mapLang() { return (window.GAME_SETTINGS && window.GAME_SETTINGS.lang) || Game.flags.lang || 'zh'; }
+function mapState() {
+  const g = Game, unlocked = new Set(), visited = new Set(g.flags.mapVisited || []);
+  if (g.flags.hasCard) unlocked.add('s1');
+  for (let n = 2; n <= 6; n++) if (g.hasStamp(n - 1)) unlocked.add('s' + n);
+  if (g.hasStamp(6)) unlocked.add('hole');
+  visited.forEach((k) => unlocked.add(k));
+  if (g.isPreview && /[?&]all\b/.test(location.search)) ['s0', 's1', 's2', 's3', 's4', 's5', 's6', 'hole'].forEach((k) => unlocked.add(k));
+  const S = window.GAME_SETTINGS || {};
+  return { map: 'init', from: MAPW.from, unlocked: [...unlocked], visited: [...visited], lang: mapLang(), who: S.gender || 'female' };
+}
+function mapURL() {
+  if (window.MAP_STREET_HTML) {
+    if (!MAPW.url) MAPW.url = URL.createObjectURL(new Blob([window.MAP_STREET_HTML], { type: 'text/html' }));
+    return MAPW.url;
+  }
+  return '../assets/' + 'map/street.html';   // 拆開寫，避免 build.js 把它再打包一次
+}
+function mapMount() {
+  mapUnmount();
+  const f = document.createElement('iframe');
+  f.title = '街區';
+  f.allow = 'autoplay; fullscreen';
+  f.src = mapURL();
+  f.addEventListener('load', () => mapSend(mapState()));
+  document.querySelector('#map .map-world').appendChild(f);
+  MAPW.frame = f;
+}
+function mapUnmount() {
+  if (!MAPW.frame) return;
+  MAPW.frame.src = 'about:blank';
+  MAPW.frame.remove();
+  MAPW.frame = null;
+}
+function mapSend(m) { if (MAPW.frame && MAPW.frame.contentWindow) MAPW.frame.contentWindow.postMessage(m, '*'); }
+function mapFx(on) { const fx = document.getElementById('fx'); if (fx) fx.style.display = on ? '' : 'none'; }
+function mapObjective() {
+  const st = mapState(), zh = mapLang() !== 'en';
+  const next = ['s1', 's2', 's3', 's4', 's5', 's6', 'hole'].find((k) => st.unlocked.includes(k) && !st.visited.includes(k));
+  if (!next) return '';
+  const n = MAP_NAMES[next][zh ? 0 : 1];
+  return zh ? `前往${n}` : `Go to the ${n}`;
+}
+
+window.addEventListener('message', (e) => {
+  if (!MAPW.frame || e.source !== MAPW.frame.contentWindow) return;
+  const d = e.data || {};
+  if (d.map === 'ready') mapSend(mapState());
+  if (d.map === 'enter' && d.id) {
+    const st = mapState();
+    if (!st.unlocked.includes(d.id)) return;
+    Game.flags.mapVisited = [...new Set([...(Game.flags.mapVisited || []), d.id])];
+    if (d.id === 'hole') {
+      Game.goto('s0', { mode: 'final', loaderNum: 'FINAL', loaderTitle: '最後的問題', loaderSub: 'THE LAST QUESTION', loaderTime: 1800 });
+    } else {
+      Game.goto(d.id, { from: 'map' });
+    }
+  }
+});
+
+Game.scene('map', {
+  title: '街區',
+  num: 'THE BLOCK',
+  en: 'THE BLOCK · 街區',
+  color: '#b9c3c6',
+  tip: 'W A S D 或點地面走動，拖曳轉動視角，在門口按 E 進入。',
+  enter(g, opts) {
+    // 從哪個場景出來：goto('map', {from:'s3'})；預覽時用網址 #s3
+    MAPW.from = opts.from || (/^(s\d|hole)$/.test(opts.mode || '') ? opts.mode : 's0');
+    mapFx(false);          // 街區本身已經有底片質感，不再疊一層
+    mapMount();
+    g.objective(mapObjective());
+  },
+  leave() {
+    mapUnmount();
+    mapFx(true);
+  },
+});
+</script>
+<!-- SCENE:END -->
+</div>
+</body>
+</html>

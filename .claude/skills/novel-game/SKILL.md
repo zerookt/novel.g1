@@ -45,7 +45,8 @@ description: 小說文類第一組期末互動遊戲（未來城市、集章、�
 - **所有場景都要跟 `assets/home/` 的 3D 房間同一種質感**：寫實即時渲染、陰天柔和自然光、偏灰藍的低飽和調色、有使用痕跡的材質、廣角輕微變形、邊緣色差、明顯底片顆粒、深暗角、淺景深、安靜憂鬱的氣氛。第一人稱，可以帶到主角的手和灰色毛衣袖子。
 - **未來感要落地**：科技寫實地融入日常，不要霓虹、賽博龐克或卡通感。
 - 介面也跟房間一致：毛玻璃膠囊按鈕、白色圓點熱點加深色標籤、置中的半透明字幕、安靜的黑底載入畫面。不要用花俏的遊戲 HUD。
-- 場景 0 直接使用組員做的 3D 房間（iframe）。原始檔 `assets/home/room-interactive.html` 不要改；遊戲用的版本由 `node tools/patch-room.mjs` 產生 `assets/home/room-game.html`（加上卡片圓點、拿到卡片後才能出門、postMessage 跟遊戲溝通）。原始房間更新時要重新執行這支程式。build 會用 `<!-- INLINE-TEXT:… AS 變數 -->` 把房間打包進 game.html。
+- 場景 0 的房間是 `assets/home/room-cell.html`（iframe）：以 `assets/home/new/` 的參考圖為原則、用 three.js 程式搭建的居住艙。**參考圖只當畫風指引，不要把圖片直接當貼圖或全景圖（不要「烘焙」）**。可以單獨打開預覽（`?shot=default|left|right|stand` 直接停在某個視角，`?lang=en` 英文）。跟遊戲用 postMessage 溝通：送出 `awake`／`spot`／`exit`／`lang`，接收 `cardTaken`／`say`／`voice`／`lang`。build 會用 `<!-- INLINE-TEXT:… AS 變數 -->` 把房間打包進 game.html。舊版 `room-interactive.html`／`room-game.html`／`tools/patch-room.mjs` 已不再使用。
+- **中英雙語**：語言由大廳（lobby）選，存在 `window.GAME_SETTINGS.lang`（預設英文）。中文只換字幕，配音一律英文。場景 0 的台詞、按鈕、熱點名稱、集章卡說明、最終提問都有中英兩版；英文配音在 `assets/home/voice/*.mp3`。
 - 寫實畫面來自 AI 生圖。新增或修改場景時，也要同步更新 `assets/PROMPTS.md`：英文提示詞、統一畫風後綴、檔名、要放的熱點清單。
 - 圖片放 `assets/`，在場景裡寫 `../assets/檔名`，build 時會自動打包。建議每張壓到 1 MB 以內。
 - 換了照片之後，熱點位置要重新對準：預覽模式按 **E** 拖曳圓圈，把面板上的 `style` 複製回場景檔。
@@ -54,7 +55,7 @@ description: 小說文類第一組期末互動遊戲（未來城市、集章、�
 
 - The Lifecycle of Software Objects：Digients、Blue Gamma 口號、Jax、Marco & Polo、回溯（rollback）3 天、摩擦係數
 - Atlas of AI：冷卻水、礦坑、算力中心
-- The Machine Stops：旅館 VASHTI、唯一的按鈕、《使用說明》書；**場景 0 家裡整體以它的居住艙為設計參考**（組員指定）：模擬外景的窗戶螢幕、無光源柔光與導光條、圓形通訊螢幕（round plate）、按鈕面板、機器低鳴。這些都在 `tools/patch-room.mjs` 的 shader 裡（`deco()`、`__tex()`），位置用房間座標調整
+- The Machine Stops：旅館 VASHTI、唯一的按鈕、《使用說明》書；**場景 0 家裡整體以它的居住艙為設計參考**（組員指定）：模擬外景的圓窗螢幕、天花板無光源柔光、按鈕面板、機器低鳴、會傳出機器聲音的銅喇叭。這些都在 `assets/home/room-cell.html` 裡，位置用房間座標（公尺）調整
 - The Tale of the Omega Team：PROMETHEUS 導航、Omega 工作室
 - The Fable of the Dragon-Tyrant：往龍山的列車
 - The Truth of Fact, the Truth of Feeling：REMEM
