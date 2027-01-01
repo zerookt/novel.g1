@@ -131,11 +131,7 @@ function s0Mount() {
     // 配音路徑換成絕對網址（或打包好的 data URI），房間在 Blob 裡也讀得到
     const map = {};
     for (const k in S0_VOICE) map[k] = new URL(S0_VOICE[k], location.href).href;
-    s0Send({ room: 'voice', map });
-    s0Send({ room: 'lang', lang: S0.lang });
-    // 沒有錄音的台詞用瀏覽器語音念，依大廳選的角色性別挑聲音
-    s0Send({ room: 'gender', gender: (window.GAME_SETTINGS && window.GAME_SETTINGS.gender) || null });
-  });
+    s0Send({ room: 'voice', map });    s0Send({ room: 'lang', lang: S0.lang });  });
   document.querySelector('#s0 .s0-room').appendChild(f);
   S0.frame = f;
 }
