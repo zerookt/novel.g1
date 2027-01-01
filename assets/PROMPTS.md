@@ -36,13 +36,10 @@ photorealistic first-person point of view, Unreal Engine 5 real-time render, sof
 A warm sunny late afternoon in an ordinary present-day neighborhood, golden sunlight streaming between old apartment buildings and trees, a quiet street with bicycles and potted plants on balconies, soft lens flare, gentle breeze in the leaves, warm natural color grade, photorealistic, Unreal Engine 5, 24mm lens, subtle film grain, hopeful and nostalgic mood, no text, no watermark
 ```
 
-## 場景 1｜數位寵物咖啡廳（組員 2）
+## 場景 1｜數位寵物咖啡廳 Purr-fect Cloud（組員 2）
 
-### `s1-cafe.jpg`
-熱點：數位寵物（小狗、小貓、兩隻熊貓、銅色小機器人）、菜單板、角落的失物招領箱、通往公園的後門。
-```
-First-person view standing inside a small quiet café in the near future, worn wooden tables and chairs, soft grey daylight from a large window, a few translucent softly glowing holographic digital pets resting on the tables and counter: a small dog, a cat, two identical pandas sitting together and a little copper robot on the counter, the holograms look subtle and realistic not cartoonish, a menu board on the left wall, an old espresso machine on the counter, a small cardboard lost-and-found box on the floor in the corner, a back door with a round window showing a park outside, my hand in a grey knit sweater sleeve visible at the bottom edge
-```
+場景圖已經有了：直接使用 `assets/s1petcafe/` 的三張原圖（`s1-front.jpg` 正面、`s1-back.jpg` 轉身、`s1-mochi.jpg` 坐下摸麻糬），遊戲裡用 CSS 壓暗調色。
+回憶影片（老 DV）是即時 3D，不需要圖。還缺遺物照片 `s1petcafe/s1-relic.jpg`（見下方遺物表格）。
 
 ## 場景 2｜生態公園（組員 3）
 
@@ -97,7 +94,7 @@ nostalgic analog film photograph, warm sepia tones, soft natural window light, s
 
 | 檔名 | 提示詞 |
 |---|---|
-| `s1-relic.jpg` | An old chewed-up and deformed dog toy, worn and torn fabric, lying on a wooden floor |
+| `s1petcafe/s1-relic.jpg` | An old faded yarn cat teaser wand, the yarn ball chewed and pilled, one small brass bell left and one empty ring, a few curly white cat hairs caught on it, lying on a spotless white marble floor |
 | `s2-relic.jpg` | A glass bottle filled with crystal clear stream water, with an old yellowed handwritten paper label |
 | `s5-relic.jpg` | A crumpled handwritten hotel note paper, ink smudged by water, one word crossed out |
 | `s4-relic.jpg` | A crumpled old paper bus ticket, soft and worn, printed with a station name |

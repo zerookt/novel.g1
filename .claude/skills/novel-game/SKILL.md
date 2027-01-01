@@ -46,6 +46,7 @@ description: 小說文類第一組期末互動遊戲（未來城市、集章、�
 - **未來感要落地**：科技寫實地融入日常，不要霓虹、賽博龐克或卡通感。
 - 介面也跟房間一致：毛玻璃膠囊按鈕、白色圓點熱點加深色標籤、置中的半透明字幕、安靜的黑底載入畫面。不要用花俏的遊戲 HUD。
 - 場景 0 的房間是 `assets/home/room-cell.html`（iframe）：以 `assets/home/new/` 的參考圖為原則、用 three.js 程式搭建的居住艙。**參考圖只當畫風指引，不要把圖片直接當貼圖或全景圖（不要「烘焙」）**。可以單獨打開預覽（`?shot=default|left|right|stand` 直接停在某個視角，`?lang=en` 英文）。跟遊戲用 postMessage 溝通：送出 `awake`／`spot`／`exit`／`lang`，接收 `cardTaken`／`say`／`voice`／`lang`。build 會用 `<!-- INLINE-TEXT:… AS 變數 -->` 把房間打包進 game.html。舊版 `room-interactive.html`／`room-game.html`／`tools/patch-room.mjs` 已不再使用。
+- 場景 1 咖啡廳是例外（組員指定直接用原圖）：`assets/s1petcafe/` 的三張圖直接當成三個 `.view`（正面 `s1-front.jpg`、轉身 `s1-back.jpg`、坐下摸麻糬 `s1-mochi.jpg`），用 CSS filter 壓暗成家裡的色調。試過投影到 3D 讓它能自由走動，但變形太嚴重，組員不要。只有回憶影片（老 DV）是即時 3D。
 - **中英雙語**：語言由大廳（lobby）選，存在 `window.GAME_SETTINGS.lang`（預設英文）。中文只換字幕，配音一律英文。場景 0 的台詞、按鈕、熱點名稱、集章卡說明、最終提問都有中英兩版；英文配音在 `assets/home/voice/*.mp3`。
 - 寫實畫面來自 AI 生圖。新增或修改場景時，也要同步更新 `assets/PROMPTS.md`：英文提示詞、統一畫風後綴、檔名、要放的熱點清單。
 - 圖片放 `assets/`，在場景裡寫 `../assets/檔名`，build 時會自動打包。建議每張壓到 1 MB 以內。

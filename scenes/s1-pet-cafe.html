@@ -10,42 +10,61 @@
 <link rel="stylesheet" href="../src/engine.css">
 <script src="../src/engine.js"></script>
 </head>
-<!-- 預覽：網址加 ?s1shot=door|seat|under|back|mem 會略過對白，直接停在那個鏡頭（截圖／調位置用） -->
+<!-- 預覽：網址加 ?s1shot=mem（&s1t=秒數）可以直接看回憶影片 -->
 <body data-preview="s1">
 <div id="stage">
 <!-- SCENE:START -->
 <!-- =================================================================
   場景 1：無塵溫室裡的電子呼嚕聲（Purr-fect Cloud 數位貓咖啡廳）｜負責：組員 2
-  - 3D 場景直接寫在這個檔案裡（three.js，用程式搭建）。
-    assets/s1petcafe/ 的三張圖只是「想像參考」，沒有被當成貼圖或全景圖使用。
-  - 流程（5 個點擊畫面）：
-      Click 1 推門 → 機器人服務生遞熱飲 →［走到靠窗的座位坐下］
-      Click 2 麻糬跳上桌蹭手 →（可自由轉頭，點黑貓／橘貓等彩蛋）→［桌子底下］
-      Click 3 發現舊毛線逗貓棒 →［撿起這根舊逗貓棒］→ 回憶影片（老 DV 濾鏡，也是 3D 即時演出）
-      Click 4 獲得第 1 枚印章「數位貓掌印」→ 麻糬困惑地嗅聞 → 後門打開 →［前往下一個集章點］
-      Click 5 走出後門，麻糬叼著逗貓棒跟出來 →［進入場景 2：生態公園］
+  - 畫面：直接用原圖（assets/s1petcafe/），三個視角，拖曳／移動滑鼠可以環顧，點白色圓點互動
+      main  s1-front.jpg  推門進來看到的咖啡廳（起點）
+      back  s1-back.jpg   轉身看到的另一半（後門在這裡）
+      mochi s1-mochi.jpg  坐到窗邊座位、摸麻糬的特寫
+    調色（偏暗、低飽和，跟家裡一樣）在下面 <style> 的 img.photo
+  - 流程：
+      Click 1 推門進來（旁白）→ 點「靠窗的座位」坐下
+      Click 2 麻糬蹭手 → 可以站起來四處看、轉身，點黑貓／橘貓等彩蛋
+      Click 3 坐著點「桌子底下」→ 舊毛線逗貓棒 →［撿起］→ 回憶影片（老 DV，這段是即時 3D）
+      Click 4 第 1 枚印章「數位貓掌印」→ 麻糬困惑地嗅聞 → 後門打開
+      Click 5 轉身，點「後門」→ 麻糬叼著逗貓棒跟上來 →［進入場景 2：生態公園］
   - 離開時設定 Game.flags.mochi = true（麻糬跟著主角），場景 2 可以接著用
-  🔧 座標：y 朝上，單位公尺。溫室是半徑 8.5 m 的圓形玻璃穹頂，圓心在原點；
-     窗邊座位在左前方（-4.6, -4.5），吧檯在右邊，後門在左邊玻璃牆（角度 190°）
+  - 熱點位置是「圖片上的百分比」：預覽模式按 E 可以拖曳調整
   ✏️ = 補寫的文字，組員可以改；🥚 = 課堂文本彩蛋（不影響劇情）
 ================================================================== -->
 <section class="scene" id="s1">
+  <!-- 正面：推門進來 -->
+  <div class="view" data-name="main">
+    <img class="photo" src="../assets/s1petcafe/s1-front.jpg" alt="">
+    <button class="hotspot" style="left:28.4%;top:60%" data-act="seat" data-lock="seat" data-label="靠窗的座位（坐下）" data-en="Window seat (sit down)"></button>
+    <button class="hotspot" style="left:20.6%;top:51%" data-act="black" data-lock="free" data-label="黑貓" data-en="Black cat"></button>
+    <button class="hotspot" style="left:59%;top:65%" data-act="orange" data-lock="free" data-label="橘貓" data-en="Orange cat"></button>
+    <button class="hotspot" style="left:13%;top:79%" data-act="sleeper" data-lock="free" data-label="睡覺的白貓" data-en="Sleeping cat"></button>
+    <button class="hotspot" style="left:33.5%;top:35%" data-act="park" data-lock="free" data-label="窗外" data-en="Window"></button>
+    <button class="hotspot" style="left:55.3%;top:33%" data-act="menu" data-lock="free" data-label="全息菜單" data-en="Menu"></button>
+    <button class="hotspot" style="left:80%;top:35%" data-act="arm" data-lock="free" data-label="機械臂" data-en="Robot arm"></button>
+    <button class="hotspot" style="left:67%;top:55.5%" data-act="sign" data-lock="free" data-label="吧檯告示" data-en="Notice"></button>
+    <button class="hotspot exit" style="left:4%;top:50%" data-act="turn" data-lock="free" data-label="轉身" data-en="Turn around"></button>
+  </div>
+  <!-- 轉身：後門在左邊的玻璃牆 -->
+  <div class="view" data-name="back">
+    <img class="photo" src="../assets/s1petcafe/s1-back.jpg" alt="">
+    <button class="hotspot" style="left:84%;top:63%" data-act="ragdoll" data-label="布偶貓" data-en="Ragdoll cat"></button>
+    <button class="hotspot" style="left:14%;top:79%" data-act="calico" data-label="三花貓" data-en="Calico cat"></button>
+    <button class="hotspot" style="left:10%;top:31%" data-act="shelf" data-label="跳台上的貓" data-en="Cat on the shelf"></button>
+    <button class="hotspot exit" style="left:4%;top:47%" data-act="exit" data-lock="exit" data-label="後門 → 生態公園" data-en="Back door → Eco Park"></button>
+    <button class="hotspot exit" style="left:95%;top:45%" data-act="turnBack" data-label="轉回去" data-en="Turn back"></button>
+  </div>
+  <!-- 坐下：麻糬的特寫（原圖裡就有灰毛衣的手） -->
+  <div class="view" data-name="mochi">
+    <img class="photo" src="../assets/s1petcafe/s1-mochi.jpg" alt="">
+    <button class="hotspot" style="left:62%;top:44%" data-act="mochi" data-lock="free" data-label="麻糬" data-en="Mochi"></button>
+    <button class="hotspot" style="left:9%;top:70%" data-act="cup" data-lock="free" data-label="熱飲" data-en="Drink"></button>
+    <button class="hotspot relic" style="left:52%;top:93%" data-act="under" data-lock="under" data-label="桌子底下" data-en="Under the table"></button>
+    <button class="hotspot exit" style="left:94%;top:22%" data-act="stand" data-lock="stand" data-label="站起來" data-en="Stand up"></button>
+  </div>
+
+  <!-- 回憶影片（老 DV）：只有播放時才啟動 3D -->
   <div class="s1-gl"></div>
-  <div class="s1-load" aria-hidden="true">LOADING · 連線到 Purr-fect Cloud</div>
-
-  <!-- 熱點：位置由 3D 場景每一格自動算（data-anchor），下面的 left/top 只在 3D 載入失敗時使用 -->
-  <button class="hotspot s1-hs" style="left:42%;top:52%" data-anchor="mochi" data-act="mochi" data-lock="seat" data-label="麻糬" data-en="Mochi"></button>
-  <button class="hotspot s1-hs" style="left:66%;top:64%" data-anchor="black" data-act="black" data-lock="seat" data-label="黑貓" data-en="Black cat"></button>
-  <button class="hotspot s1-hs" style="left:78%;top:46%" data-anchor="orange" data-act="orange" data-lock="seat" data-label="橘貓" data-en="Orange cat"></button>
-  <button class="hotspot s1-hs" style="left:30%;top:28%" data-anchor="park" data-act="park" data-lock="seat" data-label="窗外" data-en="Window"></button>
-  <button class="hotspot s1-hs" style="left:55%;top:58%" data-anchor="cup" data-act="cup" data-lock="seat" data-label="熱飲" data-en="Drink"></button>
-  <button class="hotspot s1-hs" style="left:88%;top:36%" data-anchor="menu" data-act="menu" data-lock="seat" data-label="全息菜單" data-en="Menu"></button>
-  <button class="hotspot s1-hs" style="left:92%;top:50%" data-anchor="arm" data-act="arm" data-lock="seat" data-label="機械臂" data-en="Robot arm"></button>
-  <button class="hotspot s1-hs" style="left:94%;top:62%" data-anchor="sign" data-act="sign" data-lock="seat" data-label="吧檯告示" data-en="Notice"></button>
-  <button class="hotspot s1-hs" style="left:96%;top:44%" data-anchor="jax" data-act="jax" data-lock="seat" data-label="銅色機器人" data-en="Copper robot"></button>
-  <button class="hotspot relic s1-hs" style="left:36%;top:80%" data-anchor="relic" data-act="under" data-lock="under" data-label="桌子底下" data-en="Under the table"></button>
-
-  <!-- 回憶影片（老 DV）：畫面本身是 3D 即時演出，這裡只放錄影機的字 -->
   <div class="s1-dv" hidden>
     <div class="s1-dv-tl">PLAY ▶</div><div class="s1-dv-tr">SP</div>
     <div class="s1-dv-bl"></div><div class="s1-dv-br"></div>
@@ -55,13 +74,11 @@
 </section>
 
 <style>
-#s1 { background: #dfe6e8; }
-#s1 .s1-gl { position: absolute; inset: 0; z-index: 1; cursor: grab; touch-action: none; }
-#s1 .s1-gl:active { cursor: grabbing; }
+/* 🔧 調色：跟家裡一樣偏暗、低飽和、偏冷 */
+#s1 .view.has-photo > img.photo { filter: brightness(.74) saturate(.62) contrast(1.05) hue-rotate(-6deg); }
+#s1 .s1-gl { position: absolute; inset: 0; z-index: 24; background: #000; display: none; }
+#s1 .s1-gl.on { display: block; }
 #s1 .s1-gl canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-#s1 .s1-load { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; background: #000; color: #8a9396; font-size: max(11px, .9cqw); letter-spacing: .3em; transition: opacity 1.2s; }
-#s1.s1-ready .s1-load { opacity: 0; pointer-events: none; }
-#s1 .s1-hs.s1-off { visibility: hidden; }
 #s1 .s1-dv { position: absolute; inset: 0; z-index: 25; font-family: "Courier New", ui-monospace, monospace; color: #f4f1e6; text-shadow: 1px 1px 0 rgba(0,0,0,.6), 0 0 6px rgba(255,255,255,.25); pointer-events: auto; cursor: default; }
 #s1 .s1-dv[hidden] { display: none; }
 #s1 .s1-dv > div { position: absolute; font-size: max(13px, 1.6cqw); letter-spacing: .08em; }
@@ -80,19 +97,16 @@
 
 <script>
 /* =====================================================================
-   場景 1 的 3D 咖啡廳
+   場景 1：原圖畫面＋回憶影片（3D 老 DV）
    ===================================================================== */
-const S1 = {
-  T: null, el: null, renderer: null, scene: null, camera: null, post: null, raf: 0, running: false,
-  t: 0, last: 0, mode: 'cafe', anchors: {}, tick: [], cam: null, drag: null, lang: 'zh', audio: null,
-};
+const S1 = { T: null, renderer: null, post: null, raf: 0, running: false, t: 0, last: 0, mode: '', lang: 'zh', audio: null };
 const S1_THREE = 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const S1_SHOT = (location.search.match(/[?&]s1shot=(\w+)/) || [])[1] || '';
 const s1T = (zh, en) => (S1.lang === 'en' ? en : zh);
 
 /* ---------- 語言：熱點標籤 ---------- */
 function s1Labels() {
-  document.querySelectorAll('#s1 .s1-hs').forEach((h) => {
+  document.querySelectorAll('#s1 .hotspot[data-en]').forEach((h) => {
     if (!h.dataset.zh) h.dataset.zh = h.dataset.label;
     const txt = S1.lang === 'en' ? h.dataset.en : h.dataset.zh;
     const l = h.querySelector('.hs-label'); if (l) l.textContent = txt;
@@ -156,77 +170,6 @@ function s1Wind() {
   src.connect(bp).connect(g).connect(A.master); src.start();
 }
 
-/* =====================================================================
-   建立場景
-   ===================================================================== */
-async function s1Mount() {
-  if (S1.renderer) return true;
-  let T;
-  try { T = S1.T || (S1.T = await import(S1_THREE)); } catch (e) { console.warn('three.js 載入失敗', e); return false; }
-  const host = document.querySelector('#s1 .s1-gl');
-  const renderer = new T.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = T.PCFSoftShadowMap;
-  host.appendChild(renderer.domElement);
-  S1.renderer = renderer;
-
-  const scene = new T.Scene();
-  scene.fog = new T.Fog(0xdfe7ea, 30, 130);
-  const camera = new T.PerspectiveCamera(62, 16 / 9, .03, 400);
-  camera.rotation.order = 'YXZ';
-  scene.add(camera);
-  S1.scene = scene; S1.camera = camera;
-  S1.tick = []; S1.anchors = {};
-
-  s1BuildWorld(T, scene, renderer);
-  S1.mem = s1BuildMemory(T);
-  S1.post = s1Post(T, renderer);
-  S1.cam = { pos: new T.Vector3(), yaw: 0, pitch: 0, ty: 0, tp: 0, free: false, base: 0, range: 2.6, anim: null, bob: 1 };
-
-  // 拖曳轉頭（拖曳時不要觸發引擎的「點一下繼續」）
-  host.addEventListener('pointerdown', (e) => { S1.drag = { x: e.clientX, y: e.clientY, moved: 0, id: e.pointerId }; });
-  S1.onMove = (e) => {
-    const d = S1.drag; if (!d || e.pointerId !== d.id) return;
-    const dx = e.clientX - d.x, dy = e.clientY - d.y; d.moved += Math.abs(dx) + Math.abs(dy); d.x = e.clientX; d.y = e.clientY;
-    const c = S1.cam; if (!c.free) return;
-    const s = 2.2 / host.clientHeight;
-    c.ty = T.MathUtils.clamp(c.ty + dx * s, c.base - c.range, c.base + c.range);
-    c.tp = T.MathUtils.clamp(c.tp + dy * s, -1.15, .55);
-  };
-  S1.onUp = () => { setTimeout(() => { S1.drag = null; }, 0); };
-  addEventListener('pointermove', S1.onMove);
-  addEventListener('pointerup', S1.onUp);
-  document.getElementById('s1').addEventListener('click', s1SwallowDrag, true);
-
-  S1.ro = new ResizeObserver(() => s1Resize()); S1.ro.observe(host);
-  s1Resize();
-  S1.running = true; S1.last = performance.now();
-  S1.raf = requestAnimationFrame(s1Frame);
-  return true;
-}
-function s1SwallowDrag(e) { if (S1.drag && S1.drag.moved > 8) { e.stopPropagation(); e.preventDefault(); } }
-function s1Resize() {
-  const host = document.querySelector('#s1 .s1-gl'); if (!host || !S1.renderer) return;
-  const w = host.clientWidth || 16, h = host.clientHeight || 9;
-  S1.renderer.setSize(w, h, false);
-  S1.camera.aspect = w / h; S1.camera.updateProjectionMatrix();
-  S1.mem.camera.aspect = w / h; S1.mem.camera.updateProjectionMatrix();
-  S1.post.setSize(w, h, S1.renderer.getPixelRatio());
-}
-function s1Unmount() {
-  if (!S1.renderer) return;
-  S1.running = false; cancelAnimationFrame(S1.raf);
-  removeEventListener('pointermove', S1.onMove); removeEventListener('pointerup', S1.onUp);
-  const sec = document.getElementById('s1'); if (sec) sec.removeEventListener('click', s1SwallowDrag, true);
-  if (S1.ro) S1.ro.disconnect();
-  S1.scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
-  S1.renderer.dispose(); try { S1.renderer.forceContextLoss(); } catch {}
-  S1.renderer.domElement.remove();
-  S1.renderer = null; S1.scene = null;
-  s1Purr(false);
-  if (S1.audio) { try { S1.audio.close(); } catch {} S1.audio = null; }
-}
 
 /* ---------- 後製：bloom、色差、輕微鏡頭變形、調色、暗角、底片顆粒；回憶時切成老 DV ---------- */
 function s1Post(T, renderer) {
@@ -250,9 +193,9 @@ function s1Post(T, renderer) {
       gl_FragColor=vec4(c,1.);}`,
   });
   const final = new T.ShaderMaterial({
-    uniforms: { tex: { value: null }, bloom: { value: null }, time: { value: 0 }, asp: { value: 16 / 9 }, dv: { value: 0 }, fade: { value: 1 }, expo: { value: 1 }, glitch: { value: 0 } },
+    uniforms: { tex: { value: null }, bloom: { value: null }, time: { value: 0 }, asp: { value: 16 / 9 }, dv: { value: 0 }, fade: { value: 1 }, expo: { value: 1 }, glitch: { value: 0 }, tm: { value: 1 }, sat: { value: .86 }, warn: { value: 0 }, eerie: { value: 0 } },
     vertexShader: vs,
-    fragmentShader: `uniform sampler2D tex,bloom;uniform float time,asp,dv,fade,expo,glitch;varying vec2 vUv;
+    fragmentShader: `uniform sampler2D tex,bloom;uniform float time,asp,dv,fade,expo,glitch,tm,sat,warn,eerie;varying vec2 vUv;
     float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
     vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
     void main(){
@@ -267,7 +210,7 @@ function s1Post(T, renderer) {
       float k=(dv>.5?.006:.0022)*(1.+r2*3.);
       vec3 col;col.r=texture2D(tex,uv+c*k).r;col.g=texture2D(tex,uv).g;col.b=texture2D(tex,uv-c*k).b;
       col+=texture2D(bloom,uv).rgb*(dv>.5?1.1:.7);
-      col=aces(col*expo);col=pow(col,vec3(1./2.2));
+      col*=expo;if(tm>.5)col=aces(col);else col=col/(1.+max(col-vec3(.7),0.)*1.4);col=pow(max(col,0.),vec3(1./2.2));
       float l=dot(col,vec3(.299,.587,.114));
       if(dv>.5){
         col=mix(vec3(l),col,.7)*vec3(1.08,.97,.8)+vec3(.05,.035,.02);
@@ -275,7 +218,9 @@ function s1Post(T, renderer) {
         col*=.9+.1*sin(vUv.y*720.);
         col=mix(col,vec3(l*1.05),.12);
       }else{
-        col=mix(vec3(l),col,.86)*vec3(.98,1.,1.03);
+        col=mix(vec3(l),col,sat)*vec3(.95,1.,1.04);
+        col=mix(col,col*vec3(.7,.9,1.3),eerie*(.5+.5*sin(time*2.3))*.3);
+        col=mix(col,vec3(.85,.1,.08),warn*smoothstep(.45,1.05,length(ca*vec2(.85,1.12)))*(.35+.35*sin(time*8.)));
       }
       col*=mix(dv>.5?.25:.4,1.,smoothstep(1.02,.24,length(ca*vec2(.85,1.12))));
       col+=(h(vUv*vec2(1731.,977.)+fract(time*7.3))-.5)*(dv>.5?.1:.045);
@@ -511,621 +456,6 @@ function s1Cat(T, o) {
   return cat;
 }
 
-/* ---------- 咖啡廳本體 ---------- */
-function s1BuildWorld(T, scene, renderer) {
-  const std = (o) => new T.MeshStandardMaterial(Object.assign({ roughness: .5, metalness: 0 }, o));
-  const add = (geo, mat, x, y, z, parent) => { const m = new T.Mesh(geo, mat); m.position.set(x || 0, y || 0, z || 0); (parent || scene).add(m); return m; };
-  const R = 8.5, WALL = 4.2, RS = 13.54, CY = 7.2 - RS, PHI = Math.asin(R / RS);
-  const GLASS0 = s1Deg(150), GLASS1 = s1Deg(320), DOOR = s1Deg(190), DW = .12;   // 玻璃牆的範圍、後門位置
-  S1.W = { R, DOOR };
-
-  /* 反射用的環境：白色的大房間＋明亮的天空 */
-  {
-    const env = new T.Scene();
-    const box = new T.Mesh(new T.BoxGeometry(40, 20, 40), new T.MeshBasicMaterial({ color: 0x8e979b, side: T.BackSide })); box.position.y = 8; env.add(box);
-    const sky = new T.Mesh(new T.PlaneGeometry(30, 30), new T.MeshBasicMaterial({ color: new T.Color(0xeaf3f8).multiplyScalar(1.5) })); sky.rotation.x = Math.PI / 2; sky.position.y = 17; env.add(sky);
-    const win = new T.Mesh(new T.PlaneGeometry(30, 8), new T.MeshBasicMaterial({ color: new T.Color(0xdff0e6).multiplyScalar(1.1) })); win.position.set(0, 4, -19); env.add(win);
-    const warm = new T.Mesh(new T.PlaneGeometry(8, 2), new T.MeshBasicMaterial({ color: new T.Color(0xffc890).multiplyScalar(2) })); warm.position.set(19, 3, 0); warm.rotation.y = -Math.PI / 2; env.add(warm);
-    const pm = new T.PMREMGenerator(renderer);
-    scene.environment = pm.fromScene(env, .04).texture;
-  }
-
-  /* 天空與外面的城市 */
-  {
-    const sky = new T.Mesh(new T.SphereGeometry(300, 32, 16), new T.ShaderMaterial({
-      side: T.BackSide, depthWrite: false, fog: false,
-      vertexShader: 'varying vec3 vW;void main(){vW=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-      fragmentShader: `varying vec3 vW;void main(){float y=max(vW.y,0.);vec3 hz=vec3(.78,.83,.86),zen=vec3(.45,.58,.7);
-        vec3 c=mix(hz,zen,pow(y,.6));c+=vec3(.25,.22,.18)*pow(max(dot(vW,normalize(vec3(-.5,.35,-.8))),0.),12.);gl_FragColor=vec4(c,1.);}`,
-    }));
-    scene.add(sky);
-    // 遠方的高樓（霧會把它們融進天空）
-    const winTex = s1Tex(T, 128, 256, (x, w, h) => {
-      x.fillStyle = '#9fb0bb'; x.fillRect(0, 0, w, h);
-      for (let yy = 4; yy < h; yy += 8) for (let xx = 4; xx < w; xx += 8) { x.fillStyle = s1R() < .12 ? 'rgba(255,240,210,.9)' : `rgba(${s1R() < .5 ? '60,80,95' : '190,210,220'},.5)`; x.fillRect(xx, yy, 5, 5); }
-    });
-    const tMat = std({ color: 0xb8c6ce, roughness: .25, metalness: .4, map: winTex, emissiveMap: winTex, emissive: 0x556066, emissiveIntensity: .25 });
-    for (let i = 0; i < 26; i++) {
-      const a = s1Deg(s1rr(120, 350)), r = s1rr(55, 120), w = s1rr(5, 12), hgt = s1rr(25, 90);
-      const b = add(new T.BoxGeometry(w, hgt, w), tMat, Math.cos(a) * r, hgt / 2, Math.sin(a) * r);
-      b.rotation.y = s1R() * 3;
-      if (s1R() < .4) { const cap = add(new T.CylinderGeometry(w * .3, w * .45, hgt * .25, 12), tMat, b.position.x, hgt + hgt * .12, b.position.z); }
-    }
-    // 環形的空中步道（參考圖裡的圓環）
-    const ring = add(new T.TorusGeometry(26, .5, 10, 120), std({ color: 0xe8eef0, roughness: .3, metalness: .3 }), -6, 11, -34); ring.rotation.x = Math.PI / 2;
-    const ringGlow = add(new T.TorusGeometry(26, .12, 6, 120), new T.MeshBasicMaterial({ color: new T.Color(0x9fe8ff).multiplyScalar(2.5), toneMapped: false }), -6, 10.5, -34); ringGlow.rotation.x = Math.PI / 2;
-  }
-
-  /* 外面的科技水景公園：草地、發光水道、梯田瀑布、樹（伏筆：場景 2） */
-  const parkU = { t: { value: 0 }, eerie: { value: 0 } };
-  S1.parkU = parkU;
-  {
-    const ground = new T.Mesh(new T.CircleGeometry(160, 64), new T.ShaderMaterial({
-      uniforms: parkU,
-      vertexShader: 'varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
-      fragmentShader: `uniform float t,eerie;varying vec3 vW;
-      float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
-      float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
-      void main(){vec2 p=vW.xz;float d=length(p);
-        float g=n(p*.35)*.6+n(p*2.)*.4;
-        vec3 col=mix(vec3(.16,.27,.18),vec3(.28,.4,.26),g);
-        float ch=abs(sin(p.x*.18+sin(p.y*.11)*2.)*.5+sin(p.y*.07)*.5);
-        float water=smoothstep(.12,.0,abs(ch-.5)-.02)*step(11.,d);
-        vec3 wc=mix(vec3(.2,.75,.85),vec3(.25,.45,1.),eerie)*(1.4+.6*sin(t*1.5+p.x*.3));
-        col=mix(col,wc,water*.9);
-        float path=smoothstep(1.1,.9,abs(p.y+1.6+ (p.x+8.5)*.05))*step(p.x,-8.4)*step(-60.,p.x);
-        float pe=abs(p.y+1.6+(p.x+8.5)*.05);col=mix(col,vec3(.42,.46,.47),path*.85);col+=path*smoothstep(.9,1.0,pe)*vec3(.2,.7,.9)*(1.+eerie)*1.2;
-        float fog=smoothstep(30.,140.,d);col=mix(col,vec3(.87,.9,.92),fog);
-        gl_FragColor=vec4(col,1.);}`,
-    }));
-    ground.rotation.x = -Math.PI / 2; ground.position.y = -.01; scene.add(ground);
-    // 梯田＋瀑布
-    const stone = std({ color: 0xc9d0cc, roughness: .8 }), grass = std({ color: 0x5d7a4f, roughness: .9 });
-    const fallMat = new T.ShaderMaterial({
-      uniforms: parkU, transparent: true, depthWrite: false, fog: false,
-      vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-      fragmentShader: `uniform float t,eerie;varying vec2 vUv;float h(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);}
-        void main(){float s=h(vec2(floor(vUv.x*60.),0.));float v=fract(vUv.y*3.+t*(.6+s*.5)+s);
-        float a=(.35+.65*smoothstep(.2,.9,v))*smoothstep(0.,.15,vUv.x)*smoothstep(1.,.85,vUv.x);
-        vec3 c=mix(vec3(.85,.97,1.),vec3(.6,.75,1.),eerie)*1.8;gl_FragColor=vec4(c,a*.75);}`,
-    });
-    for (let k = 0; k < 4; k++) {
-      const z = -26 - k * 7, y = k * 3.2, w = 44 - k * 5;
-      add(new T.BoxGeometry(w, 3.2, 7), stone, -4, y + 1.6, z);
-      add(new T.BoxGeometry(w, .3, 7), grass, -4, y + 3.3, z);
-      [-14 + k * 2, 3 - k, 10 - k * 2].forEach((x, j) => { if ((k + j) % 2 === 0 || j === 1) { const f = add(new T.PlaneGeometry(2.4, 3.2), fallMat, x, y + 1.6, z + 3.55); } });
-    }
-    // 池塘
-    add(new T.CylinderGeometry(7, 7, .05, 48), new T.MeshStandardMaterial({ color: 0x3f8f9a, roughness: .05, metalness: .2, emissive: 0x1f6f7f, emissiveIntensity: .6 }), -2, .02, -18);
-    // 樹（綠樹＋幾棵粉紅色的花樹）
-    // 樹冠：凹凸不平的球，幾團疊在一起（不要低多邊形的卡通感）
-    const leafG = new T.IcosahedronGeometry(1, 3), lp = leafG.attributes.position, lv = new T.Vector3();
-    for (let i = 0; i < lp.count; i++) { lv.fromBufferAttribute(lp, i); const n = Math.sin(lv.x * 5.1) * Math.sin(lv.y * 4.3 + 1) * Math.sin(lv.z * 4.7 + 2); lv.multiplyScalar(1 + n * .16); lp.setXYZ(i, lv.x, lv.y, lv.z); }
-    leafG.computeVertexNormals();
-    const trunkG = new T.CylinderGeometry(.12, .18, 1, 8);
-    const foliage = s1Tex(T, 256, 256, (x, w, h) => { x.fillStyle = '#dfe9d6'; x.fillRect(0, 0, w, h); for (let i = 0; i < 1400; i++) { x.fillStyle = `rgba(${s1R() < .5 ? '30,45,30' : '200,215,190'},${s1rr(.1, .35)})`; x.beginPath(); x.ellipse(s1R() * w, s1R() * h, s1rr(2, 6), s1rr(1, 3), s1R() * 3, 0, 7); x.fill(); } }, { repeat: [3, 3] });
-    const trees = [];
-    for (let i = 0; i < 70; i++) {
-      const a = s1Deg(s1rr(125, 345)), r = s1rr(15, 45), x = Math.cos(a) * r, z = Math.sin(a) * r;
-      if (Math.hypot(x + 2, z + 18) < 8) continue;
-      trees.push([x, z, s1R() < .14]);
-    }
-    const trunkM = std({ color: 0x5a4a3c, roughness: .9 });
-    const greenM = std({ color: 0x6f8c66, map: foliage, roughness: .9 }), pinkM = std({ color: 0xd9a9b6, roughness: .95, emissive: 0x2a1418, emissiveIntensity: .2 });
-    trees.forEach(([x, z, pink]) => {
-      const s = s1rr(1.2, 2.4);
-      const tr = add(trunkG, trunkM, x, s * .8, z); tr.scale.set(s * .8, s * 1.6, s * .8);
-      for (let b = 0; b < 3; b++) {
-        const c = add(leafG, pink ? pinkM : greenM, x + s1rr(-.5, .5) * s, s * (1.75 + b * .3) + s1rr(-.2, .2), z + s1rr(-.5, .5) * s);
-        c.scale.set(s * s1rr(.75, 1.05), s * s1rr(.6, .85), s * s1rr(.75, 1.05)); c.rotation.y = s1R() * 6;
-      }
-    });
-  }
-
-  /* 地板：白色大理石 */
-  {
-    const marble = s1Tex(T, 1024, 1024, (x, w, h) => {
-      x.fillStyle = '#eceeed'; x.fillRect(0, 0, w, h);
-      for (let i = 0; i < 26; i++) {
-        x.strokeStyle = `rgba(${s1R() < .5 ? '150,158,162' : '190,196,198'},${s1rr(.08, .3)})`; x.lineWidth = s1rr(.6, 2.2);
-        let X = s1R() * w, Y = s1R() * h, a = s1R() * 6; x.beginPath(); x.moveTo(X, Y);
-        for (let k = 0; k < 60; k++) { a += s1rr(-.35, .35); X += Math.cos(a) * 12; Y += Math.sin(a) * 12; x.lineTo(X, Y); } x.stroke();
-      }
-      s1Noise(x, w, h, 6);
-      x.strokeStyle = 'rgba(120,128,132,.35)'; x.lineWidth = 2; for (let i = 0; i <= 2; i++) { x.beginPath(); x.moveTo(i * w / 2, 0); x.lineTo(i * w / 2, h); x.moveTo(0, i * h / 2); x.lineTo(w, i * h / 2); x.stroke(); }
-    }, { repeat: [5, 5] });
-    const floor = add(new T.CircleGeometry(R + .05, 96), std({ map: marble, color: 0xdcdedd, roughness: .2, metalness: 0, envMapIntensity: .55 }));
-    floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true;
-    // 沿著玻璃牆的地板縫（發光的細線）
-    const seam = add(s1ArcTube(T, R - .45, .004, GLASS0, GLASS1, .006), new T.MeshBasicMaterial({ color: new T.Color(0xbfefff).multiplyScalar(1.6), toneMapped: false }));
-  }
-
-  /* 玻璃穹頂：白色鋼骨＋玻璃 */
-  const white = std({ color: 0xf4f4f1, roughness: .32, metalness: .15 });
-  const glassM = new T.MeshStandardMaterial({ color: 0xf2fbff, transparent: true, opacity: .1, roughness: .04, metalness: .1, side: T.DoubleSide, depthWrite: false, envMapIntensity: 1.4 });
-  {
-    const cyl = (a0, a1, m) => {   // 圓柱牆的一段（角度換成 three.js 的定義）
-      const g = new T.CylinderGeometry(R, R, WALL, 64, 1, true, Math.PI / 2 - a1, a1 - a0);
-      const mesh = add(g, m, 0, WALL / 2, 0); return mesh;
-    };
-    cyl(GLASS0, DOOR - DW, glassM); cyl(DOOR + DW, GLASS1, glassM);
-    const wallM = std({ color: 0xefeeea, roughness: .6, side: T.DoubleSide });
-    const solid = cyl(GLASS1, GLASS0 + Math.PI * 2, wallM); solid.receiveShadow = true;
-    const cap = new T.Mesh(new T.SphereGeometry(RS, 96, 24, 0, Math.PI * 2, 0, PHI), glassM); cap.position.y = CY; scene.add(cap);
-    // 鋼骨：經線
-    for (let i = 0; i < 30; i++) {
-      const a = i / 30 * Math.PI * 2, pts = [];
-      const inGlass = ((a - GLASS0 + Math.PI * 4) % (Math.PI * 2)) <= GLASS1 - GLASS0;
-      if (inGlass) { pts.push(new T.Vector3(R * Math.cos(a), 0, R * Math.sin(a)), new T.Vector3(R * Math.cos(a), WALL * .5, R * Math.sin(a))); }
-      for (let k = 0; k <= 16; k++) { const p = PHI * (1 - k / 16), rr = RS * Math.sin(p) - .02; pts.push(new T.Vector3(rr * Math.cos(a), CY + RS * Math.cos(p) - .02, rr * Math.sin(a))); }
-      const m = add(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 48, .045, 6), white); m.castShadow = true;
-    }
-    // 緯線
-    [.03, 1.25, 2.75, WALL].forEach((y) => { const m = add(s1ArcTube(T, R - .02, y, GLASS0, GLASS1, y < .1 ? .08 : .035), white); m.castShadow = true; });
-    [.35, .62, .85].forEach((k) => { const p = PHI * k, rr = RS * Math.sin(p) - .03; const m = add(s1ArcTube(T, rr, CY + RS * Math.cos(p) - .03, 0, Math.PI * 2, .035), white); m.castShadow = true; });
-    const top = add(new T.TorusGeometry(1.1, .08, 10, 48), white, 0, 7.12, 0); top.rotation.x = Math.PI / 2;
-    // 實牆上緣的燈帶（暖色）
-    const band = add(s1ArcTube(T, R - .08, 3.9, GLASS1, GLASS0 + Math.PI * 2, .03), new T.MeshBasicMaterial({ color: new T.Color(0xffd8a8).multiplyScalar(2), toneMapped: false }));
-  }
-
-  /* 後門（玻璃滑門，打開後通往外面的步道） */
-  {
-    const c = Math.cos(DOOR), s = Math.sin(DOOR), g = new T.Group(); scene.add(g);
-    g.position.set(c * R, 0, s * R); g.rotation.y = Math.PI / 2 - DOOR;   // 門的 +z 朝外
-    const frame = std({ color: 0xe9ecec, roughness: .3, metalness: .3 });
-    [[-1.04, 1.25], [1.04, 1.25]].forEach(([x, y]) => add(new T.BoxGeometry(.1, 2.5, .16), frame, x, y, 0, g));
-    add(new T.BoxGeometry(2.2, .14, .18), frame, 0, 2.52, 0, g);
-    const panelM = new T.MeshStandardMaterial({ color: 0xe8f6fa, transparent: true, opacity: .22, roughness: .05, depthWrite: false });
-    const doors = [-1, 1].map((sx) => add(new T.BoxGeometry(1.0, 2.42, .03), panelM, sx * .5, 1.22, 0, g));
-    const warn = new T.MeshBasicMaterial({ color: new T.Color(0xff3b30).multiplyScalar(.2), toneMapped: false });
-    const warnBar = add(new T.BoxGeometry(2.0, .04, .05), warn, 0, 2.43, .08, g);
-    const label = s1Holo(T, .9, .22, 512, (x, W, H) => {
-      x.fillStyle = 'rgba(200,240,255,.9)'; x.font = `500 ${H * .36}px ${S1_FONT}`; x.textAlign = 'center';
-      x.fillText('戶外散熱區  ·  COOLING YARD', W / 2, H * .62);
-    }, 1.4);
-    label.position.set(0, 2.78, -.02); label.rotation.y = Math.PI; g.add(label);
-    const blue = new T.PointLight(0x7fb4ff, 0, 7, 2); blue.position.set(0, 1.6, 1.5); g.add(blue);
-    S1.door = { g, doors, open: 0, target: 0, warn, warnOn: false, blue };
-    S1.tick.push((t, dt) => {
-      const d = S1.door; d.open += (d.target - d.open) * Math.min(1, dt * 1.6);
-      d.doors[0].position.x = -.5 - d.open * .98; d.doors[1].position.x = .5 + d.open * .98;
-      d.blue.intensity = d.open * (2.2 + Math.sin(t * 2.3) * .6);
-      d.warn.color.setRGB(1, .23, .19).multiplyScalar(d.warnOn ? (Math.sin(t * 8) > 0 ? 3 : .3) : .15);
-    });
-    S1.anchors.door = new T.Vector3(c * (R - .1), 1.4, s * (R - .1));
-  }
-
-  /* 吧檯：流線型的白色弧形吧檯＋燈帶 */
-  const BX = 7.2, BZ = -1.2;
-  {
-    const bar = add(s1Sector(T, 2.4, 3.0, s1Deg(128), s1Deg(232), 1.0), std({ color: 0xf2f2ef, roughness: .28 }), BX, 0, BZ); bar.castShadow = bar.receiveShadow = true;
-    const topS = add(s1Sector(T, 2.3, 3.12, s1Deg(126), s1Deg(234), .05), std({ color: 0xfbfbfa, roughness: .12 }), BX, 1.0, BZ); topS.castShadow = true;
-    const amber = new T.MeshBasicMaterial({ color: new T.Color(0xffc58a).multiplyScalar(3), toneMapped: false });
-    const cyan = new T.MeshBasicMaterial({ color: new T.Color(0x9fe6ff).multiplyScalar(2.6), toneMapped: false });
-    add(s1ArcTube(T, 3.03, .62, s1Deg(130), s1Deg(230), .012, BX, BZ), amber);
-    add(s1ArcTube(T, 3.0, .06, s1Deg(130), s1Deg(230), .014, BX, BZ), cyan);
-    const bl = new T.PointLight(0xffc58a, 1.2, 4, 2); bl.position.set(BX - 3.3, .5, BZ); scene.add(bl);
-    // 吧檯上方的圓環燈（垂著藤蔓）
-    const ringM = std({ color: 0xf6f6f3, roughness: .3, metalness: .2 });
-    const ring = add(new T.TorusGeometry(2.8, .16, 14, 96), ringM, BX, 3.55, BZ); ring.rotation.x = Math.PI / 2;
-    const ringL = add(new T.TorusGeometry(2.8, .05, 8, 96), amber, BX, 3.4, BZ); ringL.rotation.x = Math.PI / 2;
-    const rl = new T.PointLight(0xffd6a8, 1.4, 6, 2); rl.position.set(BX - 2.2, 3.2, BZ); scene.add(rl);
-    // 後面的櫃子、架子、罐子、咖啡機
-    const cab = add(s1Sector(T, 7.85, 8.45, s1Deg(-28), s1Deg(22), .95), std({ color: 0xe9e8e4, roughness: .4 }));
-    cab.castShadow = cab.receiveShadow = true;
-    const shelfM = std({ color: 0xf4f3f0, roughness: .3 });
-    const jarM = new T.MeshStandardMaterial({ color: 0xeef6f8, transparent: true, opacity: .35, roughness: .05, depthWrite: false });
-    const beanM = std({ color: 0x4a3222, roughness: .8 });
-    [1.6, 2.15].forEach((y) => {
-      add(s1Sector(T, 8.1, 8.45, s1Deg(-24), s1Deg(18), .03), shelfM, 0, y, 0);
-      for (let a = -20; a <= 15; a += 5.5) {
-        const r = 8.27, x = Math.cos(s1Deg(a)) * r, z = Math.sin(s1Deg(a)) * r, hh = s1rr(.16, .24);
-        add(new T.CylinderGeometry(.07, .07, hh, 16), jarM, x, y + .03 + hh / 2, z);
-        add(new T.CylinderGeometry(.062, .062, hh * .7, 16), beanM, x, y + .03 + hh * .35, z);
-      }
-    });
-    const mach = add(new T.BoxGeometry(.55, .55, .5), std({ color: 0xd7dadb, roughness: .25, metalness: .6 }), 8.0, 1.23, -2.3);
-    mach.rotation.y = .3;
-    // 玻璃罩下的點心
-    const domeM = new T.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: .18, roughness: .02, depthWrite: false });
-    const pastry = std({ color: 0xb4783f, roughness: .7 });
-    [[s1Deg(150), .0], [s1Deg(160), .0]].forEach(([a]) => {
-      const x = BX + Math.cos(a) * 2.72, z = BZ + Math.sin(a) * 2.72;
-      add(new T.CylinderGeometry(.2, .2, .02, 24), white, x, 1.06, z);
-      for (let k = 0; k < 5; k++) add(new T.SphereGeometry(.045, 10, 8), pastry, x + s1rr(-.1, .1), 1.1, z + s1rr(-.1, .1)).scale.y = .6;
-      add(new T.SphereGeometry(.2, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), domeM, x, 1.07, z);
-    });
-    // 吧檯上的杯子（機械臂正在倒）
-    const cupM = std({ color: 0xfafafa, roughness: .15 });
-    const cupX = BX + Math.cos(s1Deg(183)) * 2.68, cupZ = BZ + Math.sin(s1Deg(183)) * 2.68;
-    add(new T.CylinderGeometry(.045, .038, .1, 20), cupM, cupX, 1.1, cupZ);
-    add(new T.CircleGeometry(.04, 20), std({ color: 0xc89a6a, roughness: .3 }), cupX, 1.149, cupZ).rotation.x = -Math.PI / 2;
-    S1.anchors.cupBar = new T.Vector3(cupX, 1.15, cupZ);
-
-    /* 機械臂（兩節手臂，會自己算角度去對準杯子） */
-    const armM = std({ color: 0xf5f6f6, roughness: .25, metalness: .2 });
-    const jointM = std({ color: 0xcfd4d6, roughness: .3, metalness: .6 });
-    const base = new T.Group(); base.position.set(BX - 1.75, 1.0, BZ + .05); scene.add(base);
-    add(new T.CylinderGeometry(.13, .16, .12, 24), jointM, 0, .06, 0, base);
-    add(new T.TorusGeometry(.13, .012, 6, 32), cyan, 0, .12, 0, base).rotation.x = Math.PI / 2;
-    const shoulder = new T.Group(); shoulder.position.y = .14; base.add(shoulder);
-    add(new T.SphereGeometry(.085, 20, 14), jointM, 0, 0, 0, shoulder);
-    add(new T.CapsuleGeometry(.055, .42, 6, 14), armM, 0, .25, 0, shoulder);
-    const elbow = new T.Group(); elbow.position.y = .5; shoulder.add(elbow);
-    add(new T.SphereGeometry(.07, 20, 14), jointM, 0, 0, 0, elbow);
-    add(new T.TorusGeometry(.072, .01, 6, 24), cyan, 0, 0, 0, elbow).rotation.y = Math.PI / 2;
-    add(new T.CapsuleGeometry(.045, .36, 6, 14), armM, 0, .22, 0, elbow);
-    const wrist = new T.Group(); wrist.position.y = .45; elbow.add(wrist);
-    add(new T.SphereGeometry(.055, 16, 12), jointM, 0, 0, 0, wrist);
-    add(new T.CylinderGeometry(.05, .035, .14, 16), armM, 0, .08, 0, wrist);
-    add(new T.CylinderGeometry(.012, .008, .05, 8), jointM, 0, .17, 0, wrist);
-    const stream = add(new T.CylinderGeometry(.006, .006, 1, 6), std({ color: 0xc08a5a, roughness: .2, emissive: 0x3a2010, emissiveIntensity: .4 }), 0, 0, 0);
-    base.traverse((m) => { if (m.isMesh) m.castShadow = true; });
-    const L1 = .5, L2 = .45;
-    const tgt = new T.Vector3(), sp = new T.Vector3(), nozzle = new T.Vector3();
-    S1.tick.push((t) => {
-      const pour = (t % 9) < 4.2;
-      tgt.set(cupX + Math.sin(t * .7) * .02, 1.1 + .33 + (pour ? 0 : .12 + Math.sin(t * .9) * .04), cupZ);
-      shoulder.getWorldPosition(sp);
-      const dx = tgt.x - sp.x, dz = tgt.z - sp.z, dy = tgt.y - sp.y, r = Math.hypot(dx, dz);
-      base.rotation.y = Math.atan2(dx, dz);
-      const dist = Math.min(Math.hypot(r, dy), L1 + L2 - .01);
-      const a1 = Math.atan2(r, dy) - Math.acos((L1 * L1 + dist * dist - L2 * L2) / (2 * L1 * dist));
-      const bend = Math.PI - Math.acos((L1 * L1 + L2 * L2 - dist * dist) / (2 * L1 * L2));
-      shoulder.rotation.x = a1; elbow.rotation.x = bend; wrist.rotation.x = Math.PI - a1 - bend;
-      wrist.localToWorld(nozzle.set(0, .2, 0));
-      const len = Math.max(.01, nozzle.y - 1.15);
-      stream.visible = pour; stream.position.set(nozzle.x, nozzle.y - len / 2, nozzle.z); stream.scale.y = len;
-    });
-    S1.anchors.arm = new T.Vector3(BX - 1.75, 1.6, BZ);
-
-    /* 全息菜單、拿鐵資訊、店名招牌 */
-    const menu = s1Holo(T, .78, 1.1, 360, (x, W, H) => {
-      s1Panel(x, W, H);
-      x.fillStyle = '#eafcff'; x.font = `600 ${W * .1}px ${S1_FONT}`; x.fillText('☕  Menu', W * .12, H * .13);
-      x.fillStyle = 'rgba(220,250,255,.5)'; x.fillRect(W * .1, H * .17, W * .8, 2);
-      x.font = `400 ${W * .075}px ${S1_FONT}`; x.fillStyle = '#eafcff';
-      ['Cloud Latte', 'Moon Matcha', 'Sunny Milk', 'Dream Cocoa', 'Pawpresso'].forEach((s, i) => { s1Paw(x, W * .16, H * (.26 + i * .085), W * .045); x.fillText(s, W * .26, H * (.275 + i * .085)); });
-      x.strokeStyle = 'rgba(220,250,255,.7)'; x.lineWidth = 3; s1CatCloud(x, W * .5, H * .78, W * .14);
-      x.font = `400 ${W * .034}px ${S1_FONT}`; x.fillStyle = 'rgba(220,250,255,.55)'; x.textAlign = 'center';
-      x.fillText('All the fun of a pet, none of the mess.  — Blue Gamma', W / 2, H * .95);   // 🥚 The Lifecycle of Software Objects
-    });
-    menu.position.set(BX + Math.cos(s1Deg(132)) * 3.2, 1.75, BZ + Math.sin(s1Deg(132)) * 3.2); menu.lookAt(0, 1.75, 0); scene.add(menu);
-    S1.anchors.menu = menu.position.clone();
-    const latte = s1Holo(T, .95, .6, 512, (x, W, H, t) => {
-      s1Panel(x, W, H, W / 14);
-      x.fillStyle = '#eafcff'; x.font = `600 ${W * .07}px ${S1_FONT}`; x.fillText('Latte (Classic)', W * .07, H * .2);
-      x.font = `400 ${W * .055}px ${S1_FONT}`;
-      x.fillText('Temp  62.5°C', W * .48, H * .42);
-      const dop = 89 + Math.round(Math.sin((t || 0) * .5) * 1.4);
-      x.fillText('Dopamine  ' + dop + '%', W * .48, H * .6);
-      x.fillStyle = 'rgba(220,250,255,.25)'; x.fillRect(W * .48, H * .7, W * .44, H * .05);
-      x.fillStyle = '#ffe3b8'; x.fillRect(W * .48, H * .7, W * .44 * dop / 100, H * .05);
-      x.strokeStyle = '#eafcff'; x.lineWidth = 3; x.beginPath(); x.arc(W * .24, H * .56, H * .2, 0, 7); x.stroke();
-      x.beginPath(); x.moveTo(W * .24 - H * .1, H * .56); x.quadraticCurveTo(W * .24, H * .42, W * .24 + H * .1, H * .56); x.stroke();
-      x.beginPath(); for (let i = 0; i <= 40; i++) { const X = W * .48 + i * W * .011, ph = (t || 0) * 3 - i * .4; const Y = H * .86 - (i % 10 === 5 ? Math.sin(ph) * H * .06 + H * .05 : Math.sin(ph) * H * .015); i ? x.lineTo(X, Y) : x.moveTo(X, Y); } x.stroke();
-    });
-    latte.position.set(BX - 1.5, 2.0, BZ + 1.05); latte.lookAt(0, 1.8, 0); scene.add(latte);
-    S1.anchors.latte = latte.position.clone();
-    S1.tick.push((t) => { if (!latte.userData.l || t - latte.userData.l > .1) { latte.userData.l = t; latte.userData.redraw(t); } });
-    const signA = s1Deg(-4), signX = Math.cos(signA) * (R - .12), signZ = Math.sin(signA) * (R - .12);
-    const sign = s1Holo(T, 3.4, 1.5, 1024, (x, W, H) => {
-      x.strokeStyle = '#fff'; x.fillStyle = '#fff'; x.lineWidth = 10; x.lineJoin = 'round';
-      s1CatCloud(x, W / 2, H * .25, H * .17);
-      x.font = `600 ${H * .2}px ${S1_FONT}`; x.textAlign = 'center'; x.fillText('Purr-fect Cloud', W / 2, H * .68);
-      x.font = `400 ${H * .075}px ${S1_FONT}`; x.fillText('Cat Café  |  Digient Companion', W / 2, H * .86);
-    }, 2.4);
-    sign.position.set(signX, 2.95, signZ); sign.lookAt(0, 2.95, 0); scene.add(sign);
-    // 🥚 吧檯前的小告示（每晚回溯）
-    const notice = s1Holo(T, .56, .2, 512, (x, W, H) => {
-      s1Panel(x, W, H, H * .3); x.fillStyle = '#eafcff'; x.textAlign = 'center';
-      x.font = `500 ${H * .28}px ${S1_FONT}`; x.fillText('本店寵物每晚自動回溯至最佳狀態', W / 2, H * .45);
-      x.font = `400 ${H * .2}px ${S1_FONT}`; x.fillText('NIGHTLY ROLLBACK · 03:00', W / 2, H * .78);
-    }, 1.3);
-    const na = s1Deg(178); notice.position.set(BX + Math.cos(na) * 3.06, .82, BZ + Math.sin(na) * 3.06); notice.lookAt(0, .82, BZ); scene.add(notice);
-    S1.anchors.sign = notice.position.clone();
-    // 🥚 銅色小機器人 Jax（The Lifecycle of Software Objects）
-    const copper = std({ color: 0xb87a4b, metalness: .85, roughness: .35 });
-    const jax = new T.Group(); const ja = s1Deg(212); jax.position.set(BX + Math.cos(ja) * 2.75, 1.05, BZ + Math.sin(ja) * 2.75); scene.add(jax);
-    add(new T.BoxGeometry(.11, .12, .08), copper, 0, .1, 0, jax);
-    add(new T.BoxGeometry(.13, .1, .1), copper, 0, .22, 0, jax);
-    [-1, 1].forEach((s) => { add(new T.SphereGeometry(.018, 10, 8), new T.MeshBasicMaterial({ color: new T.Color(0x9fe6ff).multiplyScalar(2), toneMapped: false }), s * .03, .23, .05, jax); add(new T.CylinderGeometry(.015, .015, .05, 8), copper, s * .03, .025, 0, jax); });
-    add(new T.CylinderGeometry(.004, .004, .07, 6), copper, 0, .3, 0, jax);
-    const jl = add(new T.SphereGeometry(.012, 8, 6), new T.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }), 0, .34, 0, jax);
-    jax.lookAt(-2, 1.05, -2); jax.rotation.x = 0;
-    S1.tick.push((t) => { jl.material.color.setScalar(Math.sin(t * 3) > .3 ? 3 : .4); });
-    S1.anchors.jax = jax.position.clone().add(new T.Vector3(0, .22, 0));
-  }
-
-  /* 懸浮桌、透明椅、沙發、燈 */
-  const TABLES = [[-4.6, -4.5, true], [-1.0, -5.0], [1.6, -3.3], [-2.6, -1.4], [-5.8, 1.9], [2.6, 1.6], [-.6, 2.6]];
-  S1.tables = TABLES.map(([x, z]) => new T.Vector3(x, .8, z));
-  {
-    const topM = new T.MeshStandardMaterial({ color: 0xf6fbfc, transparent: true, opacity: .72, roughness: .08, metalness: .05, envMapIntensity: 1.2 });
-    const rimM = new T.MeshBasicMaterial({ color: new T.Color(0xaeeaff).multiplyScalar(1.8), toneMapped: false });
-    const glowTex = s1Tex(T, 128, 128, (x, w, h) => { const g = x.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); g.addColorStop(0, 'rgba(170,230,255,.9)'); g.addColorStop(1, 'rgba(170,230,255,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h); });
-    const glowM = new T.MeshBasicMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false });
-    const acrylic = new T.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: .22, roughness: .04, depthWrite: false, side: T.DoubleSide });
-    const cushM = std({ color: 0xcfcfcb, roughness: .95 });
-    const lampM = new T.MeshBasicMaterial({ color: new T.Color(0xffd9a6).multiplyScalar(3), toneMapped: false });
-    const brass = std({ color: 0xc9a46a, metalness: .9, roughness: .3 });
-    TABLES.forEach(([x, z, mine], i) => {
-      const g = new T.Group(); g.position.set(x, 0, z); scene.add(g);
-      const top = add(new T.CylinderGeometry(.56, .56, .035, 48), topM, 0, .78, 0, g); top.castShadow = true; top.receiveShadow = true;
-      add(new T.TorusGeometry(.56, .008, 6, 64), rimM, 0, .762, 0, g).rotation.x = Math.PI / 2;
-      add(new T.CylinderGeometry(.16, .2, .04, 32), std({ color: 0xe6e8e8, roughness: .2, metalness: .5 }), 0, .72, 0, g);
-      const gl = add(new T.PlaneGeometry(1.3, 1.3), glowM, 0, .012, 0, g); gl.rotation.x = -Math.PI / 2;
-      const bob = s1R() * 6; S1.tick.push((t) => { g.position.y = Math.sin(t * .9 + bob) * .012; });
-      if (i % 2 === 0 || mine) {   // 小桌燈
-        const [lx, lz] = mine ? [-.27, .24] : [.3, -.18];
-        add(new T.CylinderGeometry(.05, .05, .02, 20), brass, lx, .81, lz, g);
-        add(new T.CylinderGeometry(.045, .045, .09, 20), lampM, lx, .865, lz, g);
-      }
-      // 椅子
-      const chairs = mine ? [s1Deg(-40 + 180)] : [s1R() * 6, s1R() * 6 + 2.6];
-      chairs.forEach((a) => {
-        if (mine) return;
-        const c = new T.Group(); c.position.set(x + Math.cos(a) * .9, 0, z + Math.sin(a) * .9); c.lookAt(x, 0, z); scene.add(c);
-        add(new T.CylinderGeometry(.24, .24, .03, 28), acrylic, 0, .46, 0, c);
-        add(new T.CylinderGeometry(.22, .22, .07, 28), cushM, 0, .5, 0, c).castShadow = true;
-        const back = add(new T.CylinderGeometry(.25, .25, .4, 28, 1, true, Math.PI * .6, Math.PI * .8), acrylic, 0, .7, 0, c); back.rotation.y = Math.PI;
-        [[-.16, -.16], [.16, -.16], [-.16, .16], [.16, .16]].forEach(([lx, lz]) => add(new T.CylinderGeometry(.01, .01, .46, 6), acrylic, lx, .23, lz, c));
-      });
-    });
-    // 我的桌子的暖光
-    const my = new T.PointLight(0xffcf9a, .9, 3, 2); my.position.set(-4.87, 1.0, -4.26); scene.add(my);
-    // 沿著玻璃牆的白色弧形沙發
-    const sofaM = std({ color: 0xeeece7, roughness: .9 });
-    [[158, 178], [200, 222]].forEach(([a0, a1]) => {
-      const s = add(s1Sector(T, 7.15, 7.95, s1Deg(a0), s1Deg(a1), .38), sofaM); s.castShadow = s.receiveShadow = true;
-      const b = add(s1Sector(T, 7.8, 8.15, s1Deg(a0), s1Deg(a1), .82), sofaM); b.castShadow = true;
-      const glowStrip = add(s1ArcTube(T, 7.12, .05, s1Deg(a0), s1Deg(a1), .01), new T.MeshBasicMaterial({ color: new T.Color(0xffd3a0).multiplyScalar(2.5), toneMapped: false }));
-    });
-    // 貓窩（圓形軟墊）
-    add(new T.TorusGeometry(.32, .12, 14, 32), std({ color: 0xdedcd6, roughness: 1 }), -5.3, .12, 3.3).rotation.x = Math.PI / 2;
-    add(new T.CylinderGeometry(.3, .3, .08, 28), std({ color: 0xe8e6e0, roughness: 1 }), -5.3, .06, 3.3);
-    // 貼在玻璃上的懸浮貓跳台
-    [[205, 1.55], [236, 2.25], [252, 1.35]].forEach(([a, y]) => {
-      const r = R - .45, x = Math.cos(s1Deg(a)) * r, z = Math.sin(s1Deg(a)) * r;
-      add(new T.CylinderGeometry(.4, .4, .05, 36), white, x, y, z).castShadow = true;
-      add(new T.TorusGeometry(.4, .01, 6, 48), rimM, x, y - .03, z).rotation.x = Math.PI / 2;
-    });
-    // 入口的機器人服務生（Click 1）
-    const rob = new T.Group(); rob.position.set(3.6, 0, .8); scene.add(rob);
-    const rbody = add(new T.LatheGeometry([[0, 0], [.2, .02], [.26, .2], [.24, .6], [.18, .82], [0, .86]].map(([a, b]) => new T.Vector2(a, b)), 32), std({ color: 0xf7f7f5, roughness: .2, metalness: .1 }), 0, .18, 0, rob);
-    rbody.castShadow = true;
-    const head = add(new T.SphereGeometry(.17, 24, 16), std({ color: 0xf7f7f5, roughness: .2 }), 0, 1.14, 0, rob);
-    const visor = add(new T.SphereGeometry(.172, 24, 8, -.9, 1.8, 1.3, .5), new T.MeshBasicMaterial({ color: new T.Color(0x9fe6ff).multiplyScalar(2.2), toneMapped: false }), 0, 1.14, 0, rob);
-    const tray = add(new T.CylinderGeometry(.2, .2, .02, 28), white, 0, .92, .28, rob);
-    add(new T.CylinderGeometry(.045, .038, .1, 20), std({ color: 0xfafafa, roughness: .15 }), 0, .98, .28, rob);
-    const glowR = add(new T.PlaneGeometry(.8, .8), glowM, 0, .01, 0, rob); glowR.rotation.x = -Math.PI / 2;
-    S1.robot = { g: rob, path: null };
-    S1.tick.push((t, dt) => {
-      const r = S1.robot; rob.position.y = .06 + Math.sin(t * 2) * .02;
-      if (r.path) {
-        r.path.k = Math.min(1, r.path.k + dt / r.path.ms * 1000);
-        const e = r.path.k < .5 ? 2 * r.path.k * r.path.k : 1 - Math.pow(-2 * r.path.k + 2, 2) / 2;
-        rob.position.x = r.path.from.x + (r.path.to.x - r.path.from.x) * e; rob.position.z = r.path.from.z + (r.path.to.z - r.path.from.z) * e;
-        rob.rotation.y = Math.atan2(r.path.face.x - rob.position.x, r.path.face.z - rob.position.z);
-        if (r.path.k >= 1) r.path = null;
-      }
-    });
-    // 🥚 入口的廣告標語（全息）
-    const ad = s1Holo(T, 2.2, .9, 900, (x, W, H) => {
-      s1Panel(x, W, H, H * .12);
-      x.fillStyle = '#f0fdff'; x.textAlign = 'center';
-      x.font = `600 ${H * .17}px ${S1_FONT}`; x.fillText('零過敏・零疾病・零離別', W / 2, H * .36);
-      x.font = `400 ${H * .1}px ${S1_FONT}`; x.fillText('給您永恆不變的陪伴', W / 2, H * .56);
-      x.font = `400 ${H * .075}px ${S1_FONT}`; x.fillStyle = 'rgba(230,250,255,.7)'; x.fillText('ZERO ALLERGIES · ZERO ILLNESS · ZERO GOODBYES', W / 2, H * .8);
-    }, 1.5);
-    ad.position.set(-.8, 2.5, 2.6); ad.lookAt(1.35, 1.9, 7.2); scene.add(ad);
-    S1.tick.push((t) => { ad.material.opacity = .82 + Math.sin(t * 1.3) * .12 + (Math.sin(t * 17) > .97 ? -.4 : 0); });
-  }
-
-  /* 我的桌上的熱飲（服務生送的，杯壁上投影著多巴胺指數） */
-  {
-    const cup = new T.Group(); cup.position.set(-4.2, .8, -4.52); scene.add(cup); cup.visible = false;
-    add(new T.CylinderGeometry(.06, .05, .11, 24), std({ color: 0xfbfbfb, roughness: .12 }), 0, .055, 0, cup).castShadow = true;
-    add(new T.CircleGeometry(.054, 24), std({ color: 0xc9a27a, roughness: .25 }), 0, .108, 0, cup).rotation.x = -Math.PI / 2;
-    const h = add(new T.TorusGeometry(.03, .008, 8, 16, Math.PI), std({ color: 0xfbfbfb, roughness: .12 }), .065, .06, 0, cup); h.rotation.z = -Math.PI / 2;
-    const tag = s1Holo(T, .16, .08, 256, (x, W, H) => { x.fillStyle = 'rgba(230,250,255,.95)'; x.textAlign = 'center'; x.font = `600 ${H * .36}px ${S1_FONT}`; x.fillText('62.5°C', W / 2, H * .42); x.font = `400 ${H * .22}px ${S1_FONT}`; x.fillText('DOPAMINE 89%', W / 2, H * .8); }, 1.6);
-    tag.position.set(0, .17, 0); tag.scale.setScalar(.8); cup.add(tag);
-    S1.tick.push(() => { tag.quaternion.copy(S1.camera.quaternion); });
-    S1.myCup = cup;
-    S1.anchors.park = new T.Vector3(-6.4, 2.0, -6.9);   // 窗外的公園
-    S1.anchors.cup = new T.Vector3(-4.2, .92, -4.52);
-  }
-
-  /* 藤蔓與盆栽 */
-  {
-    const leafShape = new T.Shape(); leafShape.moveTo(0, 0); leafShape.quadraticCurveTo(.03, .03, 0, .075); leafShape.quadraticCurveTo(-.03, .03, 0, 0);
-    const leafG = new T.ShapeGeometry(leafShape, 3);
-    const leafM = std({ color: 0x6f9a55, roughness: .7, side: T.DoubleSide });
-    const strands = [];
-    for (let i = 0; i < 36; i++) { const a = s1R() * Math.PI * 2; strands.push([7.2 + Math.cos(a) * 2.8, 3.5, -1.2 + Math.sin(a) * 2.8, s1rr(.6, 2.0)]); }
-    for (let i = 0; i < 40; i++) {
-      const a = s1rr(GLASS0 + .05, GLASS1 - .05), r = s1rr(6.6, 8.1), p = Math.asin(Math.min(.99, r / RS));
-      strands.push([Math.cos(a) * r, CY + RS * Math.cos(p) - .05, Math.sin(a) * r, s1rr(.8, 2.6)]);
-    }
-    const perStrand = 30, inst = new T.InstancedMesh(leafG, leafM, strands.length * perStrand);
-    const d = new T.Object3D(); let k = 0;
-    strands.forEach(([x, y, z, L]) => {
-      for (let j = 0; j < perStrand; j++) {
-        const f = j / perStrand;
-        d.position.set(x + Math.sin(f * 6 + x) * .05 + s1rr(-.04, .04), y - f * L, z + Math.cos(f * 5 + z) * .05 + s1rr(-.04, .04));
-        d.rotation.set(s1rr(-1.6, 1.6), s1R() * 6.3, s1rr(-.5, .5)); d.scale.setScalar(s1rr(.8, 1.5) * (1 - f * .35));
-        d.updateMatrix(); inst.setMatrixAt(k++, d.matrix);
-      }
-    });
-    inst.castShadow = true; scene.add(inst);
-    // 盆栽
-    const potM = std({ color: 0xf3f2ee, roughness: .4 });
-    const bigLeaf = new T.InstancedMesh(leafG, std({ color: 0x5b8a4a, roughness: .7, side: T.DoubleSide }), 7 * 160);
-    let q = 0;
-    [[-7.0, -3.0], [-2.0, -7.5], [4.2, -5.6], [4.3, 3.0], [-3.8, 6.4], [-6.9, .1], [5.6, -4.7]].forEach(([x, z]) => {
-      const pot = add(new T.CylinderGeometry(.28, .22, .5, 28), potM, x, .25, z); pot.castShadow = true;
-      for (let j = 0; j < 160; j++) {
-        const u = s1R() * Math.PI * 2, v = s1R(), rr = .15 + v * .45;
-        d.position.set(x + Math.cos(u) * rr, .55 + s1R() * .9 * (1 - v * .5), z + Math.sin(u) * rr);
-        d.rotation.set(s1rr(-1.2, .3), u + Math.PI / 2, s1rr(-.4, .4)); d.scale.setScalar(s1rr(2.2, 3.6));
-        d.updateMatrix(); bigLeaf.setMatrixAt(q++, d.matrix);
-      }
-    });
-    bigLeaf.castShadow = true; scene.add(bigLeaf);
-  }
-
-  /* 空氣中飄浮的淡藍色全息光塵 */
-  {
-    const N = 500, pos = new Float32Array(N * 3), seeds = [];
-    for (let i = 0; i < N; i++) { const a = s1R() * 6.3, r = Math.sqrt(s1R()) * 7.8; seeds.push([Math.cos(a) * r, s1rr(.2, 4.5), Math.sin(a) * r, s1R() * 6]); }
-    const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3));
-    const dot = s1Tex(T, 64, 64, (x, w, h) => { const gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.35, 'rgba(200,240,255,.5)'); gr.addColorStop(1, 'rgba(200,240,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, w, h); });
-    const pts = new T.Points(g, new T.PointsMaterial({ size: .035, map: dot, transparent: true, depthWrite: false, blending: T.AdditiveBlending, color: new T.Color(0xbfeaff).multiplyScalar(2.2), toneMapped: false, fog: false }));
-    scene.add(pts);
-    S1.tick.push((t) => {
-      for (let i = 0; i < N; i++) { const s = seeds[i]; pos[i * 3] = s[0] + Math.sin(t * .13 + s[3]) * .4; pos[i * 3 + 1] = s[1] + Math.sin(t * .21 + s[3] * 2) * .25; pos[i * 3 + 2] = s[2] + Math.cos(t * .11 + s[3]) * .4; }
-      g.attributes.position.needsUpdate = true;
-    });
-  }
-
-  /* 光線：穿過玻璃的柔和日光＋天空光 */
-  {
-    scene.add(new T.HemisphereLight(0xdde8ef, 0xb8b0a4, .55));
-    const sun = new T.DirectionalLight(0xfff1de, 1.9); sun.position.set(-9, 14, -10); sun.target.position.set(0, 0, 0);
-    sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0004; sun.shadow.normalBias = .02;
-    Object.assign(sun.shadow.camera, { left: -11, right: 11, top: 11, bottom: -11, near: 1, far: 45 }); sun.shadow.radius = 3;
-    scene.add(sun, sun.target);
-  }
-
-  /* 貓 */
-  {
-    // 麻糬：乳白色、半透明般的毛，身體裡流動著金色的數據微光
-    const mochi = s1Cat(T, { base: 0xf1efee, rim: 0xffffff, tip: 0xffffff, glow: 0xffb54a, glowAmt: 2.2, eyes: 'happy', eye: 0xffcf7a, fur: .016, dens: 150, nose: 0xf0b8b8 });
-    mochi.root.scale.setScalar(1.05);
-    mochi.setPose('loaf'); mochi.root.position.set(-5.5, 1.56 - .05, -4.9);   // 一開始窩在旁邊的跳台附近
-    scene.add(mochi.root); S1.mochi = mochi;
-    const collar = new T.Mesh(new T.TorusGeometry(.075, .008, 8, 32), new T.MeshStandardMaterial({ color: 0xe8f4f8, metalness: .6, roughness: .15, transparent: true, opacity: .8 }));
-    collar.rotation.x = Math.PI / 2 - .3; collar.position.set(0, -.07, -.01); mochi.head.add(collar);
-    const tagM = s1Holo(T, .07, .03, 128, (x, W, H) => { s1Panel(x, W, H, H * .3); x.fillStyle = '#fff'; x.font = `600 ${H * .55}px ${S1_FONT}`; x.textAlign = 'center'; x.fillText('Mochi', W / 2, H * .7); }, 1.8);
-    tagM.position.set(0, -.1, .07); tagM.rotation.x = -.3; mochi.head.add(tagM);
-    // 頭上的愛心、問號
-    const sprite = (draw) => { const sp = new T.Sprite(new T.SpriteMaterial({ map: s1Tex(T, 128, 128, draw), transparent: true, depthWrite: false, toneMapped: false })); sp.material.color.setScalar(2.2); sp.scale.setScalar(.1); sp.visible = false; scene.add(sp); return sp; };
-    S1.heart = sprite((x) => { x.strokeStyle = '#ffd9a0'; x.lineWidth = 9; x.beginPath(); x.moveTo(64, 104); x.bezierCurveTo(8, 64, 18, 14, 64, 40); x.bezierCurveTo(110, 14, 120, 64, 64, 104); x.stroke(); });
-    S1.quest = sprite((x) => { x.fillStyle = '#eafcff'; x.font = `700 100px ${S1_FONT}`; x.textAlign = 'center'; x.fillText('?', 64, 100); });
-    S1.anchors.mochi = () => mochi.head.getWorldPosition(new T.Vector3()).add(new T.Vector3(0, .08, 0));
-
-    // 黑貓｜邊緣數碼獸：碳粉般的霧面毛、左耳缺一角、背對客人坐著
-    const black = s1Cat(T, { base: 0x17181b, rim: 0x3a4250, tip: 0x5a6270, glow: 0x7f8fa0, glowAmt: .25, bands: 2, eyes: 'round', eye: 0xc9a050, eyeGlow: 1.6, fur: .018, dens: 110, notch: true, whisker: 0x777777, nose: 0x333333 });
-    black.setPose('sit'); black.root.position.set(-2.1, 0, -5.5); black.root.rotation.y = Math.PI * .92; black.sway = .4;
-    scene.add(black.root); S1.black = black;
-    S1.tick.push((t) => {   // 走路或轉頭時偶爾頓半拍，像在重新對齊座標
-      const j = Math.floor(t * 1.3) % 7 === 0 && (t % 1) < .12;
-      black.root.position.x = -2.1 + (j ? .015 : 0); black.head.rotation.y = Math.round(Math.sin(t * .4) * 4) / 10;
-    });
-    S1.anchors.black = () => black.head.getWorldPosition(new T.Vector3()).add(new T.Vector3(0, .1, 0));
-
-    // 橘貓｜幼體數碼獸：拼圖接縫般的淡黃光線、尾巴尖的小燈球，在懸浮桌之間跳來跳去
-    const orange = s1Cat(T, { base: 0xd98a4e, rim: 0xffc79a, tip: 0xf2b07a, glow: 0xfff0a0, glowAmt: 1.3, bands: 7, eyes: 'round', eye: 0x9fe6ff, eyeGlow: 2.2, fur: .01, dens: 170, lantern: true, nose: 0xe9a090 });
-    orange.root.scale.setScalar(.8); orange.setPose('stand'); scene.add(orange.root); S1.orange = orange;
-    const spot = new T.Mesh(new T.CircleGeometry(.08, 20), new T.MeshBasicMaterial({ color: new T.Color(0xbff0ff).multiplyScalar(2.5), transparent: true, opacity: .8, depthWrite: false, toneMapped: false }));
-    spot.rotation.x = -Math.PI / 2; scene.add(spot);
-    const hops = [S1.tables[1], S1.tables[2], S1.tables[3]];
-    S1.tick.push((t) => {
-      const cyc = 3.2, k = Math.floor(t / cyc) % hops.length, f = (t % cyc) / cyc;
-      const a = hops[k], b = hops[(k + 1) % hops.length];
-      const jump = T.MathUtils.smoothstep(f, .55, .85);
-      const wob = f < .55 ? Math.sin(t * 6) * .12 : 0;
-      const x = a.x + (b.x - a.x) * jump + wob, z = a.z + (b.z - a.z) * jump;
-      orange.root.position.set(x, .815 + Math.sin(jump * Math.PI) * .9, z);
-      orange.root.rotation.y = f < .55 ? t * 2 % 6.3 : Math.atan2(b.x - a.x, b.z - a.z);
-      orange.walk = f < .55 ? 1 : 0;
-      spot.position.set(f < .55 ? a.x + Math.sin(t * 6 + 1) * .3 : b.x, .8 + .022, f < .55 ? a.z + Math.cos(t * 5) * .3 : b.z);
-    });
-    S1.anchors.orange = () => orange.head.getWorldPosition(new T.Vector3()).add(new T.Vector3(0, .1, 0));
-
-    // 其他的數位貓：跳台上的、貓窩裡睡覺的
-    const ragdoll = s1Cat(T, { base: 0xf4f1ea, rim: 0xffffff, tip: 0xffffff, glow: 0x9fe0ff, glowAmt: .9, eyes: 'round', eye: 0x7fc8ff, eyeGlow: 2.4, fur: .018, dens: 140 });
-    ragdoll.setPose('sit'); const ra = s1Deg(236), rr = R - .45; ragdoll.root.position.set(Math.cos(ra) * rr, 2.275, Math.sin(ra) * rr); ragdoll.root.lookAt(0, 2.275, 0);
-    scene.add(ragdoll.root);
-    const tabby = s1Cat(T, { base: 0xb9b2a8, rim: 0xe8e4dc, tip: 0xd8d2c8, glow: 0xffd89a, glowAmt: .7, eyes: 'happy', eye: 0xffe0a0, fur: .014, dens: 140 });
-    tabby.setPose('loaf'); const ta = s1Deg(252); tabby.root.position.set(Math.cos(ta) * rr, 1.375, Math.sin(ta) * rr); tabby.root.lookAt(-1, 1.375, 2);
-    scene.add(tabby.root);
-    const sleeper = s1Cat(T, { base: 0xf6f3ee, rim: 0xffffff, tip: 0xffffff, glow: 0xffc870, glowAmt: .8, eyes: 'happy', eye: 0xffd590, fur: .016, dens: 150 });
-    sleeper.setPose('curl'); sleeper.root.position.set(-5.3, .08, 3.3); sleeper.root.rotation.y = 2.2; sleeper.breath = 1.1; sleeper.sway = .3;
-    scene.add(sleeper.root);
-    S1.cats = [mochi, black, orange, ragdoll, tabby, sleeper];
-  }
-
-  /* 桌子底下的舊毛線逗貓棒（過去的遺物） */
-  {
-    const g = new T.Group(); g.position.set(-4.98, .012, -4.62); g.rotation.y = .9; g.scale.setScalar(1.25); scene.add(g);
-    const wood = std({ color: 0x9c8a72, roughness: .9 });
-    const stick = add(new T.CylinderGeometry(.007, .008, .42, 8), wood, 0, .008, 0, g); stick.rotation.z = Math.PI / 2;
-    const str = new T.CatmullRomCurve3([new T.Vector3(.21, .008, 0), new T.Vector3(.27, .004, .04), new T.Vector3(.31, .003, .02), new T.Vector3(.36, .004, .07)]);
-    add(new T.TubeGeometry(str, 20, .0018, 4), std({ color: 0xbdb3a3, roughness: 1 }), 0, 0, 0, g);
-    // 起毛球的毛線球（褪色的紅）
-    const yarnTex = s1Tex(T, 256, 128, (x, w, h) => {
-      x.fillStyle = '#a0685f'; x.fillRect(0, 0, w, h);
-      for (let i = 0; i < 180; i++) { x.strokeStyle = `rgba(${s1R() < .5 ? '70,40,36' : '205,170,160'},${s1rr(.2, .6)})`; x.lineWidth = s1rr(1, 3); x.beginPath(); const y = s1R() * h; x.moveTo(0, y); x.bezierCurveTo(w * .3, y + s1rr(-30, 30), w * .6, y + s1rr(-30, 30), w, y + s1rr(-20, 20)); x.stroke(); }
-      s1Noise(x, w, h, 30);
-    });
-    const ballG = new T.SphereGeometry(.042, 24, 16), bp = ballG.attributes.position;
-    for (let i = 0; i < bp.count; i++) { const v = new T.Vector3().fromBufferAttribute(bp, i); v.multiplyScalar(1 + (s1R() - .5) * .12); bp.setXYZ(i, v.x, v.y, v.z); }
-    ballG.computeVertexNormals();
-    const ball = add(ballG, std({ map: yarnTex, roughness: 1 }), .37, .04, .08, g); ball.castShadow = true;
-    // 毛球、散開的線頭、勾著的白色細毛
-    const fuzz = []; for (let i = 0; i < 140; i++) { const v = new T.Vector3(s1R() - .5, s1R() - .5, s1R() - .5).normalize(); fuzz.push(.37 + v.x * .042, .04 + v.y * .042, .08 + v.z * .042, .37 + v.x * .055, .04 + v.y * .055, .08 + v.z * .055); }
-    for (let i = 0; i < 7; i++) { const a = s1R() * 6, b = s1R() * 3; const x0 = .37 + Math.cos(a) * .04, z0 = .08 + Math.sin(a) * .04; fuzz.push(x0, .06, z0, x0 + Math.cos(a + b) * .06, .03 + s1R() * .04, z0 + Math.sin(a + b) * .06); }
-    const fg = new T.BufferGeometry(); fg.setAttribute('position', new T.Float32BufferAttribute(fuzz, 3));
-    g.add(new T.LineSegments(fg, new T.LineBasicMaterial({ color: 0xe8dcd0, transparent: true, opacity: .7 })));
-    // 只剩一顆的小鈴鐺（另一個扣環是空的）
-    const brassOld = std({ color: 0x9a8150, metalness: .7, roughness: .55 });
-    add(new T.SphereGeometry(.011, 12, 10), brassOld, .33, .012, .04, g);
-    add(new T.TorusGeometry(.006, .0015, 6, 12), brassOld, .31, .01, .02, g).rotation.x = Math.PI / 2;
-    // 在白得發亮的地板上格格不入的微弱暖光
-    const glint = new T.Sprite(new T.SpriteMaterial({ map: s1Tex(T, 64, 64, (x) => { const gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,220,170,1)'); gr.addColorStop(1, 'rgba(255,200,140,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); }), transparent: true, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false }));
-    glint.position.set(.36, .06, .07); glint.scale.setScalar(.12); glint.material.opacity = 0; g.add(glint);
-    g.traverse((m) => { if (m.isMesh) m.castShadow = true; });
-    S1.relic = { g, glint, on: false };
-    S1.tick.push((t) => { glint.material.opacity = S1.relic.on ? .35 + Math.max(0, Math.sin(t * 2.4)) * .6 : 0; glint.material.color.setScalar(2); });
-    S1.anchors.relic = () => g.localToWorld(new T.Vector3(.3, .05, .05));
-    // 之後拿在手上、給麻糬叼的那一根（複製一份）
-    S1.wandCopy = () => { const c = g.clone(true); c.children.forEach((ch) => { if (ch.isSprite) ch.visible = false; }); c.position.set(0, 0, 0); c.rotation.set(0, 0, 0); return c; };
-  }
-
-  /* 第一人稱的手（灰色毛衣袖子，跟家裡一樣） */
-  {
-    const knit = s1Tex(T, 256, 256, (x, w, h) => { x.fillStyle = '#6a6c6e'; x.fillRect(0, 0, w, h); for (let X = 0; X < w; X += 4) { x.fillStyle = `rgba(0,0,0,${s1rr(.05, .14)})`; x.fillRect(X, 0, 1.5, h); } s1Noise(x, w, h, 22); }, { repeat: [3, 3] });
-    const sweater = std({ map: knit, roughness: 1 }), skin = std({ color: 0xd9a88e, roughness: .6 });
-    const hand = new T.Group();
-    const sleeve = add(new T.CylinderGeometry(.055, .06, .5, 20), sweater, 0, 0, -.3, hand); sleeve.rotation.x = Math.PI / 2;
-    const cuff = add(new T.TorusGeometry(.052, .014, 8, 20), sweater, 0, 0, -.06, hand);
-    const palm = add(new T.SphereGeometry(1, 20, 14), skin, 0, 0, .04, hand); palm.scale.set(.042, .02, .055);
-    [-.026, -.009, .009, .026].forEach((x, i) => {
-      const len = [.04, .05, .048, .036][i];
-      const f = add(new T.CapsuleGeometry(.009, len, 4, 10), skin, x, -.004, .1 + len / 2, hand); f.rotation.x = Math.PI / 2 + .25;
-    });
-    const th = add(new T.CapsuleGeometry(.01, .035, 4, 10), skin, -.045, -.004, .06, hand); th.rotation.set(Math.PI / 2, 0, .7);
-    hand.visible = false; scene.add(hand);
-    S1.hand = { g: hand, k: 0, target: 0, holding: null };
-    const rest = new T.Vector3(), aim = new T.Vector3(), tmp = new T.Vector3();
-    S1.tick.push((t, dt) => {
-      const h = S1.hand; h.k += (h.target - h.k) * Math.min(1, dt * 2.2);
-      hand.visible = h.k > .02 || !!h.holding;
-      const cam = S1.camera;
-      rest.set(.32, -.42, -.35).applyMatrix4(cam.matrixWorld);
-      if (h.holding) {   // 手裡握著逗貓棒，放在畫面右下角
-        aim.set(.2, -.27, -.45).applyMatrix4(cam.matrixWorld);
-        hand.position.copy(aim); tmp.set(.05, -.2, -1.2).applyMatrix4(cam.matrixWorld); hand.lookAt(tmp);
-        return;
-      }
-      if (h.aimAt) aim.copy(typeof h.aimAt === 'function' ? h.aimAt() : h.aimAt); else aim.copy(rest);
-      hand.position.lerpVectors(rest, tmp.copy(aim).lerp(cam.position, .12), h.k);
-      hand.position.y += Math.sin(t * 5) * .006 * h.k;
-      hand.lookAt(aim);
-    });
-  }
-}
 
 /* =====================================================================
    回憶影片的場景：小時候的客廳、真正會掉毛的白貓「小白」
@@ -1206,7 +536,7 @@ function s1BuildMemory(T) {
     tongue.visible = false; cat.setEyes('round');
     if (n === 0) { sunPatch.visible = true; hemi.intensity = 1.6; hemi.color.set(0xfff0dc); sun.intensity = 3.2; sun.color.set(0xffd7a0); sun.position.set(-6, 3.2, -1); lamp.intensity = 0; winM.color.set(0xfff0d0).multiplyScalar(3); cat.setPose('stand'); cat.breath = 1.6; cat.mats.all.forEach((m) => (m.uniforms.uLit.value = 1)); }
     if (n === 1) { sunPatch.visible = false; hemi.intensity = .6; hemi.color.set(0x8aa0c0); sun.intensity = 0; lamp.intensity = 4; lamp.distance = 6; winM.color.set(0x1a2438); cat.setPose('loaf'); cat.breath = .7; cat.mats.all.forEach((m) => (m.uniforms.uLit.value = .42)); cat.setEyes('happy'); }
-    if (n === 2) { sunPatch.visible = true; hemi.intensity = .25; hemi.color.set(0xffc890); sun.intensity = 6; sun.color.set(0xffc078); sun.position.set(-6, 1.2, -.4); lamp.intensity = 0; winM.color.set(0xfff2dc).multiplyScalar(5); cat.setPose('curl'); cat.breath = 1.0; cat.mats.all.forEach((m) => (m.uniforms.uLit.value = .06)); }
+    if (n === 2) { sunPatch.visible = true; hemi.intensity = .25; hemi.color.set(0xffc890); sun.intensity = 6; sun.color.set(0xffc078); sun.position.set(-6, 1.2, -.4); lamp.intensity = 0; winM.color.set(0xfff8ee).multiplyScalar(3.2); cat.setPose('curl'); cat.breath = 1.0; cat.mats.all.forEach((m) => (m.uniforms.uLit.value = .06)); }
   }
   // t：這個鏡頭開始後經過的秒數
   function update(n, t, dt) {
@@ -1246,118 +576,69 @@ function s1BuildMemory(T) {
   return { scene, camera, update };
 }
 
+
+
 /* =====================================================================
-   每一格
+   回憶影片用的 3D：只有播放時才建立，播完就關掉
    ===================================================================== */
+async function s1MemMount() {
+  if (S1.renderer) return true;
+  let T;
+  try { T = S1.T || (S1.T = await import(S1_THREE)); } catch (e) { console.warn('three.js 載入失敗', e); return false; }
+  const host = document.querySelector('#s1 .s1-gl');
+  const renderer = new T.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
+  host.appendChild(renderer.domElement);
+  S1.renderer = renderer;
+  S1.mem = s1BuildMemory(T);
+  S1.post = s1Post(T, renderer);
+  S1.ro = new ResizeObserver(() => s1Resize()); S1.ro.observe(host);
+  s1Resize();
+  S1.running = true; S1.last = performance.now();
+  S1.raf = requestAnimationFrame(s1Frame);
+  return true;
+}
+function s1Resize() {
+  const host = document.querySelector('#s1 .s1-gl'); if (!host || !S1.renderer) return;
+  const w = host.clientWidth || 16, h = host.clientHeight || 9;
+  S1.renderer.setSize(w, h, false);
+  S1.mem.camera.aspect = w / h; S1.mem.camera.updateProjectionMatrix();
+  S1.post.setSize(w, h, S1.renderer.getPixelRatio());
+}
+function s1MemUnmount() {
+  if (!S1.renderer) return;
+  S1.running = false; cancelAnimationFrame(S1.raf);
+  if (S1.ro) S1.ro.disconnect();
+  S1.mem.scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
+  S1.renderer.dispose(); try { S1.renderer.forceContextLoss(); } catch {}
+  S1.renderer.domElement.remove();
+  S1.renderer = null;
+}
 function s1Frame(now) {
   if (!S1.running) return;
   S1.raf = requestAnimationFrame(s1Frame);
   const dt = Math.max(0, Math.min((now - S1.last) / 1000, .05)); S1.last = now; S1.t += dt;
-  const t = S1.t, T = S1.T, c = S1.cam, cam = S1.camera;
-  const fin = S1.post.final.uniforms; fin.time.value = t;
-
-  if (S1.mode === 'mem') {
-    const m = S1.memState;
-    m.t += dt;
-    if (S1.memFreeze != null) { m.t = S1.memFreeze; m.fadeIn = 1; }
-    let n = 0, lt = m.t;
-    for (let i = 0; i < m.shots.length; i++) { if (lt < m.shots[i] || i === m.shots.length - 1) { n = i; break; } lt -= m.shots[i]; }
-    S1.mem.update(n, lt, dt);
-    const edge = Math.min(lt, m.shots[n] - lt);
-    fin.fade.value = Math.min(1, Math.max(0, edge / .45)) * (m.t > m.total - .3 ? Math.max(0, (m.total + .9 - m.t) / 1.2) : 1) * m.fadeIn;
-    m.fadeIn = Math.min(1, m.fadeIn + dt * 1.5);
-    fin.glitch.value = Math.max(0, 1 - m.t * 1.6) + (edge < .25 ? .6 : 0);
-    fin.dv.value = 1; fin.expo.value = n === 2 ? 1.25 : 1.05;
-    S1.post.render(S1.mem.scene, S1.mem.camera);
-    return;
-  }
-  fin.dv.value = 0; fin.glitch.value = 0; fin.expo.value = 1.12;
-  if (S1.fadeK != null) { S1.fadeK = Math.min(1, S1.fadeK + dt * .8); fin.fade.value = S1.fadeK; if (S1.fadeK >= 1) S1.fadeK = null; }
-
-  // 鏡頭（先算鏡頭，手和熱點才會跟上同一格）
-  if (c.anim) {
-    const a = c.anim, k = Math.min(1, (performance.now() - a.t0) / a.ms), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
-    if (a.curve) a.curve.getPoint(e, c.pos); else c.pos.lerpVectors(a.from, a.to, e);
-    c.yaw = c.ty = a.fy + a.dy * e; c.pitch = c.tp = a.fp + (a.tp - a.fp) * e;
-    if (a.walk) c.pos.y += Math.sin(e * a.ms / 1000 * 9) * .018 * Math.sin(e * Math.PI);
-    if (k >= 1) { c.anim = null; a.done(); }
-  } else {
-    c.yaw += (c.ty - c.yaw) * Math.min(1, dt * 6); c.pitch += (c.tp - c.pitch) * Math.min(1, dt * 6);
-  }
-  cam.position.copy(c.pos); cam.position.y += Math.sin(t * 1.2) * .006 * c.bob;
-  cam.rotation.set(c.pitch + Math.sin(t * 1.2 + .5) * .003 * c.bob, c.yaw, 0);
-  cam.updateMatrixWorld();
-
-  S1.parkU.t.value = t;
-  S1.cats.forEach((k) => k.update(t, dt));
-  S1.tick.forEach((f) => f(t, dt));
-  if (S1.mochiAnim) S1.mochiAnim(t, dt);
-
-  // 熱點跟著 3D 位置走
-  const v = new T.Vector3();
-  document.querySelectorAll('#s1 .s1-hs').forEach((h) => {
-    const a = S1.anchors[h.dataset.anchor]; if (!a) return;
-    v.copy(typeof a === 'function' ? a() : a).project(cam);
-    const ok = v.z < 1 && Math.abs(v.x) < .94 && Math.abs(v.y) < .9;
-    h.classList.toggle('s1-off', !ok);
-    if (ok) { h.style.left = ((v.x * .5 + .5) * 100).toFixed(2) + '%'; h.style.top = ((-v.y * .5 + .5) * 100).toFixed(2) + '%'; }
-  });
-  // 愛心、問號跟著麻糬的頭
-  const hp = S1.anchors.mochi();
-  S1.heart.position.copy(hp).add(v.set(0, .1 + Math.sin(t * 2) * .015, 0));
-  S1.quest.position.copy(hp).add(v.set(.06, .12 + Math.sin(t * 2.4) * .01, 0));
-
-  S1.post.render(S1.scene, cam);
+  const fin = S1.post.final.uniforms; fin.time.value = S1.t;
+  const m = S1.memState; if (S1.mode !== 'mem' || !m) return;
+  m.t += dt;
+  if (S1.memFreeze != null) { m.t = S1.memFreeze; m.fadeIn = 1; }
+  let n = 0, lt = m.t;
+  for (let i = 0; i < m.shots.length; i++) { if (lt < m.shots[i] || i === m.shots.length - 1) { n = i; break; } lt -= m.shots[i]; }
+  S1.mem.update(n, lt, dt);
+  const edge = Math.min(lt, m.shots[n] - lt);
+  fin.fade.value = Math.min(1, Math.max(0, edge / .45)) * (m.t > m.total - .3 ? Math.max(0, (m.total + .9 - m.t) / 1.2) : 1) * m.fadeIn;
+  m.fadeIn = Math.min(1, m.fadeIn + dt * 1.5);
+  fin.glitch.value = Math.max(0, 1 - m.t * 1.6) + (edge < .25 ? .6 : 0);
+  fin.dv.value = 1; fin.expo.value = n === 2 ? 1.25 : 1.05;
+  S1.post.render(S1.mem.scene, S1.mem.camera);
 }
-
-/* ---------- 鏡頭動作 ---------- */
-const S1_SHOTS = {
-  door:  { pos: [1.35, 1.62, 7.1], look: [-.9, 1.35, -3.5] },
-  seat:  { pos: [-3.78, 1.2, -3.58], look: [-4.75, .82, -4.6] },
-  under: { pos: [-4.15, .78, -3.95], look: [-4.78, .02, -4.72] },
-  back:  { pos: [-6.5, 1.6, -1.05], look: [-8.6, 1.3, -1.55] },
-  path:  { pos: [-10.3, 1.6, -1.75], look: [-16, 1.3, -2.6] },
-  out:   { pos: [-10.6, 1.0, -1.7], look: [-9.5, .1, -1.55] },
-};
-function s1LookAngles(pos, look) {
-  const d = new S1.T.Vector3(...look).sub(new S1.T.Vector3(...pos));
-  return { yaw: Math.atan2(-d.x, -d.z), pitch: Math.atan2(d.y, Math.hypot(d.x, d.z)) };
-}
-function s1Shot(name) {
-  const s = S1_SHOTS[name], a = s1LookAngles(s.pos, s.look), c = S1.cam;
-  c.pos.set(...s.pos); c.yaw = c.ty = c.base = a.yaw; c.pitch = c.tp = a.pitch; c.anim = null;
-}
-function s1Move(name, ms, opts) {
-  opts = opts || {};
-  const s = S1_SHOTS[name], a = s1LookAngles(s.pos, s.look), c = S1.cam, T = S1.T;
-  c.free = false;
-  let dy = a.yaw - c.yaw; while (dy > Math.PI) dy -= Math.PI * 2; while (dy < -Math.PI) dy += Math.PI * 2;
-  const to = new T.Vector3(...s.pos);
-  const curve = opts.via ? new T.CatmullRomCurve3([c.pos.clone(), ...opts.via.map((p) => new T.Vector3(...p)), to]) : null;
-  return new Promise((done) => {
-    c.anim = { from: c.pos.clone(), to, curve, fy: c.yaw, dy, fp: c.pitch, tp: a.pitch, t0: performance.now(), ms, walk: opts.walk, done: () => { c.base = a.yaw; done(); } };
-  });
-}
-function s1Tween(ms, fn) {
-  return new Promise((done) => { const t0 = performance.now(); const step = () => { const k = Math.min(1, (performance.now() - t0) / ms); fn(k); if (k < 1 && S1.running) requestAnimationFrame(step); else done(); }; step(); });
-}
-
-/* ---------- 麻糬的動作 ---------- */
-function s1MochiJump() {
-  const m = S1.mochi, T = S1.T;
-  const from = m.root.position.clone(), to = new T.Vector3(-4.62, .815, -4.5);
-  m.setPose('stand');
-  m.root.lookAt(to.x, m.root.position.y, to.z);
-  return s1Tween(1100, (k) => {
-    const e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
-    m.root.position.lerpVectors(from, to, e); m.root.position.y += Math.sin(e * Math.PI) * .45;
-    if (k >= 1) { m.setPose('loaf'); m.root.lookAt(S1.cam.pos.x, m.root.position.y, S1.cam.pos.z); }
-  });
-}
-function s1MochiRub(on) {   // 用臉頰蹭手背
-  const m = S1.mochi;
-  S1.mochiAnim = on ? (t) => { m.head.rotation.z = Math.sin(t * 3) * .25; m.head.rotation.y = Math.sin(t * 1.5) * .2; m.head.position.y = m.headBase.y + Math.sin(t * 3) * .01; } : null;
-  if (!on) { m.head.rotation.copy(m.headRot); m.head.position.copy(m.headBase); }
+async function s1PlayMemory() {
+  const gl = document.querySelector('#s1 .s1-gl'); gl.classList.add('on');
+  const ok = await s1MemMount();
+  if (ok) await s1Memory();
+  s1MemUnmount(); gl.classList.remove('on');
+  return ok;
 }
 
 /* ---------- 回憶影片（約 17 秒） ---------- */
@@ -1405,20 +686,7 @@ async function s1Memory() {
   document.getElementById('stage').classList.remove('s1-mem');
 }
 
-/* ---------- 遺物照片：直接拍一張 3D 場景裡的逗貓棒 ---------- */
-function s1RelicShot() {
-  const T = S1.T, cam = S1.camera, r = S1.relic;
-  const old = { p: cam.position.clone(), r: cam.rotation.clone() };
-  const c = r.g.localToWorld(new T.Vector3(.2, .02, .04));
-  cam.position.copy(c).add(new T.Vector3(.18, .32, .3)); cam.lookAt(c); cam.updateMatrixWorld();
-  r.on = false; S1.hand.g.visible = false;
-  document.querySelectorAll('#s1 .s1-hs').forEach((h) => h.classList.add('s1-off'));
-  S1.post.render(S1.scene, cam);
-  let url = '';
-  try { url = S1.renderer.domElement.toDataURL('image/jpeg', .86); } catch {}
-  cam.position.copy(old.p); cam.rotation.copy(old.r);
-  return url;
-}
+
 
 /* =====================================================================
    劇情
@@ -1427,37 +695,22 @@ Game.scene('s1', {
   title: '數位寵物咖啡廳',
   en: 'PURR-FECT CLOUD · DIGIENT CAFÉ',
   color: '#9fd8e6',
-  tip: '拖曳畫面可以轉頭；暖色的圓點代表「過去的遺物」。',
+  tip: '移動滑鼠環顧，點白色圓點查看；暖色的圓點代表「過去的遺物」。',
   objective: '',
 
   async enter(g) {
-    const sec = document.getElementById('s1');
     S1.lang = (window.GAME_SETTINGS && window.GAME_SETTINGS.lang) || g.flags.lang || 'zh';
-    s1Labels(); s1Fx(false);
-    sec.classList.remove('s1-ready');
-    const ok = await s1Mount();
-    if (!ok) { s1Fx(true); g.toast(s1T('3D 場景載入失敗，改用簡易模式', '3D scene failed to load — simple mode'), 4000); }
-    S1.ok = ok;
-    S1.stage = 0;
-    if (ok) {
-      // 重新進場時把東西放回原位
-      S1.relic.g.visible = true; S1.relic.on = false; S1.hand.holding = null; S1.hand.target = 0; S1.myCup.visible = false;
-      if (S1.hand.wand) { S1.hand.wand.removeFromParent(); S1.hand.wand = null; }
-      S1.door.target = 0; S1.door.warnOn = false; S1.parkU.eerie.value = 0;
-      S1.mochi.setPose('loaf'); S1.mochi.setEyes('happy'); S1.mochi.root.position.set(-5.5, 1.51, -4.9); S1.mochi.root.rotation.set(0, .6, 0);
-      S1.heart.visible = S1.quest.visible = false;
-      S1.robot.g.position.set(3.6, 0, .8);
-      s1Shot('door'); S1.cam.free = false; S1.cam.bob = 1;
-      S1.post.final.uniforms.fade.value = 1;
-      await g.wait(120); sec.classList.add('s1-ready');
-    } else sec.classList.add('s1-ready');
-
-    if (S1_SHOT && ok) return s1Preview(g, S1_SHOT);
+    s1Labels();
+    S1.sat = false;
+    if (S1_SHOT === 'mem') {   // ?s1shot=mem&s1t=秒數 → 停在回憶影片的某一秒（截圖用）
+      const ft = parseFloat((location.search.match(/[?&]s1t=([\d.]+)/) || [])[1]);
+      if (!isNaN(ft)) S1.memFreeze = ft;
+      return s1PlayMemory();
+    }
 
     /* ---- Click 1：推開玻璃門，初見未來咖啡廳 ---- */
     s1Tone([1318, 1760], 1.4, .06);   // 門邊感應器輕柔的提示音
     g.objective(s1T('在咖啡廳裡逛逛', 'Look around the café'));
-    if (ok) S1.robot.path = { from: S1.robot.g.position.clone(), to: { x: 1.15, z: 5.75 }, face: { x: 1.35, z: 7.1 }, k: 0, ms: 3200 };
     await g.wait(900);
     await g.say(S1.lang === 'en' ? [
       "The air doesn't smell of cat hair or coffee grounds at all — only a faint trace of ozone and vanilla essence.",
@@ -1468,63 +721,89 @@ Game.scene('s1', {
       '牆上的廣告標語閃爍著：「零過敏、零疾病、零離別——給您永恆不變的陪伴。」',
       '這就是未來的貓咪咖啡廳嗎？乾淨得……簡直像一間高級無菌實驗室。',
     ]);
-    await g.choose([{ label: s1T('走到靠窗的座位坐下', 'Take a seat by the window') }]);
-
-    /* ---- Click 2：與數位貓咪麻糬互動 ---- */
-    if (ok) {
-      S1.robot.path = { from: S1.robot.g.position.clone(), to: { x: -3.3, z: -3.1 }, face: { x: -4.6, z: -4.5 }, k: 0, ms: 4200 };
-      await s1Move('seat', 4200, { walk: true, via: [[-.6, 1.6, 2.4], [-2.6, 1.45, -1.9]] });
-      S1.myCup.visible = true;
-      S1.robot.path = { from: S1.robot.g.position.clone(), to: { x: 3.6, z: .8 }, face: { x: 6, z: 0 }, k: 0, ms: 5000 };
-      await s1MochiJump();
-      S1.hand.aimAt = () => S1.mochi.head.getWorldPosition(new S1.T.Vector3()).add(new S1.T.Vector3(.05, .02, .06));
-      S1.hand.target = 1; s1MochiRub(true); S1.heart.visible = true; s1Purr(true);
-    }
-    await g.say(S1.lang === 'en' ? [
-      'System::Hello, I am Mochi, Emotional Companion Digient No. 7. Based on your heart rate, Healing Purr Mode has been activated.',
-      "Me::So soft, so warm... it's exactly as warm as a real cat, and it never puts its claws out.",
-    ] : [
-      '系統提示音::您好，我是 7 號情感陪伴型數碼獸（Digient）麻糬。根據您的心率檢測，已為您啟動「療癒呼嚕模式」。',
-      '我::好軟、好溫暖……它的體溫竟然跟真貓一模一樣，而且完全不會伸爪子抓人。',
-    ]);
-    if (ok) { S1.hand.target = 0; s1MochiRub(false); S1.heart.visible = false; S1.relic.on = true; S1.cam.free = true; S1.cam.range = 2.7; }
-    g.unlock('seat'); g.unlock('under');
-    g.objective(s1T('看看店裡的貓；桌子底下好像有什麼在發光', 'Look at the cats — something glints under the table'));
+    g.unlock('seat');
+    g.objective(s1T('走到靠窗的座位坐下', 'Take a seat by the window'));
   },
 
   leave() {
-    s1Unmount(); s1Fx(true);
+    s1MemUnmount(); s1Purr(false);
     document.getElementById('stage').classList.remove('s1-nomem', 's1-mem');
   },
 
   actions: {
+    /* ---- Click 2：與數位貓咪麻糬互動 ---- */
+    async seat(g) {
+      if (!S1.sat) {
+        S1.sat = true; g.relock('seat');
+        await g.view('mochi', { ms: 1200 });
+        s1Purr(true);
+        await g.say(S1.lang === 'en' ? [
+          'A milky-white digital kitten hops lightly onto the table and rubs its warm cheek against the back of your hand.',
+          'System::Hello, I am Mochi, Emotional Companion Digient No. 7. Based on your heart rate, Healing Purr Mode has been activated.',
+          "Me::So soft, so warm... it's exactly as warm as a real cat, and it never puts its claws out.",
+        ] : [
+          '一隻乳白色的數位小貓輕盈地跳上桌面，用溫暖的臉頰蹭了蹭我的手背。',
+          '系統提示音::您好，我是 7 號情感陪伴型數碼獸（Digient）麻糬。根據您的心率檢測，已為您啟動「療癒呼嚕模式」。',
+          '我::好軟、好溫暖……它的體溫竟然跟真貓一模一樣，而且完全不會伸爪子抓人。',
+        ]);
+        s1Purr(false);
+        g.unlock('free'); g.unlock('under'); g.unlock('stand');
+        g.objective(s1T('看看店裡的貓；桌子底下好像有什麼在發光', 'Look at the cats — something glints under the table'));
+        return;
+      }
+      await g.view('mochi', { ms: 900 });
+    },
+    async stand(g) { await g.view('main', { ms: 900 }); g.unlock('seat'); },
+    async turn(g) { await g.view('back', { ms: 900 }); },
+    async turnBack(g) { await g.view('main', { ms: 900 }); },
+
     // ✏️ 下面這幾個是可自由點的彩蛋（企劃：背景彩蛋貓），台詞是補寫的
     async mochi(g) {
-      if (S1.ok) { S1.heart.visible = true; s1MochiRub(true); s1Purr(true); }
+      s1Purr(true);
       await g.say(S1.lang === 'en'
         ? ['Mochi narrows its eyes and purrs, steady as a metronome.', 'System::Purr frequency 25 Hz — calibrated to reduce human anxiety.']
         : ['麻糬瞇起眼睛，發出規律得像節拍器一樣的呼嚕聲。', '系統提示音::呼嚕頻率 25 Hz，已調校為最能舒緩人類焦慮的頻率。']);
-      if (S1.ok) { S1.heart.visible = false; s1MochiRub(false); }
+      s1Purr(false);
     },
     async black(g) {
       await g.say(S1.lang === 'en'
-        ? ['A black cat sits with its back to every customer. The tips of its fur blur like smudged printer toner.', 'A pixel-sized chunk is missing from its left ear. It ignores the glowing snacks and keeps pawing at the shadow of a table leg.']
-        : ['一隻黑貓背對著所有客人坐著，毛尖像印表機碳粉一樣暈開。', '它的左耳缺了一小塊像素。發光的合成零食它碰都不碰，只是一直撥弄桌腳的影子。']);
+        ? ['A black cat sits on the far table. The tips of its fur blur like smudged printer toner.', 'A pixel-sized chunk is missing from its left ear. It ignores the glowing snacks and keeps pawing at the shadow of a table leg.']
+        : ['遠處桌上坐著一隻黑貓，毛尖像印表機碳粉一樣暈開。', '它的左耳缺了一小塊像素。發光的合成零食它碰都不碰，只是一直撥弄桌腳的影子。']);
     },
     async orange(g) {
       await g.say(S1.lang === 'en'
-        ? ['An orange kitten leaps from one floating table to the next, chasing a dot of holographic light.', 'The little lantern on the tip of its tail keeps changing color.']
-        : ['橘色的小貓在懸浮桌之間跳來跳去，追著一顆全息光斑。', '尾巴尖的小燈球，一下變粉紅、一下變黃。']);
+        ? ['An orange kitten crouches by the bar, tail high, ready to pounce on a dot of holographic light.', 'Any second now it will drag two or three other cats into a chase.']
+        : ['橘色的小貓趴在吧檯邊，尾巴翹得高高的，準備撲向一顆全息光斑。', '再過幾秒，它大概就會把兩三隻貓一起捲進追逐戰裡。']);
+    },
+    async sleeper(g) {
+      await g.say(S1.lang === 'en'
+        ? ['A white cat sleeps curled up on a cushion. Its breathing rises and falls in a perfectly even rhythm.']
+        : ['一隻白貓蜷在軟墊上睡覺，呼吸的起伏整齊得像節拍器。']);
+    },
+    async ragdoll(g) {
+      await g.say(S1.lang === 'en'
+        ? ['A ragdoll cat lies on the table, staring straight at you. It never blinks.']
+        : ['一隻布偶貓趴在桌上，直直地盯著我看，一次也沒有眨眼。']);
+    },
+    async calico(g) {
+      await g.say(S1.lang === 'en'
+        ? ['A calico sleeps on its cushion. Not a single hair has fallen around it.']
+        : ['三花貓在軟墊上睡得很熟，周圍連一根掉下來的毛都沒有。']);
+    },
+    async shelf(g) {
+      await g.say(S1.lang === 'en'
+        ? ['A tabby sits on a floating shelf by the glass, looking out at the park as if it were a screensaver.']
+        : ['虎斑貓坐在玻璃邊的懸浮跳台上，看著窗外的公園，像在看一張螢幕保護程式。']);
     },
     async park(g) {
       await g.say(S1.lang === 'en'
-        ? ['Beyond the glass lies a green water park glowing with artificial cold light.', 'It\'s a little too green to be real.']
+        ? ['Beyond the glass lies a green water park glowing with artificial light.', "It's a little too green to be real."]
         : ['落地玻璃外，是一片發著人工冷光的綠色水景公園。', '綠得有點不太真實。']);
     },
     async cup(g) {
       await g.say(S1.lang === 'en'
-        ? ['The robot waiter brought it. No bill, no payment.', 'A projection on the cup: 62.5°C. Today\'s dopamine index: 89%.']
-        : ['機器人服務生送來的熱飲，不用結帳。', '杯壁上投影著：62.5°C，今日多巴胺指數 89%。']);
+        ? ['The robot waiter glided over with it. No bill, no payment.', "A projection on the cup: 62.5°C. Today's dopamine index: 89%."]
+        : ['機器人服務生滑過來送的熱飲，不用結帳。', '杯壁上投影著：62.5°C，今日多巴胺指數 89%。']);
     },
     async menu(g) {
       // 🥚 The Lifecycle of Software Objects：Blue Gamma 的口號
@@ -1540,86 +819,64 @@ Game.scene('s1', {
     async sign(g) {
       // 🥚 The Lifecycle of Software Objects：回溯（rollback）
       await g.say(S1.lang === 'en'
-        ? ['A small notice on the bar: "All pets are automatically rolled back to their optimal state every night at 03:00."']
-        : ['吧檯上的小告示：「本店寵物每晚 03:00 自動回溯至最佳狀態。」']);
-    },
-    async jax(g) {
-      // 🥚 The Lifecycle of Software Objects：Jax
-      await g.say(S1.lang === 'en'
-        ? ['A little copper robot sits at the end of the bar. Its name tag reads JAX.', "It doesn't seem to be one of the café's cats."]
-        : ['吧檯角落坐著一隻銅色的小機器人，名牌上寫著 JAX。', '它好像不是店裡的貓。']);
+        ? ['Under the paw logo on the bar, a line of small print: "All pets are automatically rolled back to their optimal state every night at 03:00."']
+        : ['吧檯的貓掌標誌下面有一行小字：「本店寵物每晚 03:00 自動回溯至最佳狀態。」']);
     },
 
     /* ---- Click 3：發現「過去遺物」——破舊的毛線逗貓棒 ---- */
     async under(g) {
       if (g.hasStamp(1)) return;
-      g.relock('seat'); g.relock('under');
-      if (S1.ok) await s1Move('under', 1600);
+      g.relock('under'); g.relock('stand'); g.relock('free');
+      await g.look(50, 100, 1400);
       await g.say(S1.lang === 'en'
         ? ["In a place where even dust gets sucked away automatically, how could something this worn-out be here? There are even a few slightly curly white hairs caught on it..."]
         : ['在這個連灰塵都會被自動吸走的空間裡，怎麼會有這麼破舊的東西？上面甚至還勾著幾根微捲的白色細毛……']);
       await g.choose([{ label: s1T('撿起這根舊逗貓棒', 'Pick up the old cat wand') }]);
-      const art = S1.ok ? s1RelicShot() : '';
-      if (S1.ok) S1.relic.g.visible = false;
       const stage = document.getElementById('stage'); stage.classList.add('s1-nomem');
       await g.relic({
         name: s1T('破舊的毛線逗貓棒', 'A worn-out yarn cat wand'),
         emoji: '🧶',
-        art: art ? `<img class="relic-img" src="${art}" alt="">` : '',
+        img: '../assets/s1petcafe/s1-relic.jpg',   // 📷 遺物照片（提示詞在 assets/PROMPTS.md；沒有的話顯示 🧶）
         desc: s1T('褪色、被啃咬到起毛球，還少了一顆小鈴鐺。上面勾著幾根微捲的白色細毛。', 'Faded, chewed until it pilled, and missing one little bell. A few curly white hairs are caught in it.'),
         memory: [],
       });
       stage.classList.remove('s1-nomem');
       /* 🎬 回憶影片：小時候與真實貓咪的時光 */
-      if (S1.ok) await s1Memory();
-      else await g.say(s1T('（回憶：午後的客廳、會掉毛的白貓小白、夜裡粗糙的舌頭、陽光下一起打盹的剪影。）', '(Memory: an afternoon living room, Xiaobai shedding everywhere, a rough tongue at night, napping together in the sun.)'));
+      const played = await s1PlayMemory();
+      if (!played) await g.say(s1T('（回憶：午後的客廳、會掉毛的白貓小白、夜裡粗糙的舌頭、陽光下一起打盹的剪影。）', '(Memory: an afternoon living room, Xiaobai shedding everywhere, a rough tongue at night, napping together in the sun.)'));
 
       /* ---- Click 4：獲得第一枚印章，發現窗外的異常 ---- */
-      if (S1.ok) {
-        s1Shot('seat'); S1.cam.free = false;
-        S1.hand.holding = true; S1.hand.wand = S1.wandCopy(); S1.hand.wand.scale.setScalar(1.1); S1.hand.wand.rotation.set(0, -Math.PI / 2, 0); S1.hand.wand.position.set(0, .012, .12); S1.hand.g.add(S1.hand.wand);
-      }
+      await g.look(55, 45, 1200);
       await g.stamp(1);
-      if (S1.ok) {
-        const m = S1.mochi; m.setEyes('round'); S1.quest.visible = true;
-        S1.mochiAnim = (t) => { m.head.rotation.set(.25 + Math.sin(t * 5) * .06, .35, .35); m.head.position.z = m.headBase.z + .02 + Math.sin(t * 6) * .008; };
-      }
       await g.say(S1.lang === 'en' ? [
-        'Mochi leans in and sniffs the old wand. Its pre-set smile seems to glitch — into something like confusion, and curiosity.',
+        'Mochi leans in and sniffs the old wand in my hand. Its pre-set smile seems to glitch — into something like confusion, and curiosity.',
         'Me::Do you want this?',
       ] : [
-        '麻糬好奇地湊過來，用鼻子輕輕嗅著那根舊逗貓棒，原本設定好的微笑表情程式似乎出現了一絲「困惑與好奇」。',
+        '麻糬好奇地湊過來，用鼻子輕輕嗅著我手裡那根舊逗貓棒，原本設定好的微笑表情程式似乎出現了一絲「困惑與好奇」。',
         '我::你想要這個嗎？',
       ]);
-      if (S1.ok) { S1.door.target = 1; S1.parkU.eerie.value = 1; s1Wind(); await s1Move('back', 2200); }
+      s1Wind(); g.flash('#8fc8ff');
       await g.say(S1.lang === 'en'
         ? ['At the back of the café, the sensor door to the outdoor cooling yard slides open. A damp wind blows in, carrying a faint smell of rust.', 'Through the glass, the "eco-tech park" that powers the whole café flickers with an eerie blue light.']
         : ['此時，咖啡廳後方通往戶外散熱區的感應門緩緩打開，一陣帶著潮濕與微弱金屬鏽味的風吹了進來。', '透過玻璃望去，外面那座為整間咖啡廳提供能源的「科技生態公園」正閃爍著詭異的藍光。']);
-      g.objective(s1T('前往下一個集章點', 'Head to the next stamp point'));
-      await g.choose([{ label: s1T('前往下一個集章點', 'Go to the next stamp point') }]);
+      g.unlock('stand'); g.unlock('free'); g.unlock('exit');
+      g.objective(s1T('前往下一個集章點：站起來、轉身，從後門離開', 'Head to the next stamp point: stand up, turn around, out the back door'));
+    },
 
-      /* ---- Click 5：意想不到的跟隨 ---- */
-      if (S1.ok) {
-        const m = S1.mochi, T = S1.T;
-        S1.mochiAnim = null; m.setEyes('happy'); S1.quest.visible = false; S1.quest.visible = false;
-        // 逗貓棒交給麻糬叼著
-        if (S1.hand.wand) { S1.hand.wand.removeFromParent(); S1.hand.holding = null; const w = S1.hand.wand; w.scale.setScalar(.9); w.position.set(-.16, -.05, .1); w.rotation.set(0, 0, 0); m.head.add(w); }
-        await s1Move('path', 3000, { walk: true, via: [[-8.5, 1.6, -1.5]] });
-        // 門快關上時，身後傳來警告聲；回頭一看，麻糬叼著逗貓棒跑了出來
-        S1.door.target = .35; S1.door.warnOn = true; s1Tone([880, 660], .5, .05, 'square');
-        setTimeout(() => s1Tone([880, 660], .5, .05, 'square'), 700);
-        m.setPose('stand'); m.root.position.set(-6.6, 0, -1.2); m.walk = 1;
-        const from = m.root.position.clone(), to = new T.Vector3(-9.75, 0, -1.6);
-        m.root.lookAt(to.x, 0, to.z);
-        s1Move('out', 2200);
-        await s1Tween(2600, (k) => { S1.door.target = k < .25 ? .35 : .8; m.root.position.lerpVectors(from, to, k); if (k >= 1) { m.walk = 0; m.setPose('sit'); m.root.lookAt(S1.cam.pos.x, 0, S1.cam.pos.z); m.head.rotation.x = -.35; } });
-        S1.door.target = .6;
-      }
+    /* ---- Click 5：意想不到的跟隨 ---- */
+    async exit(g) {
+      if (!g.hasStamp(1)) return;
+      g.relock('exit');
+      await g.look(6, 50, 1200);
+      s1Tone([880, 660], .5, .05, 'square'); setTimeout(() => s1Tone([880, 660], .5, .05, 'square'), 700);
+      g.flash('#ff3b30'); g.shake();
       await g.say(S1.lang === 'en' ? [
+        'Just as the door is about to close, Mochi ignores the red warning light, the old wand in its mouth, and trots out after me — stopping at my feet to look up.',
         'Broadcast (faintly, from inside)::Warning: Unit 7 is about to leave the host signal zone. The emotion-simulation module may produce unpredictable errors—',
         "Me::...Looks like you really like that old toy. Come on, let's go check out the park up ahead.",
         'The two of them walk along the glowing path. The deeper they go into this park that supposedly "sustains the city\'s green energy," the more the fresh scent fades — replaced by the murky smell of mud and mine shafts...',
       ] : [
+        '就在門即將關上的那一刻，麻糬無視「禁止離開室內伺服器範圍」的警告紅光，嘴裡叼著那根舊逗貓棒，小跑步跟了出來，停在我腳邊仰頭看著我。',
         '警告廣播（從門內隱約傳來）::警告：7 號機體即將脫離主機訊號區，情感模擬模組可能產生不可預測之誤差——',
         '我::……看來你很喜歡這根舊玩具啊。走吧，我們去前面那座公園看看。',
         '一人一貓沿著發光的步道往前走去。隨著腳步深入這座號稱「維持城市綠色能源」的生態公園，空氣中的清香漸漸消失，取而代之的是一股混濁的泥土與礦坑氣息……',
@@ -1631,25 +888,6 @@ Game.scene('s1', {
     },
   },
 });
-
-/* ---------- 預覽用：直接停在某個鏡頭 ---------- */
-async function s1Preview(g, shot) {
-  S1.hand.target = 0; S1.relic.on = true; S1.myCup.visible = true;
-  if (shot === 'mem') {   // ?s1shot=mem&s1t=秒數 → 停在回憶影片的某一秒（截圖用）
-    const ft = parseFloat((location.search.match(/[?&]s1t=([\d.]+)/) || [])[1]);
-    const run = s1Memory();
-    if (!isNaN(ft)) { S1.memFreeze = ft; }
-    return run;
-  }
-  if (shot === 'seat' || shot === 'under') {
-    S1.mochi.setPose('loaf'); S1.mochi.root.position.set(-4.62, .815, -4.5); S1.mochi.root.lookAt(-3.78, .815, -3.58);
-    if (shot === 'seat') { S1.hand.aimAt = () => S1.mochi.head.getWorldPosition(new S1.T.Vector3()).add(new S1.T.Vector3(.05, .02, .06)); S1.hand.target = 1; S1.heart.visible = true; }
-  }
-  if (shot === 'back' || shot === 'out') { S1.door.target = 1; S1.parkU.eerie.value = 1; }
-  if (shot === 'out') { const m = S1.mochi; m.setPose('sit'); m.root.position.set(-9.75, 0, -1.6); m.root.lookAt(-10.6, 0, -1.7); S1.door.warnOn = true; }
-  s1Shot(shot); S1.cam.free = true;
-  g.unlock('seat'); g.unlock('under');
-}
 </script>
 <!-- SCENE:END -->
 </div>

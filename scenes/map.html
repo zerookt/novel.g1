@@ -41,7 +41,7 @@ const MAP_NAMES = { s1: ['寵物咖啡廳', 'Pet Café'], s2: ['生態公園', '
 function mapLang() { return (window.GAME_SETTINGS && window.GAME_SETTINGS.lang) || Game.flags.lang || 'zh'; }
 function mapState() {
   const g = Game, unlocked = new Set(), visited = new Set(g.flags.mapVisited || []);
-  if (g.flags.hasCard) unlocked.add('s1');
+  if (g.flags.hasCard) { unlocked.add('s0'); unlocked.add('s1'); visited.add('s0'); }   // 家隨時可以回去（房間維持原狀）
   for (let n = 2; n <= 6; n++) if (g.hasStamp(n - 1)) unlocked.add('s' + n);
   if (g.hasStamp(6)) unlocked.add('hole');
   visited.forEach((k) => unlocked.add(k));

@@ -131,7 +131,10 @@ function s0Mount() {
     // 配音路徑換成絕對網址（或打包好的 data URI），房間在 Blob 裡也讀得到
     const map = {};
     for (const k in S0_VOICE) map[k] = new URL(S0_VOICE[k], location.href).href;
-    s0Send({ room: 'voice', map });    s0Send({ room: 'lang', lang: S0.lang });  });
+    s0Send({ room: 'voice', map });    s0Send({ room: 'lang', lang: S0.lang });
+    // 從街區回家：不再醒來一次，已經拿走的卡片也不會再出現
+    if (S0.returning) { s0Send({ room: 'return' }); if (Game.flags.s0card) s0Send({ room: 'cardTaken' }); }
+  });
   document.querySelector('#s0 .s0-room').appendChild(f);
   S0.frame = f;
 }
@@ -186,7 +189,7 @@ async function s0OnRoom(d) {
     if (S0.frame) S0.frame.focus();
   }
   if (d.room === 'exit' && Game.flags.s0card) {
-    Game.goto('s1');
+    Game.goto('map', { from: 's0' });   // 出門 → 街區（地圖場景）
   }
 }
 
@@ -224,7 +227,10 @@ Game.scene('s0', {
 
     // ---------- 開場：3D 房間 ----------
     el.classList.remove('final');
-    g.flags.s0card = false;
+    // 從街區走回家：房間維持離開時的樣子（卡片已拿走、不用再醒來）
+    S0.returning = opts.from === 'map' && !!g.flags.s0card;
+    if (S0.returning) g.objective(s0T('出門', 'Go out'));
+    else g.flags.s0card = false;
     s0Fx(false);          // 房間本身已經有底片質感，不再疊一層
     s0Mount();
   },
