@@ -59,6 +59,13 @@ description: 小說文類第一組期末互動遊戲（未來城市、集章、�
 - 圖片放 `assets/`，在場景裡寫 `../assets/檔名`，build 時會自動打包。建議每張壓到 1 MB 以內。
 - 換了照片之後，熱點位置要重新對準：預覽模式按 **E** 拖曳圓圈，把面板上的 `style` 複製回場景檔。
 
+## 螢幕比例與手機（2027-01-01 組員要求）
+
+- 畫面**填滿整個視窗，不留黑邊**（`#stage` 100vw × 100dvh）。內容以 16:9 為基準：`.layer` 和沒有照片的 `.view` 放在置中的 16:9「cover」框裡，視窗比例不同時裁掉邊緣；被裁出畫面的熱點由 `clampHotspots()` 推回來。不要改回固定 16:9。
+- 電腦、平板、手機都要能玩：直式螢幕顯示「請把手機轉成橫向」（`body::after`）；高度 ≤ 520px（手機橫拿）用 `engine.css` 最後的精簡介面；`viewport-fit=cover` 加 safe-area 內縮避開瀏海；`#stage` 是 `touch-action: none`（拖曳＝轉頭），會捲動的面板要設 `pan-y`。
+- 新增介面元素時，要在手機橫拿尺寸（844×390）檢查不會重疊，例如選項出現時字幕要往上移。
+- 截圖測試：`msedge --headless=new --window-size=844,390 --virtual-time-budget=9000 --screenshot=<png> <file:///…>`，圖放 scratchpad。要注入測試程式碼進 game.html 時，插在**最後一個** `</body>`（房間是內嵌字串，裡面也有 `</body>`）。
+
 ## 課堂文本彩蛋對照（目前已使用）
 
 - The Lifecycle of Software Objects：Digients、Blue Gamma 口號、Jax、Marco & Polo、回溯（rollback）3 天、摩擦係數
@@ -88,5 +95,5 @@ repo 是 public，Pages 從 main 根目錄發佈（有 `.nojekyll`）。push 後
 
 1. `node build.js`，確認沒有錯誤，也沒有「缺少 SCENE 標記」。
 2. 用瀏覽器打開改過的場景檔預覽；有改到串接的話，打開 `game.html` 走完整個流程（包含 s3 上傳記憶 → 重置、s0 最終提問兩種答案）。
-3. commit 前先 `git pull`，因為 GitHub Action 可能已經推了新的 game.html。
+3. commit 前先 `git pull`，因為 GitHub Action 可能已經推了新的 game.html。本機的 `game.html` 不要 commit（push 後 Action 會重新合併）；pull 前用 `git stash push -- game.html` 暫存，之後再還原。PowerShell 5.1 的 commit 訊息裡有雙引號時會把參數切壞，要先把訊息寫成檔案再 `git commit -F`。
 4. push 之後，把改過的場景的公開連結給使用者。
