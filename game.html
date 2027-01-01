@@ -41,11 +41,12 @@ button { font-family: inherit; }
 button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .glass { background: var(--glass); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 
-/* ---------- 舞台：固定 16:9，自動縮放 ---------- */
+/* ---------- 舞台：填滿整個視窗（不留黑邊）。畫面內容以 16:9 為基準，視窗比例不同時裁掉邊緣 ---------- */
 #stage {
   position: relative;
-  width: min(100vw, 177.78vh);
-  height: min(56.25vw, 100vh);
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
   overflow: hidden;
   container-type: size;
   background: #000;
@@ -64,13 +65,22 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .scene { position: absolute; inset: 0; display: none; overflow: hidden; }
 .scene.active { display: block; animation: sceneIn 1.2s ease both; filter: blur(var(--blur, 0px)); transition: filter var(--blur-ms, 600ms) ease; }
 @keyframes sceneIn { from { opacity: 0; } to { opacity: 1; } }
-.layer { position: absolute; inset: -3%; transition: transform .6s cubic-bezier(.2,.7,.2,1); will-change: transform; }
+/* 插圖和沒有照片時的熱點，都放在同一個置中的 16:9「cover」框裡，視窗比例改變也不會錯位 */
+.layer {
+  position: absolute; left: 50%; top: 50%; translate: -50% -50%;
+  width: calc(max(100cqw, 177.78cqh) * 1.06); height: calc(max(100cqh, 56.25cqw) * 1.06);
+  transition: transform .6s cubic-bezier(.2,.7,.2,1); will-change: transform;
+}
 .layer > svg, .art > svg { width: 100%; height: 100%; display: block; }
 .art { position: absolute; inset: 0; }
 
 /* ---------- 寫實照片畫面（.view） ---------- */
 .view { position: absolute; inset: 0; z-index: 2; }
 .view:not(.active) { display: none; }
+.view:not(.has-photo) {
+  inset: auto; left: 50%; top: 50%; translate: -50% -50%;
+  width: max(100cqw, 177.78cqh); height: max(100cqh, 56.25cqw);
+}
 .view > img.photo { display: none; }
 .view.has-photo { inset: auto; left: 50%; top: 50%; transform: translate(-50%, -50%); will-change: transform; }
 .view.has-photo > img.photo {
@@ -722,6 +732,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
       def.el.querySelectorAll('.hotspot.seen').forEach((n) => n.classList.remove('seen'));
       def.el.querySelectorAll('.view').forEach((v, i) => v.classList.toggle('active', i === 0));
       refreshPhoto(def.el);
+      clampHotspots();
       cam.x = cam.y = cam.tx = cam.ty = 0; cam.lockUntil = 0;
       blur(0, 10);
       setHud(def);
@@ -759,6 +770,22 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
   function unlock(name) {
     const sc = scenes[state.current] && scenes[state.current].el;
     if (sc) sc.querySelectorAll(`[data-lock="${name}"]`).forEach((n) => n.classList.add('unlocked'));
+    clampHotspots();
+  }
+  /** 視窗比例跟 16:9 差很多時，插圖邊緣會被裁掉；把跑到畫面外的熱點推回畫面內（有照片的場景可以轉頭看，不用推） */
+  function clampHotspots() {
+    const sr = stage.getBoundingClientRect();
+    const mx = Math.max(24, sr.width * 0.03), my = Math.max(24, sr.height * 0.05);
+    stage.querySelectorAll('.scene.active .view.active:not(.has-photo) .hotspot').forEach((h) => {
+      h.style.translate = '';
+      if (editing) return;
+      const r = h.getBoundingClientRect();
+      if (!r.width) return;
+      const x = r.left + 17, y = r.top + r.height / 2;   // 圓點中心
+      const dx = Math.min(Math.max(x, sr.left + mx), sr.right - mx - 80) - x;
+      const dy = Math.min(Math.max(y, sr.top + my), sr.bottom - my) - y;
+      if (dx || dy) h.style.translate = `${Math.round(dx)}px ${Math.round(dy)}px`;
+    });
   }
   function relock(name) {
     const sc = scenes[state.current] && scenes[state.current].el;
@@ -807,7 +834,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
         else { img.addEventListener('load', ok); img.addEventListener('error', () => v.classList.add('no-photo')); }
       });
     });
-    if (window.ResizeObserver) new ResizeObserver(() => stage.querySelectorAll('.view.has-photo').forEach(layoutView)).observe(stage);
+    if (window.ResizeObserver) new ResizeObserver(() => { stage.querySelectorAll('.view.has-photo').forEach(layoutView); clampHotspots(); }).observe(stage);
     requestAnimationFrame(tick);
   }
   function refreshPhoto(sc) {
@@ -874,6 +901,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
     await wait(ms / 2);
     sc.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', v === next));
     refreshPhoto(sc);
+    clampHotspots();
     if (opts.from === 'up' && next._h) { cam.y = next._h * 0.18; }
     cam.tx = 0; cam.ty = 0; cam.lockUntil = performance.now() + ms * 1.6;
     blur(0, ms);
@@ -911,6 +939,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
     editing = !editing;
     stage.classList.toggle('editing', editing);
     ui.editPanel.hidden = !editing;
+    clampHotspots();
     if (editing) { renderEditPanel(); toast('編輯模式：拖曳圓圈調整位置，下面的文字可以複製貼回場景檔。再按 E 結束。', 5000); }
   }
   function hsParent(h) { return h.closest('.view') || h.closest('.scene'); }
