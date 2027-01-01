@@ -356,9 +356,9 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
   const STAMPS = [
     { n: 1, name: '寵物腳印章',   icon: 'paw' },
     { n: 2, name: '水滴／葉子章', icon: 'drop' },
-    { n: 3, name: '鑰匙／月亮章', icon: 'moon' },
+    { n: 3, name: '記憶印章',     icon: 'photo' },
     { n: 4, name: '車票／翅膀章', icon: 'ticket' },
-    { n: 5, name: '記憶印章',     icon: 'photo' },
+    { n: 5, name: '鑰匙／月亮章', icon: 'moon' },
     { n: 6, name: '齒輪／警告章', icon: 'gear' },
   ];
 
@@ -1849,7 +1849,7 @@ Game.scene('s1', {
     仔細看卻發現水源混濁、地面藏著枯竭的管線與礦坑遺址
   - 遺物：一瓶清澈但貼著泛黃標籤的溪水／生鏽的礦工頭燈
   - 印章：水滴／葉子章（第 2 枚）
-  - 下一站：離開公園天色漸暗 → 旁邊的旅館（場景 3）
+  - 下一站：離開公園天色漸暗 → 記憶輸出區塊（場景 3）
   ✏️ = 最常需要改的文字；🥚 = 課堂文本彩蛋（不影響劇情）
 ================================================================== -->
 <section class="scene" id="s2">
@@ -1876,7 +1876,7 @@ Game.scene('s1', {
         <ellipse cx="980" cy="110" rx="40" ry="24" opacity=".2"/><ellipse cx="1120" cy="80" rx="50" ry="28" opacity=".2"/>
       </g>
       <text x="1080" y="540" text-anchor="middle" font-family="Anton, sans-serif" font-size="28" fill="#28e1ff" letter-spacing="6" opacity=".9">COMPUTE CENTER 03</text>
-      <!-- 遠方的旅館（下一站） -->
+      <!-- 遠方的旅館 -->
       <g transform="translate(1440 250)">
         <rect width="140" height="320" fill="#120d22"/>
         <g fill="#ffd9a0" opacity=".7"><rect x="20" y="40" width="20" height="14"/><rect x="60" y="40" width="20" height="14"/><rect x="100" y="80" width="20" height="14"/><rect x="20" y="120" width="20" height="14"/><rect x="60" y="160" width="20" height="14"/><rect x="100" y="200" width="20" height="14"/></g>
@@ -1949,7 +1949,7 @@ Game.scene('s1', {
     data-say="地面裂開了，底下露出一截截生鏽的管線。|管子是乾的，裡面早就沒有水了。"></button>
   <button class="hotspot" style="left:88.8%;top:76%" data-label="礦坑入口" data-act="mine"></button>
   <button class="hotspot relic" style="left:81%;top:74%" data-label="管線旁的瓶子" data-act="relic" data-lock="relic"></button>
-  <button class="hotspot exit" style="left:94.5%;top:44%" data-label="去旅館休息" data-act="leave" data-lock="exit"></button>
+  <button class="hotspot exit" style="left:94.5%;top:44%" data-label="前往記憶輸出區塊" data-act="leave" data-lock="exit"></button>
   </div>
 
   <div class="s2-dusk" aria-hidden="true"></div>
@@ -2013,7 +2013,7 @@ Game.scene('s2', {
       await g.stamp(2);
       document.getElementById('s2').classList.add('dusk');
       await g.say('離開公園的時候，天色漸漸暗了下來。');
-      g.objective('走進旁邊的旅館休息');
+      g.objective('前往記憶輸出區塊');   // ✏️ 順序調整後改寫
       g.unlock('exit');
     },
     async leave(g) {
@@ -2023,160 +2023,232 @@ Game.scene('s2', {
 });
 </script>
 
-<!-- ======== 來自 scenes/s3-hotel.html ======== -->
+<!-- ======== 來自 scenes/s3-memory.html ======== -->
 <!-- =================================================================
-  場景 3：未來旅館｜負責：組員 4
-  - 全自動、零接觸、溫濕度完美控制的極簡旅館，沒有任何多餘的人類對話與服務生
-  - 遺物：一張手寫字跡模糊的飯店便條紙／有刮痕的舊鑰匙牌
-  - 印章：鑰匙／月亮章（第 3 枚）
-  - 下一站：退房後在旅館門口搭乘無人飛天車（場景 4）
+  場景 3：記憶輸出區塊（⚠️ 關鍵機關關卡）｜負責：組員 6
+  - 冰冷的數據中心，系統提示可以把大腦記憶「完整傳輸上傳到電腦」永遠保存
+  - 核心二選一：
+      上傳記憶   → 系統抽離記憶，玩家忘記自己來過這裡，觸發遊戲重置（清空印章，回到場景 0）
+      不上傳記憶 → 保留自己的不完美記憶，獲得記憶印章（第 3 枚）並離開
+  - 遺物：一張邊緣模糊、暈開的拍立得照片
+  - 下一站：拒絕上傳後 → 搭乘無人飛天車（場景 4）
   ✏️ = 最常需要改的文字；🥚 = 課堂文本彩蛋（不影響劇情）
 ================================================================== -->
 <section class="scene" id="s3">
-  <!-- 窗外夜景 -->
-  <div class="layer" data-depth="1.1">
+  <div class="layer" data-depth=".6">
     <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <defs>
-        <linearGradient id="s3-night" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050a1c"/><stop offset="1" stop-color="#1b2a55"/></linearGradient>
-        <radialGradient id="s3-moon"><stop offset="0" stop-color="#f4f6ff"/><stop offset=".25" stop-color="#dfe6ff" stop-opacity=".8"/><stop offset="1" stop-color="#9fb4ff" stop-opacity="0"/></radialGradient>
-        <pattern id="s3-lights" width="24" height="20" patternUnits="userSpaceOnUse"><rect width="24" height="20" fill="#0a1230"/><rect x="6" y="6" width="6" height="5" fill="#ffd9a0" opacity=".5"/></pattern>
+        <linearGradient id="s3-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#030814"/><stop offset=".55" stop-color="#0a1f3d"/><stop offset="1" stop-color="#020611"/></linearGradient>
+        <linearGradient id="s3-rack" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0b1426"/><stop offset="1" stop-color="#16243d"/></linearGradient>
+        <linearGradient id="s3-rackR" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#0b1426"/><stop offset="1" stop-color="#16243d"/></linearGradient>
+        <linearGradient id="s3-beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fe9ff" stop-opacity=".7"/><stop offset="1" stop-color="#28e1ff" stop-opacity="0"/></linearGradient>
+        <radialGradient id="s3-vp" cx=".5" cy=".46" r=".3"><stop offset="0" stop-color="#28e1ff" stop-opacity=".35"/><stop offset="1" stop-color="#28e1ff" stop-opacity="0"/></radialGradient>
       </defs>
-      <rect width="1600" height="900" fill="url(#s3-night)"/>
-      <g fill="#fff"><circle cx="980" cy="140" r="1.5"/><circle cx="1180" cy="90" r="1.2"/><circle cx="1360" cy="180" r="1.5"/><circle cx="1460" cy="70" r="1"/><circle cx="1080" cy="230" r="1"/></g>
-      <circle cx="1280" cy="210" r="150" fill="url(#s3-moon)"/>
-      <circle cx="1280" cy="210" r="46" fill="#f4f6ff"/>
-      <g><path d="M900 640V430h70v210zM990 640V380h90v260zM1100 640V460h60v180zM1180 640V340h80v300zM1280 640V420h110v220zM1410 640V390h70v250zM1500 640V450h100v190z" fill="url(#s3-lights)"/></g>
+      <rect width="1600" height="900" fill="url(#s3-bg)"/>
+      <rect width="1600" height="900" fill="url(#s3-vp)"/>
+      <!-- 地板透視格線 -->
+      <g stroke="#28e1ff" stroke-opacity=".18" stroke-width="2">
+        <path d="M800 420L0 900M800 420L400 900M800 420L1200 900M800 420L1600 900M800 420L800 900"/>
+        <path d="M560 560H1040M380 660H1220M160 790H1440"/>
+      </g>
+      <!-- 左側機櫃 -->
+      <g>
+        <polygon points="0,60 560,330 560,520 0,820" fill="url(#s3-rack)"/>
+        <polygon points="0,60 560,330 560,340 0,80" fill="#1f3355"/>
+        <g class="s3-leds" fill="#28e1ff">
+          <rect x="80" y="200" width="10" height="5"/><rect x="140" y="240" width="8" height="4"/><rect x="220" y="270" width="8" height="4" fill="#ff3d7f"/>
+          <rect x="300" y="300" width="7" height="4"/><rect x="380" y="330" width="6" height="3"/><rect x="460" y="360" width="5" height="3" fill="#ffd23f"/>
+          <rect x="80" y="400" width="10" height="5" fill="#ffd23f"/><rect x="180" y="410" width="8" height="4"/><rect x="300" y="420" width="7" height="4"/><rect x="420" y="430" width="6" height="3" fill="#ff3d7f"/>
+          <rect x="100" y="600" width="10" height="5"/><rect x="240" y="560" width="8" height="4"/><rect x="380" y="520" width="6" height="3"/>
+        </g>
+        <path d="M120 120V770M260 190V700M390 250V640M490 300V570" stroke="#050b16" stroke-width="6"/>
+      </g>
+      <!-- 右側機櫃 -->
+      <g>
+        <polygon points="1600,60 1040,330 1040,520 1600,820" fill="url(#s3-rackR)"/>
+        <polygon points="1600,60 1040,330 1040,340 1600,80" fill="#1f3355"/>
+        <g class="s3-leds b" fill="#28e1ff">
+          <rect x="1510" y="200" width="10" height="5"/><rect x="1450" y="240" width="8" height="4" fill="#ffd23f"/><rect x="1370" y="270" width="8" height="4"/>
+          <rect x="1290" y="300" width="7" height="4" fill="#ff3d7f"/><rect x="1210" y="330" width="6" height="3"/><rect x="1130" y="360" width="5" height="3"/>
+          <rect x="1500" y="420" width="10" height="5"/><rect x="1380" y="430" width="8" height="4" fill="#ff3d7f"/><rect x="1240" y="440" width="7" height="4"/>
+          <rect x="1490" y="600" width="10" height="5" fill="#ffd23f"/><rect x="1350" y="560" width="8" height="4"/><rect x="1210" y="520" width="6" height="3"/>
+        </g>
+        <path d="M1480 120V770M1340 190V700M1210 250V640M1110 300V570" stroke="#050b16" stroke-width="6"/>
+      </g>
+      <!-- 光束與上傳椅 -->
+      <polygon points="740,0 860,0 960,760 640,760" fill="url(#s3-beam)" class="s3-beam"/>
+      <ellipse cx="800" cy="770" rx="210" ry="38" fill="#0c2340" stroke="#28e1ff" stroke-width="4"/>
+      <ellipse cx="800" cy="770" rx="150" ry="24" fill="none" stroke="#28e1ff" stroke-opacity=".5" stroke-width="2" class="s3-ring"/>
+      <g transform="translate(800 760)">
+        <path d="M-70 0h140l-20-80h-100z" fill="#cfd8ea"/>
+        <path d="M-60-80q0-150 60-160q60 10 60 160z" fill="#e8eef8"/>
+        <ellipse cx="0" cy="-230" rx="58" ry="22" fill="none" stroke="#28e1ff" stroke-width="5" class="s3-halo"/>
+      </g>
+      <!-- 地上的拍立得 -->
+      <g transform="translate(1180 800) rotate(-18)"><rect width="56" height="66" fill="#f1ebdc"/><rect x="5" y="5" width="46" height="44" fill="#8a7458"/></g>
+      <!-- 終端機 -->
+      <g transform="translate(330 640)"><rect width="140" height="100" rx="6" fill="#0b1830" stroke="#28e1ff" stroke-opacity=".6" stroke-width="2"/><rect x="60" y="100" width="20" height="80" fill="#0b1830"/>
+        <text x="70" y="40" text-anchor="middle" font-family="Anton, sans-serif" font-size="16" fill="#28e1ff" letter-spacing="2">ROLLBACK</text>
+        <text x="70" y="68" text-anchor="middle" font-family="Noto Sans TC, sans-serif" font-size="13" fill="#9fd8ff">回溯至 3 天前</text></g>
     </svg>
   </div>
 
-  <!-- 房間 -->
-  <div class="layer" data-depth=".3">
-    <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <defs>
-        <linearGradient id="s3-wall" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#aab6cc"/><stop offset=".6" stop-color="#d6deeb"/><stop offset="1" stop-color="#9aa7c0"/></linearGradient>
-        <linearGradient id="s3-floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8f9bb3"/><stop offset="1" stop-color="#4a5470"/></linearGradient>
-        <radialGradient id="s3-moonlight" cx=".72" cy=".5" r=".5"><stop offset="0" stop-color="#cfe0ff" stop-opacity=".45"/><stop offset="1" stop-color="#cfe0ff" stop-opacity="0"/></radialGradient>
-      </defs>
-      <path fill-rule="evenodd" fill="url(#s3-wall)" d="M0 0H1600V900H0Z M860 110H1560V640H860Z"/>
-      <rect x="860" y="110" width="700" height="530" fill="none" stroke="#eef2f8" stroke-width="14"/>
-      <path d="M1210 110v530" stroke="#eef2f8" stroke-width="8"/>
-      <rect y="680" width="1600" height="220" fill="url(#s3-floor)"/>
-      <polygon points="860,690 1560,690 1600,900 700,900" fill="#cfe0ff" opacity=".18"/>
-      <rect width="1600" height="900" fill="url(#s3-moonlight)"/>
-      <!-- 天花板的服務攝影機 -->
-      <g transform="translate(560 0)"><rect x="-4" y="0" width="8" height="40" fill="#7c879e"/><path d="M-40 40h80a40 40 0 0 1-80 0z" fill="#1b2236"/><circle cx="0" cy="58" r="8" fill="#28e1ff" class="s3-eye"/></g>
-      <!-- 門 -->
-      <rect x="60" y="210" width="200" height="480" fill="#c7d0e0" stroke="#a3aec4" stroke-width="4"/>
-      <rect x="226" y="440" width="16" height="44" rx="4" fill="#1b2236"/><rect x="230" y="446" width="8" height="8" fill="#ff3d7f" class="s3-lock"/>
-      <!-- 🥚 牆上的歡迎螢幕：旅館名 VASHTI（The Machine Stops 的主角） -->
-      <rect x="320" y="200" width="250" height="140" rx="8" fill="#0d1424"/>
-      <text x="445" y="250" text-anchor="middle" font-family="Anton, sans-serif" font-size="28" fill="#9fd8ff" letter-spacing="6">HOTEL VASHTI</text>
-      <text x="445" y="285" text-anchor="middle" font-family="Noto Sans TC, sans-serif" font-size="15" fill="#cfe0ff">您不需要離開這個房間</text>
-      <text x="445" y="312" text-anchor="middle" font-family="Noto Sans TC, sans-serif" font-size="13" fill="#7f93b8">22.0°C ・ 濕度 45% ・ 空氣品質 完美</text>
-      <!-- 唯一的按鈕 -->
-      <rect x="640" y="380" width="70" height="110" rx="35" fill="#eef2f8" stroke="#a3aec4" stroke-width="3"/>
-      <circle cx="675" cy="435" r="20" fill="#28e1ff" class="s3-btn"/>
-      <!-- 床 -->
-      <rect x="300" y="590" width="520" height="110" rx="6" fill="#f2f5fa"/>
-      <rect x="300" y="560" width="520" height="40" rx="6" fill="#ffffff"/>
-      <rect x="300" y="700" width="520" height="6" fill="#28e1ff" opacity=".6"/>
-      <rect x="320" y="540" width="140" height="34" rx="10" fill="#e6ebf3"/>
-      <!-- 床頭櫃 + 書 -->
-      <rect x="850" y="610" width="140" height="90" fill="#e3e8f1" stroke="#b9c3d6" stroke-width="3"/>
-      <rect x="866" y="650" width="108" height="34" rx="3" fill="#cdd5e3"/><rect x="900" y="664" width="40" height="5" rx="2" fill="#8c98b0"/>
-      <rect x="880" y="594" width="80" height="16" fill="#3a1d55"/><rect x="884" y="597" width="72" height="3" fill="#ffd23f"/>
-    </svg>
+  <!-- 🥚 大螢幕：REMEM（The Truth of Fact, the Truth of Feeling）＋ Moravec（How We Became Posthuman） -->
+  <div class="s3-screen svg-only">
+    <div class="t1">REMEM</div>
+    <div class="t2">記憶完整上傳 ・ 永久保存</div>
+    <div class="t3">MORAVEC 傳輸協定 v2　｜　身體只是資訊的載具</div>
   </div>
 
-  <!-- 📷 寫實畫面（assets/s3-hotel.jpg）。換成照片後，在預覽模式按 E 把圓圈拖到對應的東西上 -->
+  <!-- 上傳進度（選擇上傳時才出現） -->
+  <div class="s3-upload" aria-hidden="true">
+    <div class="u1">UPLOADING MEMORY</div>
+    <div class="u-bar"><i></i></div>
+    <div class="u-pct">0%</div>
+    <div class="u-log"></div>
+  </div>
+
+  <!-- 📷 寫實畫面（assets/s3-memory.jpg）。換成照片後，在預覽模式按 E 把圓圈拖到對應的東西上 -->
   <div class="view">
-  <img class="photo" src="assets/s3-hotel.jpg" alt="">
+  <img class="photo" src="assets/s3-memory.jpg" alt="">
   <!-- 熱點 -->
-  <button class="hotspot" style="left:42.2%;top:48.3%" data-label="牆上的按鈕" data-act="button"></button>
-  <button class="hotspot" style="left:27.8%;top:29%" data-label="歡迎螢幕"
-    data-say="「歡迎入住 HOTEL VASHTI。您不需要離開這個房間。」|溫度、濕度、空氣，一切都剛剛好。剛剛好到讓人有點不安。"></button>
-  <button class="hotspot" style="left:35%;top:7%" data-label="天花板的攝影機"
-    data-say="天花板上有一顆藍色的眼睛，一直安靜地看著你。|這裡沒有服務生。需要什麼，它都已經知道了。"></button>
-  <button class="hotspot" style="left:57.5%;top:65%" data-label="床頭的書" data-act="book"></button>
-  <button class="hotspot" style="left:80%;top:24%" data-label="窗外的月亮"
-    data-say="月亮很圓，城市很亮。|整棟旅館安靜得聽不見任何一個人的聲音。"></button>
-  <button class="hotspot relic" style="left:57.5%;top:74%" data-label="床頭櫃的抽屜" data-act="relic"></button>
-  <button class="hotspot exit" style="left:10%;top:52%" data-label="退房 → 搭飛天車" data-act="leave" data-lock="exit"></button>
+  <button class="hotspot" style="left:50%;top:70%" data-label="上傳座椅" data-act="decide" data-lock="chair"></button>
+  <button class="hotspot" style="left:50%;top:12%" data-label="大螢幕" data-act="screen"></button>
+  <button class="hotspot" style="left:15%;top:40%" data-label="伺服器機櫃"
+    data-say="伺服器燙得像在發燒，冷卻風扇的聲音震耳欲聾。|牆上的小字寫著：「本區每秒消耗冷卻水 ■■■ 公升。」"></button>
+  <button class="hotspot" style="left:25%;top:76%" data-label="終端機"
+    data-say="終端機上閃著一行字：「不滿意的記憶？可一鍵回溯至 3 天前。」|好像只要按下去，那三天就從來沒有發生過。"></button>
+  <button class="hotspot relic" style="left:74%;top:90%" data-label="地上的照片" data-act="relic" data-lock="relic"></button>
+  <button class="hotspot exit" style="left:50%;top:44%" data-label="搭乘飛天車" data-act="leave" data-lock="exit"></button>
   </div>
 </section>
 
 <style>
-#s3 .s3-eye { animation: s3-eye 3s ease-in-out infinite; }
-@keyframes s3-eye { 50% { opacity: .35; } }
-#s3 .s3-btn { animation: s3-eye 2s ease-in-out infinite; filter: drop-shadow(0 0 8px #28e1ff); }
-#s3 .s3-lock { animation: s3-eye 1.4s steps(2) infinite; }
-#s3 .view .photo { transition: filter 2.5s; }
-#s3.morning .view .photo { filter: brightness(1.3) saturate(.85) sepia(.15); }
-#s3.morning .layer:first-child { filter: hue-rotate(-30deg) brightness(1.8) saturate(.7); transition: filter 2.5s; }
+#s3 .s3-leds rect { animation: s3-blink 1.6s steps(2) infinite; }
+#s3 .s3-leds rect:nth-child(3n) { animation-duration: .9s; }
+#s3 .s3-leds rect:nth-child(4n+1) { animation-duration: 2.3s; }
+#s3 .s3-leds.b rect { animation-delay: -.5s; }
+@keyframes s3-blink { 50% { opacity: .15; } }
+#s3 .s3-beam { animation: s3-beam 3s ease-in-out infinite; }
+@keyframes s3-beam { 50% { opacity: .55; } }
+#s3 .s3-halo { animation: s3-halo 2s ease-in-out infinite; transform-origin: 0 -230px; }
+@keyframes s3-halo { 50% { transform: translateY(-8px) scale(1.06); stroke-opacity: .5; } }
+#s3 .s3-ring { animation: s3-ring 2.4s ease-out infinite; transform-origin: 800px 770px; }
+@keyframes s3-ring { from { transform: scale(.6); opacity: 1; } to { transform: scale(1.3); opacity: 0; } }
+#s3 .s3-screen {
+  position: absolute; left: 50%; top: 5%; transform: translateX(-50%); text-align: center; z-index: 2;
+  padding: .9cqw 2.2cqw; background: rgba(4,14,30,.75); border: 1px solid rgba(40,225,255,.6);
+  box-shadow: 0 0 40px rgba(40,225,255,.3); color: #cfefff;
+}
+#s3 .s3-screen .t1 { font: 3.2cqw var(--display); letter-spacing: .35em; color: #fff; text-shadow: 0 0 18px #28e1ff; }
+#s3 .s3-screen .t2 { font-size: max(12px, 1.25cqw); font-weight: 700; margin-top: .2em; }
+#s3 .s3-screen .t3 { font-size: max(10px, .85cqw); color: #7fa9c9; margin-top: .4em; }
+#s3 .s3-upload {
+  position: absolute; inset: 0; z-index: 25; display: none; flex-direction: column; align-items: center; justify-content: center;
+  background: rgba(1,6,14,.86); color: #cfefff;
+}
+#s3.uploading .s3-upload { display: flex; }
+#s3 .s3-upload .u1 { font: 2.4cqw var(--display); letter-spacing: .4em; color: #28e1ff; }
+#s3 .s3-upload .u-bar { width: 44%; height: 8px; margin-top: 2cqh; background: rgba(40,225,255,.15); }
+#s3 .s3-upload .u-bar i { display: block; height: 100%; width: 0; background: #28e1ff; box-shadow: 0 0 16px #28e1ff; }
+#s3 .s3-upload .u-pct { font: 3cqw var(--display); margin-top: 1.4cqh; }
+#s3 .s3-upload .u-log { margin-top: 2cqh; font-size: max(12px, 1.1cqw); color: #7fa9c9; min-height: 1.6em; }
 </style>
 
 <script>
 Game.scene('s3', {
-  title: '未來旅館',
-  en: 'HOTEL · ZERO CONTACT',
-  color: '#7fb2ff',
-  tip: '這間旅館不需要任何人。',
-  objective: '在房間裡休息',
+  title: '記憶輸出區塊',
+  en: 'MEMORY OUTPUT BLOCK',
+  color: '#28e1ff',
+  tip: '這裡的選擇，會影響你能不能繼續往前走。',
+  objective: '',
 
   async enter(g) {
-    document.getElementById('s3').classList.remove('morning');
+    document.getElementById('s3').classList.remove('uploading');
     // ✏️ 進場文字
     await g.say([
-      '全自動、零接觸的旅館。',
-      '入住、開門、點燈、調整溫度，全都不需要跟任何人說話。',
-      '櫃檯沒有人，走廊沒有人。整間旅館，好像只有你一個。',
+      '走出公園，眼前是一座冰冷的數據中心。',   // ✏️ 順序調整後改寫（原本接在飛天車後面）
+      '系統::歡迎來到記憶輸出區塊。',
+      '系統::您可以將大腦中的記憶完整傳輸、上傳到電腦，永遠保存。',
     ]);
-    g.objective('看看這個完美的房間');
+    g.objective('決定要不要上傳你的記憶');
+    g.unlock('chair');
+    g.unlock('relic');
   },
 
   actions: {
-    async button(g) {
-      // 🥚 The Machine Stops：所有需求都只要按一個按鈕
+    async screen(g) {
       await g.say([
-        '牆上只有一個按鈕。',
-        '你按下去，床鋪自動調好角度，燈光變暗，耳邊響起輕柔的音樂。',
-        '系統::還有什麼需要嗎？您不需要離開這個房間。',
+        '螢幕上寫著：「REMEM——記憶完整上傳，永久保存。」',
+        '底下一行小字：「身體只是資訊的載具。」',
       ]);
     },
-    async book(g) {
-      // 🥚 The Machine Stops：Vashti 枕邊的《機器之書》
-      await g.say([
-        '床頭放著一本厚厚的書，封面燙金寫著《使用說明》。',
-        '翻開第一頁：「遇到任何問題，請參照本書。本書會回答一切。」',
-      ]);
-    },
-    async relic(g) {
-      if (g.hasStamp(3)) return g.say('抽屜裡已經空了。');
-      await g.say('你拉開抽屜。在一堆整齊的說明卡下面，夾著一張皺皺的紙。');
-      // ✏️ 遺物內容（企劃：手寫字跡模糊的飯店便條紙／有刮痕的舊鑰匙牌）
+    async relic(g, el) {
+      // ✏️ 遺物內容（企劃：一張邊緣模糊、暈開的拍立得照片）
       await g.relic({
-        name: '手寫字跡模糊的飯店便條紙',
-        emoji: '📝',
+        name: '邊緣模糊、暈開的拍立得照片',
+        emoji: '📷',
         img: 'assets/s3-relic.jpg',   // 📷 遺物照片（沒有的話會顯示上面的 emoji）
-        desc: '紙上的字被水暈開了，還有一個寫錯又劃掉的字。',
+        desc: '照片的邊緣已經暈開，看不太清楚上面的人是誰。',
         memory: [
-          '以前的旅館，櫃檯後面會站著一個人。',
-          '他會把你的名字唸錯，也會在你晚歸的時候留一張字條給你。',
-          '那些偶爾出錯的話，是有溫度的。',
+          '你想不起來這是哪一天拍的了。',
+          '只記得那天的陽光很刺眼，大家都在笑。',
+          '記憶會模糊，會遺忘。可是那種感覺，是真的。',
         ],
       });
+      el.classList.remove('unlocked');
+    },
+    async decide(g) {
+      // ⚠️ 核心二選一
+      const pick = await g.choose([
+        { label: '上傳記憶', value: 'upload' },
+        { label: '不上傳記憶', value: 'keep', danger: true },
+      ], { prompt: '系統::是否開始上傳記憶？' });
+
+      if (pick === 'upload') {
+        await s3Upload(g);
+        // 系統抽離記憶 → 忘記來過這裡 → 重置（清空印章，回到場景 0）
+        await g.resetLoop({ title: '記憶已上傳', sub: 'MEMORY UPLOADED · 你忘記了自己來過這裡' });
+        return;
+      }
+
+      // ✏️ 不上傳記憶
+      await g.say([
+        '你從椅子旁邊退開。',
+        '系統::……了解。您選擇保留不完美的記憶。',
+      ]);
       await g.stamp(3);
-      document.getElementById('s3').classList.add('morning');
-      await g.say('天亮了。');
-      g.objective('退房，到旅館門口搭乘飛天車');
+      g.relock('chair');
+      // ✏️ 順序調整後改寫：原本這裡是「前方異常 → 工廠」，現在改成接飛天車
+      await g.say('系統::已為您安排無人飛天車，請前往出口搭乘。');
+      g.objective('搭乘飛天車');
       g.unlock('exit');
     },
     async leave(g) {
-      await g.say('退房手續自動完成。旅館門口，一台無人飛天車已經在等你了。');
       await g.goto('s4');
     },
   },
 });
+
+async function s3Upload(g) {
+  const el = document.getElementById('s3');
+  const bar = el.querySelector('.u-bar i');
+  const pct = el.querySelector('.u-pct');
+  const log = el.querySelector('.u-log');
+  // ✏️ 上傳過程中閃過的字
+  const lines = ['讀取：童年', '讀取：第一次騎腳踏車', '讀取：那天下雨的味道', '讀取：家裡', '讀取：咖啡廳', '讀取：公園', '壓縮中……', '移除冗餘情緒……'];
+  bar.style.width = '0'; pct.textContent = '0%'; log.textContent = '';
+  el.classList.add('uploading');
+  for (let i = 0; i <= 100; i += 2) {
+    bar.style.width = i + '%';
+    pct.textContent = i + '%';
+    if (i % 13 === 0) log.textContent = lines[Math.min(lines.length - 1, Math.floor(i / 13))];
+    await g.wait(55);
+  }
+  log.textContent = '上傳完成。';
+  await g.wait(700);
+  el.classList.remove('uploading');
+}
 </script>
 
 <!-- ======== 來自 scenes/s4-flying-car.html ======== -->
@@ -2186,7 +2258,7 @@ Game.scene('s3', {
     但完全無法自己決定路線或停下來
   - 遺物：一張折皺的舊公車票／沒有定位功能的手繪地圖
   - 印章：車票／翅膀章（第 4 枚）
-  - 下一站：飛天車強制停靠在目的地 →「記憶輸出區塊」（場景 5）
+  - 下一站：飛天車強制停靠在目的地 →「未來旅館」（場景 5）
   ✏️ = 最常需要改的文字；🥚 = 課堂文本彩蛋（不影響劇情）
 ================================================================== -->
 <section class="scene" id="s4">
@@ -2381,11 +2453,11 @@ Game.scene('s4', {
       // 強制停靠
       const s4 = document.getElementById('s4');
       s4.classList.add('arrive');
-      s4.querySelector('.s4-dest').textContent = '記憶輸出區塊';
+      s4.querySelector('.s4-dest').textContent = '未來旅館';   // ✏️ 順序調整後改寫
       g.objective('');
       await g.say([
         '系統::即將抵達目的地。',
-        '系統::本車將強制停靠於——記憶輸出區塊。',
+        '系統::本車將強制停靠於——未來旅館。',   // ✏️
       ]);
       await g.goto('s5');
     },
@@ -2403,234 +2475,164 @@ function s4CheckTried(g) {
 }
 </script>
 
-<!-- ======== 來自 scenes/s5-memory.html ======== -->
+<!-- ======== 來自 scenes/s5-hotel.html ======== -->
 <!-- =================================================================
-  場景 5：記憶輸出區塊（⚠️ 關鍵機關關卡）｜負責：組員 6
-  - 冰冷的數據中心，系統提示可以把大腦記憶「完整傳輸上傳到電腦」永遠保存
-  - 核心二選一：
-      上傳記憶   → 系統抽離記憶，玩家忘記自己來過這裡，觸發遊戲重置（清空印章，回到場景 0）
-      不上傳記憶 → 保留自己的不完美記憶，獲得記憶印章（第 5 枚）並離開
-  - 遺物：一張邊緣模糊、暈開的拍立得照片
-  - 下一站：拒絕上傳後，系統顯示前方異常 → 被引導至「機器人工廠」（場景 6）
+  場景 5：未來旅館｜負責：組員 4
+  - 全自動、零接觸、溫濕度完美控制的極簡旅館，沒有任何多餘的人類對話與服務生
+  - 遺物：一張手寫字跡模糊的飯店便條紙／有刮痕的舊鑰匙牌
+  - 印章：鑰匙／月亮章（第 5 枚）
+  - 下一站：退房時系統顯示前方異常 → 被引導至「機器人工廠」（場景 6）
   ✏️ = 最常需要改的文字；🥚 = 課堂文本彩蛋（不影響劇情）
 ================================================================== -->
 <section class="scene" id="s5">
-  <div class="layer" data-depth=".6">
+  <!-- 窗外夜景 -->
+  <div class="layer" data-depth="1.1">
     <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <defs>
-        <linearGradient id="s5-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#030814"/><stop offset=".55" stop-color="#0a1f3d"/><stop offset="1" stop-color="#020611"/></linearGradient>
-        <linearGradient id="s5-rack" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0b1426"/><stop offset="1" stop-color="#16243d"/></linearGradient>
-        <linearGradient id="s5-rackR" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#0b1426"/><stop offset="1" stop-color="#16243d"/></linearGradient>
-        <linearGradient id="s5-beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fe9ff" stop-opacity=".7"/><stop offset="1" stop-color="#28e1ff" stop-opacity="0"/></linearGradient>
-        <radialGradient id="s5-vp" cx=".5" cy=".46" r=".3"><stop offset="0" stop-color="#28e1ff" stop-opacity=".35"/><stop offset="1" stop-color="#28e1ff" stop-opacity="0"/></radialGradient>
+        <linearGradient id="s5-night" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050a1c"/><stop offset="1" stop-color="#1b2a55"/></linearGradient>
+        <radialGradient id="s5-moon"><stop offset="0" stop-color="#f4f6ff"/><stop offset=".25" stop-color="#dfe6ff" stop-opacity=".8"/><stop offset="1" stop-color="#9fb4ff" stop-opacity="0"/></radialGradient>
+        <pattern id="s5-lights" width="24" height="20" patternUnits="userSpaceOnUse"><rect width="24" height="20" fill="#0a1230"/><rect x="6" y="6" width="6" height="5" fill="#ffd9a0" opacity=".5"/></pattern>
       </defs>
-      <rect width="1600" height="900" fill="url(#s5-bg)"/>
-      <rect width="1600" height="900" fill="url(#s5-vp)"/>
-      <!-- 地板透視格線 -->
-      <g stroke="#28e1ff" stroke-opacity=".18" stroke-width="2">
-        <path d="M800 420L0 900M800 420L400 900M800 420L1200 900M800 420L1600 900M800 420L800 900"/>
-        <path d="M560 560H1040M380 660H1220M160 790H1440"/>
-      </g>
-      <!-- 左側機櫃 -->
-      <g>
-        <polygon points="0,60 560,330 560,520 0,820" fill="url(#s5-rack)"/>
-        <polygon points="0,60 560,330 560,340 0,80" fill="#1f3355"/>
-        <g class="s5-leds" fill="#28e1ff">
-          <rect x="80" y="200" width="10" height="5"/><rect x="140" y="240" width="8" height="4"/><rect x="220" y="270" width="8" height="4" fill="#ff3d7f"/>
-          <rect x="300" y="300" width="7" height="4"/><rect x="380" y="330" width="6" height="3"/><rect x="460" y="360" width="5" height="3" fill="#ffd23f"/>
-          <rect x="80" y="400" width="10" height="5" fill="#ffd23f"/><rect x="180" y="410" width="8" height="4"/><rect x="300" y="420" width="7" height="4"/><rect x="420" y="430" width="6" height="3" fill="#ff3d7f"/>
-          <rect x="100" y="600" width="10" height="5"/><rect x="240" y="560" width="8" height="4"/><rect x="380" y="520" width="6" height="3"/>
-        </g>
-        <path d="M120 120V770M260 190V700M390 250V640M490 300V570" stroke="#050b16" stroke-width="6"/>
-      </g>
-      <!-- 右側機櫃 -->
-      <g>
-        <polygon points="1600,60 1040,330 1040,520 1600,820" fill="url(#s5-rackR)"/>
-        <polygon points="1600,60 1040,330 1040,340 1600,80" fill="#1f3355"/>
-        <g class="s5-leds b" fill="#28e1ff">
-          <rect x="1510" y="200" width="10" height="5"/><rect x="1450" y="240" width="8" height="4" fill="#ffd23f"/><rect x="1370" y="270" width="8" height="4"/>
-          <rect x="1290" y="300" width="7" height="4" fill="#ff3d7f"/><rect x="1210" y="330" width="6" height="3"/><rect x="1130" y="360" width="5" height="3"/>
-          <rect x="1500" y="420" width="10" height="5"/><rect x="1380" y="430" width="8" height="4" fill="#ff3d7f"/><rect x="1240" y="440" width="7" height="4"/>
-          <rect x="1490" y="600" width="10" height="5" fill="#ffd23f"/><rect x="1350" y="560" width="8" height="4"/><rect x="1210" y="520" width="6" height="3"/>
-        </g>
-        <path d="M1480 120V770M1340 190V700M1210 250V640M1110 300V570" stroke="#050b16" stroke-width="6"/>
-      </g>
-      <!-- 光束與上傳椅 -->
-      <polygon points="740,0 860,0 960,760 640,760" fill="url(#s5-beam)" class="s5-beam"/>
-      <ellipse cx="800" cy="770" rx="210" ry="38" fill="#0c2340" stroke="#28e1ff" stroke-width="4"/>
-      <ellipse cx="800" cy="770" rx="150" ry="24" fill="none" stroke="#28e1ff" stroke-opacity=".5" stroke-width="2" class="s5-ring"/>
-      <g transform="translate(800 760)">
-        <path d="M-70 0h140l-20-80h-100z" fill="#cfd8ea"/>
-        <path d="M-60-80q0-150 60-160q60 10 60 160z" fill="#e8eef8"/>
-        <ellipse cx="0" cy="-230" rx="58" ry="22" fill="none" stroke="#28e1ff" stroke-width="5" class="s5-halo"/>
-      </g>
-      <!-- 地上的拍立得 -->
-      <g transform="translate(1180 800) rotate(-18)"><rect width="56" height="66" fill="#f1ebdc"/><rect x="5" y="5" width="46" height="44" fill="#8a7458"/></g>
-      <!-- 終端機 -->
-      <g transform="translate(330 640)"><rect width="140" height="100" rx="6" fill="#0b1830" stroke="#28e1ff" stroke-opacity=".6" stroke-width="2"/><rect x="60" y="100" width="20" height="80" fill="#0b1830"/>
-        <text x="70" y="40" text-anchor="middle" font-family="Anton, sans-serif" font-size="16" fill="#28e1ff" letter-spacing="2">ROLLBACK</text>
-        <text x="70" y="68" text-anchor="middle" font-family="Noto Sans TC, sans-serif" font-size="13" fill="#9fd8ff">回溯至 3 天前</text></g>
+      <rect width="1600" height="900" fill="url(#s5-night)"/>
+      <g fill="#fff"><circle cx="980" cy="140" r="1.5"/><circle cx="1180" cy="90" r="1.2"/><circle cx="1360" cy="180" r="1.5"/><circle cx="1460" cy="70" r="1"/><circle cx="1080" cy="230" r="1"/></g>
+      <circle cx="1280" cy="210" r="150" fill="url(#s5-moon)"/>
+      <circle cx="1280" cy="210" r="46" fill="#f4f6ff"/>
+      <g><path d="M900 640V430h70v210zM990 640V380h90v260zM1100 640V460h60v180zM1180 640V340h80v300zM1280 640V420h110v220zM1410 640V390h70v250zM1500 640V450h100v190z" fill="url(#s5-lights)"/></g>
     </svg>
   </div>
 
-  <!-- 🥚 大螢幕：REMEM（The Truth of Fact, the Truth of Feeling）＋ Moravec（How We Became Posthuman） -->
-  <div class="s5-screen svg-only">
-    <div class="t1">REMEM</div>
-    <div class="t2">記憶完整上傳 ・ 永久保存</div>
-    <div class="t3">MORAVEC 傳輸協定 v2　｜　身體只是資訊的載具</div>
+  <!-- 房間 -->
+  <div class="layer" data-depth=".3">
+    <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="s5-wall" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#aab6cc"/><stop offset=".6" stop-color="#d6deeb"/><stop offset="1" stop-color="#9aa7c0"/></linearGradient>
+        <linearGradient id="s5-floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8f9bb3"/><stop offset="1" stop-color="#4a5470"/></linearGradient>
+        <radialGradient id="s5-moonlight" cx=".72" cy=".5" r=".5"><stop offset="0" stop-color="#cfe0ff" stop-opacity=".45"/><stop offset="1" stop-color="#cfe0ff" stop-opacity="0"/></radialGradient>
+      </defs>
+      <path fill-rule="evenodd" fill="url(#s5-wall)" d="M0 0H1600V900H0Z M860 110H1560V640H860Z"/>
+      <rect x="860" y="110" width="700" height="530" fill="none" stroke="#eef2f8" stroke-width="14"/>
+      <path d="M1210 110v530" stroke="#eef2f8" stroke-width="8"/>
+      <rect y="680" width="1600" height="220" fill="url(#s5-floor)"/>
+      <polygon points="860,690 1560,690 1600,900 700,900" fill="#cfe0ff" opacity=".18"/>
+      <rect width="1600" height="900" fill="url(#s5-moonlight)"/>
+      <!-- 天花板的服務攝影機 -->
+      <g transform="translate(560 0)"><rect x="-4" y="0" width="8" height="40" fill="#7c879e"/><path d="M-40 40h80a40 40 0 0 1-80 0z" fill="#1b2236"/><circle cx="0" cy="58" r="8" fill="#28e1ff" class="s5-eye"/></g>
+      <!-- 門 -->
+      <rect x="60" y="210" width="200" height="480" fill="#c7d0e0" stroke="#a3aec4" stroke-width="4"/>
+      <rect x="226" y="440" width="16" height="44" rx="4" fill="#1b2236"/><rect x="230" y="446" width="8" height="8" fill="#ff3d7f" class="s5-lock"/>
+      <!-- 🥚 牆上的歡迎螢幕：旅館名 VASHTI（The Machine Stops 的主角） -->
+      <rect x="320" y="200" width="250" height="140" rx="8" fill="#0d1424"/>
+      <text x="445" y="250" text-anchor="middle" font-family="Anton, sans-serif" font-size="28" fill="#9fd8ff" letter-spacing="6">HOTEL VASHTI</text>
+      <text x="445" y="285" text-anchor="middle" font-family="Noto Sans TC, sans-serif" font-size="15" fill="#cfe0ff">您不需要離開這個房間</text>
+      <text x="445" y="312" text-anchor="middle" font-family="Noto Sans TC, sans-serif" font-size="13" fill="#7f93b8">22.0°C ・ 濕度 45% ・ 空氣品質 完美</text>
+      <!-- 唯一的按鈕 -->
+      <rect x="640" y="380" width="70" height="110" rx="35" fill="#eef2f8" stroke="#a3aec4" stroke-width="3"/>
+      <circle cx="675" cy="435" r="20" fill="#28e1ff" class="s5-btn"/>
+      <!-- 床 -->
+      <rect x="300" y="590" width="520" height="110" rx="6" fill="#f2f5fa"/>
+      <rect x="300" y="560" width="520" height="40" rx="6" fill="#ffffff"/>
+      <rect x="300" y="700" width="520" height="6" fill="#28e1ff" opacity=".6"/>
+      <rect x="320" y="540" width="140" height="34" rx="10" fill="#e6ebf3"/>
+      <!-- 床頭櫃 + 書 -->
+      <rect x="850" y="610" width="140" height="90" fill="#e3e8f1" stroke="#b9c3d6" stroke-width="3"/>
+      <rect x="866" y="650" width="108" height="34" rx="3" fill="#cdd5e3"/><rect x="900" y="664" width="40" height="5" rx="2" fill="#8c98b0"/>
+      <rect x="880" y="594" width="80" height="16" fill="#3a1d55"/><rect x="884" y="597" width="72" height="3" fill="#ffd23f"/>
+    </svg>
   </div>
 
-  <!-- 上傳進度（選擇上傳時才出現） -->
-  <div class="s5-upload" aria-hidden="true">
-    <div class="u1">UPLOADING MEMORY</div>
-    <div class="u-bar"><i></i></div>
-    <div class="u-pct">0%</div>
-    <div class="u-log"></div>
-  </div>
-
-  <!-- 📷 寫實畫面（assets/s5-memory.jpg）。換成照片後，在預覽模式按 E 把圓圈拖到對應的東西上 -->
+  <!-- 📷 寫實畫面（assets/s5-hotel.jpg）。換成照片後，在預覽模式按 E 把圓圈拖到對應的東西上 -->
   <div class="view">
-  <img class="photo" src="assets/s5-memory.jpg" alt="">
+  <img class="photo" src="assets/s5-hotel.jpg" alt="">
   <!-- 熱點 -->
-  <button class="hotspot" style="left:50%;top:70%" data-label="上傳座椅" data-act="decide" data-lock="chair"></button>
-  <button class="hotspot" style="left:50%;top:12%" data-label="大螢幕" data-act="screen"></button>
-  <button class="hotspot" style="left:15%;top:40%" data-label="伺服器機櫃"
-    data-say="伺服器燙得像在發燒，冷卻風扇的聲音震耳欲聾。|牆上的小字寫著：「本區每秒消耗冷卻水 ■■■ 公升。」"></button>
-  <button class="hotspot" style="left:25%;top:76%" data-label="終端機"
-    data-say="終端機上閃著一行字：「不滿意的記憶？可一鍵回溯至 3 天前。」|好像只要按下去，那三天就從來沒有發生過。"></button>
-  <button class="hotspot relic" style="left:74%;top:90%" data-label="地上的照片" data-act="relic" data-lock="relic"></button>
-  <button class="hotspot exit" style="left:50%;top:44%" data-label="前往前方（異常）" data-act="leave" data-lock="exit"></button>
+  <button class="hotspot" style="left:42.2%;top:48.3%" data-label="牆上的按鈕" data-act="button"></button>
+  <button class="hotspot" style="left:27.8%;top:29%" data-label="歡迎螢幕"
+    data-say="「歡迎入住 HOTEL VASHTI。您不需要離開這個房間。」|溫度、濕度、空氣，一切都剛剛好。剛剛好到讓人有點不安。"></button>
+  <button class="hotspot" style="left:35%;top:7%" data-label="天花板的攝影機"
+    data-say="天花板上有一顆藍色的眼睛，一直安靜地看著你。|這裡沒有服務生。需要什麼，它都已經知道了。"></button>
+  <button class="hotspot" style="left:57.5%;top:65%" data-label="床頭的書" data-act="book"></button>
+  <button class="hotspot" style="left:80%;top:24%" data-label="窗外的月亮"
+    data-say="月亮很圓，城市很亮。|整棟旅館安靜得聽不見任何一個人的聲音。"></button>
+  <button class="hotspot relic" style="left:57.5%;top:74%" data-label="床頭櫃的抽屜" data-act="relic"></button>
+  <button class="hotspot exit" style="left:10%;top:52%" data-label="退房 → 前往異常區域" data-act="leave" data-lock="exit"></button>
   </div>
 </section>
 
 <style>
-#s5 .s5-leds rect { animation: s5-blink 1.6s steps(2) infinite; }
-#s5 .s5-leds rect:nth-child(3n) { animation-duration: .9s; }
-#s5 .s5-leds rect:nth-child(4n+1) { animation-duration: 2.3s; }
-#s5 .s5-leds.b rect { animation-delay: -.5s; }
-@keyframes s5-blink { 50% { opacity: .15; } }
-#s5 .s5-beam { animation: s5-beam 3s ease-in-out infinite; }
-@keyframes s5-beam { 50% { opacity: .55; } }
-#s5 .s5-halo { animation: s5-halo 2s ease-in-out infinite; transform-origin: 0 -230px; }
-@keyframes s5-halo { 50% { transform: translateY(-8px) scale(1.06); stroke-opacity: .5; } }
-#s5 .s5-ring { animation: s5-ring 2.4s ease-out infinite; transform-origin: 800px 770px; }
-@keyframes s5-ring { from { transform: scale(.6); opacity: 1; } to { transform: scale(1.3); opacity: 0; } }
-#s5 .s5-screen {
-  position: absolute; left: 50%; top: 5%; transform: translateX(-50%); text-align: center; z-index: 2;
-  padding: .9cqw 2.2cqw; background: rgba(4,14,30,.75); border: 1px solid rgba(40,225,255,.6);
-  box-shadow: 0 0 40px rgba(40,225,255,.3); color: #cfefff;
-}
-#s5 .s5-screen .t1 { font: 3.2cqw var(--display); letter-spacing: .35em; color: #fff; text-shadow: 0 0 18px #28e1ff; }
-#s5 .s5-screen .t2 { font-size: max(12px, 1.25cqw); font-weight: 700; margin-top: .2em; }
-#s5 .s5-screen .t3 { font-size: max(10px, .85cqw); color: #7fa9c9; margin-top: .4em; }
-#s5 .s5-upload {
-  position: absolute; inset: 0; z-index: 25; display: none; flex-direction: column; align-items: center; justify-content: center;
-  background: rgba(1,6,14,.86); color: #cfefff;
-}
-#s5.uploading .s5-upload { display: flex; }
-#s5 .s5-upload .u1 { font: 2.4cqw var(--display); letter-spacing: .4em; color: #28e1ff; }
-#s5 .s5-upload .u-bar { width: 44%; height: 8px; margin-top: 2cqh; background: rgba(40,225,255,.15); }
-#s5 .s5-upload .u-bar i { display: block; height: 100%; width: 0; background: #28e1ff; box-shadow: 0 0 16px #28e1ff; }
-#s5 .s5-upload .u-pct { font: 3cqw var(--display); margin-top: 1.4cqh; }
-#s5 .s5-upload .u-log { margin-top: 2cqh; font-size: max(12px, 1.1cqw); color: #7fa9c9; min-height: 1.6em; }
+#s5 .s5-eye { animation: s5-eye 3s ease-in-out infinite; }
+@keyframes s5-eye { 50% { opacity: .35; } }
+#s5 .s5-btn { animation: s5-eye 2s ease-in-out infinite; filter: drop-shadow(0 0 8px #28e1ff); }
+#s5 .s5-lock { animation: s5-eye 1.4s steps(2) infinite; }
+#s5 .view .photo { transition: filter 2.5s; }
+#s5.morning .view .photo { filter: brightness(1.3) saturate(.85) sepia(.15); }
+#s5.morning .layer:first-child { filter: hue-rotate(-30deg) brightness(1.8) saturate(.7); transition: filter 2.5s; }
 </style>
 
 <script>
 Game.scene('s5', {
-  title: '記憶輸出區塊',
-  en: 'MEMORY OUTPUT BLOCK',
-  color: '#28e1ff',
-  tip: '這裡的選擇，會影響你能不能繼續往前走。',
-  objective: '',
+  title: '未來旅館',
+  en: 'HOTEL · ZERO CONTACT',
+  color: '#7fb2ff',
+  tip: '這間旅館不需要任何人。',
+  objective: '在房間裡休息',
 
   async enter(g) {
-    document.getElementById('s5').classList.remove('uploading');
+    document.getElementById('s5').classList.remove('morning');
     // ✏️ 進場文字
     await g.say([
-      '飛天車的門自動打開。眼前是一座冰冷的數據中心。',
-      '系統::歡迎來到記憶輸出區塊。',
-      '系統::您可以將大腦中的記憶完整傳輸、上傳到電腦，永遠保存。',
+      '飛天車停在一棟全自動、零接觸的旅館門口。',   // ✏️ 順序調整後補寫（現在接在飛天車後面）
+      '入住、開門、點燈、調整溫度，全都不需要跟任何人說話。',
+      '櫃檯沒有人，走廊沒有人。整間旅館，好像只有你一個。',
     ]);
-    g.objective('決定要不要上傳你的記憶');
-    g.unlock('chair');
-    g.unlock('relic');
+    g.objective('看看這個完美的房間');
   },
 
   actions: {
-    async screen(g) {
+    async button(g) {
+      // 🥚 The Machine Stops：所有需求都只要按一個按鈕
       await g.say([
-        '螢幕上寫著：「REMEM——記憶完整上傳，永久保存。」',
-        '底下一行小字：「身體只是資訊的載具。」',
+        '牆上只有一個按鈕。',
+        '你按下去，床鋪自動調好角度，燈光變暗，耳邊響起輕柔的音樂。',
+        '系統::還有什麼需要嗎？您不需要離開這個房間。',
       ]);
     },
-    async relic(g, el) {
-      // ✏️ 遺物內容（企劃：一張邊緣模糊、暈開的拍立得照片）
+    async book(g) {
+      // 🥚 The Machine Stops：Vashti 枕邊的《機器之書》
+      await g.say([
+        '床頭放著一本厚厚的書，封面燙金寫著《使用說明》。',
+        '翻開第一頁：「遇到任何問題，請參照本書。本書會回答一切。」',
+      ]);
+    },
+    async relic(g) {
+      if (g.hasStamp(5)) return g.say('抽屜裡已經空了。');
+      await g.say('你拉開抽屜。在一堆整齊的說明卡下面，夾著一張皺皺的紙。');
+      // ✏️ 遺物內容（企劃：手寫字跡模糊的飯店便條紙／有刮痕的舊鑰匙牌）
       await g.relic({
-        name: '邊緣模糊、暈開的拍立得照片',
-        emoji: '📷',
+        name: '手寫字跡模糊的飯店便條紙',
+        emoji: '📝',
         img: 'assets/s5-relic.jpg',   // 📷 遺物照片（沒有的話會顯示上面的 emoji）
-        desc: '照片的邊緣已經暈開，看不太清楚上面的人是誰。',
+        desc: '紙上的字被水暈開了，還有一個寫錯又劃掉的字。',
         memory: [
-          '你想不起來這是哪一天拍的了。',
-          '只記得那天的陽光很刺眼，大家都在笑。',
-          '記憶會模糊，會遺忘。可是那種感覺，是真的。',
+          '以前的旅館，櫃檯後面會站著一個人。',
+          '他會把你的名字唸錯，也會在你晚歸的時候留一張字條給你。',
+          '那些偶爾出錯的話，是有溫度的。',
         ],
       });
-      el.classList.remove('unlocked');
-    },
-    async decide(g) {
-      // ⚠️ 核心二選一
-      const pick = await g.choose([
-        { label: '上傳記憶', value: 'upload' },
-        { label: '不上傳記憶', value: 'keep', danger: true },
-      ], { prompt: '系統::是否開始上傳記憶？' });
-
-      if (pick === 'upload') {
-        await s5Upload(g);
-        // 系統抽離記憶 → 忘記來過這裡 → 重置（清空印章，回到場景 0）
-        await g.resetLoop({ title: '記憶已上傳', sub: 'MEMORY UPLOADED · 你忘記了自己來過這裡' });
-        return;
-      }
-
-      // ✏️ 不上傳記憶
-      await g.say([
-        '你從椅子旁邊退開。',
-        '系統::……了解。您選擇保留不完美的記憶。',
-      ]);
       await g.stamp(5);
-      g.relock('chair');
+      document.getElementById('s5').classList.add('morning');
+      await g.say('天亮了。');
+      // ✏️ 順序調整後：「前方異常 → 工廠」從記憶輸出區塊移到這裡
       g.shake();
       g.flash('#ff3d7f');
       await g.say('系統::警告。前方區域出現異常。請立即前往處理。');
-      g.objective('前往前方的異常區域');
+      g.objective('退房，前往前方的異常區域');
       g.unlock('exit');
     },
     async leave(g) {
-      await g.say('系統::正在引導您前往——機器人工廠。');
+      await g.say(['退房手續自動完成。', '系統::正在引導您前往——機器人工廠。']);   // ✏️
       await g.goto('s6');
     },
   },
 });
-
-async function s5Upload(g) {
-  const el = document.getElementById('s5');
-  const bar = el.querySelector('.u-bar i');
-  const pct = el.querySelector('.u-pct');
-  const log = el.querySelector('.u-log');
-  // ✏️ 上傳過程中閃過的字
-  const lines = ['讀取：童年', '讀取：第一次騎腳踏車', '讀取：那天下雨的味道', '讀取：咖啡廳', '讀取：公園', '讀取：旅館', '壓縮中……', '移除冗餘情緒……'];
-  bar.style.width = '0'; pct.textContent = '0%'; log.textContent = '';
-  el.classList.add('uploading');
-  for (let i = 0; i <= 100; i += 2) {
-    bar.style.width = i + '%';
-    pct.textContent = i + '%';
-    if (i % 13 === 0) log.textContent = lines[Math.min(lines.length - 1, Math.floor(i / 13))];
-    await g.wait(55);
-  }
-  log.textContent = '上傳完成。';
-  await g.wait(700);
-  el.classList.remove('uploading');
-}
 </script>
 
 <!-- ======== 來自 scenes/s6-factory.html ======== -->
