@@ -378,6 +378,7 @@
       def.el.querySelectorAll('.hotspot.seen').forEach((n) => n.classList.remove('seen'));
       def.el.querySelectorAll('.view').forEach((v, i) => v.classList.toggle('active', i === 0));
       refreshPhoto(def.el);
+      clampHotspots();
       cam.x = cam.y = cam.tx = cam.ty = 0; cam.lockUntil = 0;
       blur(0, 10);
       setHud(def);
@@ -415,6 +416,22 @@
   function unlock(name) {
     const sc = scenes[state.current] && scenes[state.current].el;
     if (sc) sc.querySelectorAll(`[data-lock="${name}"]`).forEach((n) => n.classList.add('unlocked'));
+    clampHotspots();
+  }
+  /** 視窗比例跟 16:9 差很多時，插圖邊緣會被裁掉；把跑到畫面外的熱點推回畫面內（有照片的場景可以轉頭看，不用推） */
+  function clampHotspots() {
+    const sr = stage.getBoundingClientRect();
+    const mx = Math.max(24, sr.width * 0.03), my = Math.max(24, sr.height * 0.05);
+    stage.querySelectorAll('.scene.active .view.active:not(.has-photo) .hotspot').forEach((h) => {
+      h.style.translate = '';
+      if (editing) return;
+      const r = h.getBoundingClientRect();
+      if (!r.width) return;
+      const x = r.left + 17, y = r.top + r.height / 2;   // 圓點中心
+      const dx = Math.min(Math.max(x, sr.left + mx), sr.right - mx - 80) - x;
+      const dy = Math.min(Math.max(y, sr.top + my), sr.bottom - my) - y;
+      if (dx || dy) h.style.translate = `${Math.round(dx)}px ${Math.round(dy)}px`;
+    });
   }
   function relock(name) {
     const sc = scenes[state.current] && scenes[state.current].el;
@@ -463,7 +480,7 @@
         else { img.addEventListener('load', ok); img.addEventListener('error', () => v.classList.add('no-photo')); }
       });
     });
-    if (window.ResizeObserver) new ResizeObserver(() => stage.querySelectorAll('.view.has-photo').forEach(layoutView)).observe(stage);
+    if (window.ResizeObserver) new ResizeObserver(() => { stage.querySelectorAll('.view.has-photo').forEach(layoutView); clampHotspots(); }).observe(stage);
     requestAnimationFrame(tick);
   }
   function refreshPhoto(sc) {
@@ -530,6 +547,7 @@
     await wait(ms / 2);
     sc.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', v === next));
     refreshPhoto(sc);
+    clampHotspots();
     if (opts.from === 'up' && next._h) { cam.y = next._h * 0.18; }
     cam.tx = 0; cam.ty = 0; cam.lockUntil = performance.now() + ms * 1.6;
     blur(0, ms);
@@ -567,6 +585,7 @@
     editing = !editing;
     stage.classList.toggle('editing', editing);
     ui.editPanel.hidden = !editing;
+    clampHotspots();
     if (editing) { renderEditPanel(); toast('編輯模式：拖曳圓圈調整位置，下面的文字可以複製貼回場景檔。再按 E 結束。', 5000); }
   }
   function hsParent(h) { return h.closest('.view') || h.closest('.scene'); }

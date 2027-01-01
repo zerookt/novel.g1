@@ -29,11 +29,12 @@ button { font-family: inherit; }
 button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .glass { background: var(--glass); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 
-/* ---------- 舞台：固定 16:9，自動縮放 ---------- */
+/* ---------- 舞台：填滿整個視窗（不留黑邊）。畫面內容以 16:9 為基準，視窗比例不同時裁掉邊緣 ---------- */
 #stage {
   position: relative;
-  width: min(100vw, 177.78vh);
-  height: min(56.25vw, 100vh);
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
   overflow: hidden;
   container-type: size;
   background: #000;
@@ -52,13 +53,22 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .scene { position: absolute; inset: 0; display: none; overflow: hidden; }
 .scene.active { display: block; animation: sceneIn 1.2s ease both; filter: blur(var(--blur, 0px)); transition: filter var(--blur-ms, 600ms) ease; }
 @keyframes sceneIn { from { opacity: 0; } to { opacity: 1; } }
-.layer { position: absolute; inset: -3%; transition: transform .6s cubic-bezier(.2,.7,.2,1); will-change: transform; }
+/* 插圖和沒有照片時的熱點，都放在同一個置中的 16:9「cover」框裡，視窗比例改變也不會錯位 */
+.layer {
+  position: absolute; left: 50%; top: 50%; translate: -50% -50%;
+  width: calc(max(100cqw, 177.78cqh) * 1.06); height: calc(max(100cqh, 56.25cqw) * 1.06);
+  transition: transform .6s cubic-bezier(.2,.7,.2,1); will-change: transform;
+}
 .layer > svg, .art > svg { width: 100%; height: 100%; display: block; }
 .art { position: absolute; inset: 0; }
 
 /* ---------- 寫實照片畫面（.view） ---------- */
 .view { position: absolute; inset: 0; z-index: 2; }
 .view:not(.active) { display: none; }
+.view:not(.has-photo) {
+  inset: auto; left: 50%; top: 50%; translate: -50% -50%;
+  width: max(100cqw, 177.78cqh); height: max(100cqh, 56.25cqw);
+}
 .view > img.photo { display: none; }
 .view.has-photo { inset: auto; left: 50%; top: 50%; transform: translate(-50%, -50%); will-change: transform; }
 .view.has-photo > img.photo {
