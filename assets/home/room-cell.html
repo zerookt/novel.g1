@@ -766,7 +766,7 @@ const lens = new ShaderPass({
   void main(){
     vec2 c=vUv-.5;vec2 ca=c*vec2(asp,1.);float r2=dot(ca,ca);
     vec2 uv=.5+c*(1.+.1*r2)*.955;
-    vec2 dir=uv-.5;float k=.0035*r2*3.;float br=.003*r2*3.;
+    vec2 dir=uv-.5;float k=.0035*r2*3.;float br=.0016*r2*3.;/* 四周的模糊（原本 .003，調輕一點） */
     vec3 col=vec3(0.);
     for(int i=0;i<8;i++){float a=float(i)*.785+.3;vec2 o=vec2(cos(a),sin(a))*br;
       col.r+=texture2D(tDiffuse,uv+o+dir*k).r;col.g+=texture2D(tDiffuse,uv+o).g;col.b+=texture2D(tDiffuse,uv+o-dir*k).b;}
@@ -1227,6 +1227,37 @@ function frame() {
   composer.render();
   requestAnimationFrame(frame);
 }
+/* ---------------- 鏡頭拉近拉遠：滾輪、+ / -（0 回到原本）、雙指捏合 ----------------
+   改的是鏡頭視角（FOV），所以可以拉遠看到更多房間。遊戲外層的 ＋／− 按鈕會傳 {zoom}，這裡滾輪改了會回報 {zoomed}。 */
+const BASE_FOV = 70, ZOOM_MIN = .65, ZOOM_MAX = 1.8;
+let ZOOM = 1;
+function setZoom(z, tell) {
+  ZOOM = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, +z || 1));
+  camera.fov = 2 * Math.atan(Math.tan(BASE_FOV * Math.PI / 360) / ZOOM) * 180 / Math.PI;
+  camera.updateProjectionMatrix();
+  if (tell) send({ zoomed: ZOOM });
+}
+addEventListener('wheel', (e) => {
+  if (e.ctrlKey || e.target.closest('#pad, #cardm, #stampv')) return;
+  e.preventDefault();
+  setZoom(ZOOM * Math.exp(-Math.max(-120, Math.min(120, e.deltaY)) * .0016), true);
+}, { passive: false });
+addEventListener('keydown', (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === '+' || e.key === '=') setZoom(ZOOM * 1.18, true);
+  else if (e.key === '-' || e.key === '_') setZoom(ZOOM / 1.18, true);
+  else if (e.key === '0') setZoom(1, true);
+});
+{ const tp = new Map(); let pz = null;
+  addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') return; tp.set(e.pointerId, [e.clientX, e.clientY]);
+    if (tp.size === 2) { const [a, b] = [...tp.values()]; pz = { d: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, z: ZOOM }; } });
+  addEventListener('pointermove', (e) => { if (!tp.has(e.pointerId)) return; tp.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pz && tp.size === 2) { const [a, b] = [...tp.values()]; setZoom(pz.z * Math.hypot(a[0] - b[0], a[1] - b[1]) / pz.d, true); } });
+  const up = (e) => { tp.delete(e.pointerId); if (tp.size < 2) pz = null; };
+  addEventListener('pointerup', up); addEventListener('pointercancel', up); }
+addEventListener('message', (m) => { if (m.data && typeof m.data.zoom === 'number') setZoom(m.data.zoom, false); });
+send({ zoomHello: 1 });
+
 addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight); lens.uniforms.asp.value = innerWidth / innerHeight;

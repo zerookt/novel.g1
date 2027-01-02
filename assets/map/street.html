@@ -158,6 +158,15 @@ scene.fog = new THREE.Fog(0xa9bccb, 70, 360);
 const pmrem = new THREE.PMREMGenerator(renderer);
 const camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, .05, 900);
 camera.rotation.order = 'YXZ';
+/* 鏡頭拉近拉遠（滾輪、+ / -、雙指；遊戲外層的 ＋／− 按鈕會傳 {zoom}）：改的是視角 FOV。輸入在檔案最後面 */
+let BASE_FOV = 62, ZOOM = 1;
+const ZOOM_MIN = .65, ZOOM_MAX = 1.8;
+function setZoom(z, tell) {
+  ZOOM = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, +z || 1));
+  camera.fov = 2 * Math.atan(Math.tan(BASE_FOV * Math.PI / 360) / ZOOM) * 180 / Math.PI;
+  camera.updateProjectionMatrix();
+  if (tell && IN_GAME) try { parent.postMessage({ zoomed: ZOOM }, '*'); } catch {}
+}
 
 /* ---------------- 小工具 ---------------- */
 let seed = 7;
@@ -1200,7 +1209,7 @@ function setView(v) {
   if (player) player.visible = VIEW === 'tp';
   $('#view span').textContent = L(VIEW === 'fp' ? UI.tp : UI.fp);
   $('#cross').classList.toggle('hide', VIEW !== 'fp');
-  camera.fov = VIEW === 'fp' ? (WHO === 'cat' ? 72 : 64) : 52; camera.updateProjectionMatrix();
+  BASE_FOV = VIEW === 'fp' ? (WHO === 'cat' ? 72 : 64) : 52; setZoom(ZOOM);   // 視角 × 玩家的拉近拉遠
   lens.uniforms.catv.value = WHO === 'cat' && VIEW === 'fp' ? 1 : 0;
   if (VIEW === 'tp') { cam.tpitch = cam.pitch = 0; cam.pos.set(P.pos.x + Math.sin(cam.yaw) * camDist(), camH(), P.pos.z + Math.cos(cam.yaw) * camDist()); cam.look.copy(P.pos); }
   fadeables.forEach((b) => { b.a = 1; b.mats.forEach((m) => { m.opacity = 1; m.transparent = false; m.depthWrite = true; m.needsUpdate = true; }); b.g.children.forEach((o) => (o.visible = true)); });
@@ -1629,6 +1638,28 @@ function frame() {
   composer.render();
   requestAnimationFrame(frame);
 }
+/* ---------- 鏡頭拉近拉遠的輸入（setZoom 在鏡頭建立的地方） ---------- */
+addEventListener('wheel', (e) => {
+  if (e.ctrlKey) return;
+  e.preventDefault();
+  setZoom(ZOOM * Math.exp(-Math.max(-120, Math.min(120, e.deltaY)) * .0016), true);
+}, { passive: false });
+addEventListener('keydown', (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === '+' || e.key === '=') setZoom(ZOOM * 1.18, true);
+  else if (e.key === '-' || e.key === '_') setZoom(ZOOM / 1.18, true);
+  else if (e.key === '0') setZoom(1, true);
+});
+{ const tp = new Map(); let pz = null;
+  addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') return; tp.set(e.pointerId, [e.clientX, e.clientY]);
+    if (tp.size === 2) { const [a, b] = [...tp.values()]; pz = { d: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, z: ZOOM }; } });
+  addEventListener('pointermove', (e) => { if (!tp.has(e.pointerId)) return; tp.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pz && tp.size === 2) { const [a, b] = [...tp.values()]; setZoom(pz.z * Math.hypot(a[0] - b[0], a[1] - b[1]) / pz.d, true); } });
+  const up = (e) => { tp.delete(e.pointerId); if (tp.size < 2) pz = null; };
+  addEventListener('pointerup', up); addEventListener('pointercancel', up); }
+addEventListener('message', (m) => { if (m.data && typeof m.data.zoom === 'number') setZoom(m.data.zoom, false); });
+send({ zoomHello: 1 });
+
 addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight); lens.uniforms.asp.value = innerWidth / innerHeight;

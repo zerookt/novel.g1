@@ -72,9 +72,15 @@
       <div id="editPanel" hidden></div>
       <div id="loader"><div class="stripes"></div><div class="num"></div><div class="title"></div><div class="sub"></div><div class="tip"></div><div class="bar"><i></i></div></div>
       <div id="toast"></div>
+      <div id="zoomBar" hidden><button type="button" data-z="in" aria-label="拉近 Zoom in">+</button><button type="button" data-z="out" aria-label="拉遠 Zoom out">−</button></div>
     `);
-    ['fx', 'hud', 'cardBtn', 'loopTag', 'choices', 'dialog', 'timer', 'modal', 'memory', 'banner', 'glitch', 'loader', 'toast', 'eyes', 'editPanel']
+    ['fx', 'hud', 'cardBtn', 'loopTag', 'choices', 'dialog', 'timer', 'modal', 'memory', 'banner', 'glitch', 'loader', 'toast', 'eyes', 'editPanel', 'zoomBar']
       .forEach((id) => { ui[id] = document.getElementById(id); });
+    ui.zoomBar.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const b = e.target.closest('[data-z]');
+      if (b) zoomStep(b.dataset.z === 'in' ? 1 : -1);
+    });
     ui.who = ui.dialog.querySelector('.who');
     ui.text = ui.dialog.querySelector('.text');
     ui.next = ui.dialog.querySelector('.next');
@@ -118,12 +124,57 @@
       if ((e.key === ' ' || e.key === 'Enter') && advance) { e.preventDefault(); advance(); }
       if (e.key === 'Escape' && !ui.modal.hidden && ui.modal.dataset.closable) closeModal();
       if (preview && (e.key === 'e' || e.key === 'E') && !e.ctrlKey && !e.metaKey) toggleEdit();
+      // 鏡頭拉近拉遠：+ / -，0 回到原本（Ctrl + 加減號留給瀏覽器自己的縮放）
+      if (!e.ctrlKey && !e.metaKey && !e.altKey && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName || '')) {
+        if (e.key === '+' || e.key === '=') zoomStep(1);
+        else if (e.key === '-' || e.key === '_') zoomStep(-1);
+        else if (e.key === '0') setZoom(1);
+      }
+    });
+    // 滑鼠滾輪：拉近拉遠（視窗、回憶、編輯面板裡的捲動不算）
+    stage.addEventListener('wheel', (e) => {
+      if (e.ctrlKey || e.target.closest('#modal, #memory, #editPanel, #choices')) return;
+      e.preventDefault();
+      setZoom(getZoom() * Math.exp(-Math.max(-120, Math.min(120, e.deltaY)) * 0.0016));
+    }, { passive: false });
+    // 雙指捏合（手機）
+    const touches = new Map();
+    let pinch = null;
+    stage.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse') return;
+      touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (touches.size === 2) {
+        const [a, b] = [...touches.values()];
+        pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, z: getZoom() };
+        drag = null; dragMoved = true;   // 捏合不算轉頭，也不算點擊
+      }
+    });
+    stage.addEventListener('pointermove', (e) => {
+      if (!touches.has(e.pointerId)) return;
+      touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pinch && touches.size === 2) {
+        const [a, b] = [...touches.values()];
+        setZoom(pinch.z * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d);
+      }
+    });
+    const endTouch = (e) => { touches.delete(e.pointerId); if (touches.size < 2) pinch = null; };
+    stage.addEventListener('pointerup', endTouch);
+    stage.addEventListener('pointercancel', endTouch);
+    // 3D 場景（iframe）回報自己的倍率，或剛啟動時來要目前的倍率
+    window.addEventListener('message', (e) => {
+      const d = e.data;
+      if (!d || typeof d !== 'object') return;
+      const sc = state.current && scenes[state.current] && scenes[state.current].el;
+      const fromHere = sc && [...sc.querySelectorAll('iframe')].some((f) => f.contentWindow === e.source);
+      if (!fromHere) return;
+      if (d.zoomHello) { try { e.source.postMessage({ zoom: getZoom() }, '*'); } catch (err) { /* 忽略 */ } }
+      if (typeof d.zoomed === 'number') setZoom(d.zoomed, { fromFrame: true });
     });
     // 觸控：手指拖曳＝轉頭看（直向手機一次只看得到場景中間一段）。拖過的那一下不算點擊
     let drag = null, dragMoved = false;
     stage.addEventListener('pointerdown', (e) => {
       dragMoved = false;
-      if (e.pointerType !== 'mouse' && !editing) drag = { id: e.pointerId, x: e.clientX, y: e.clientY, dist: 0 };
+      if (e.pointerType !== 'mouse' && !editing && touches.size < 2) drag = { id: e.pointerId, x: e.clientX, y: e.clientY, dist: 0 };
     });
     const endDrag = (e) => { if (drag && e.pointerId === drag.id) drag = null; };
     stage.addEventListener('pointerup', endDrag);
@@ -481,7 +532,8 @@
   function lookBy(dx, dy) {
     const v = activeView();
     if (v && v._w) {   // 寫實照片：交給鏡頭系統
-      const rx = Math.max(1, (v._w - stage.clientWidth) / 2), ry = Math.max(1, (v._h - stage.clientHeight) / 2);
+      const z = getZoom();
+      const rx = Math.max(1, (v._w * z - stage.clientWidth) / 2), ry = Math.max(1, (v._h * z - stage.clientHeight) / 2);
       cam.mx = Math.max(-0.5, Math.min(0.5, cam.mx - dx / (2 * rx * 0.92)));
       cam.my = Math.max(-0.5, Math.min(0.5, cam.my - dy / (2 * ry * 0.8)));
       return;
@@ -539,6 +591,47 @@
     if (sc) sc.querySelectorAll(`[data-lock="${name}"]`).forEach((n) => n.classList.remove('unlocked'));
   }
 
+  /* ================= 鏡頭拉近拉遠 =================
+   * 滑鼠滾輪、鍵盤 + / -（0 回到原本）、手機雙指捏合、畫面右邊的 ＋ / − 按鈕。
+   * - 寫實照片：直接放大縮小（最小到整張照片剛好蓋滿畫面）
+   * - 插圖：只能放大
+   * - 3D 場景（iframe）：把 {zoom: z} 傳給 iframe，由它改鏡頭視角（FOV），所以可以拉得比較遠。
+   *   iframe 自己處理滾輪後回傳 {zoomed: z}；iframe 一啟動就傳 {zoomHello: 1}，引擎回覆目前的倍率。
+   * 場景設定：zoom: [最小, 最大]（3D 場景用，例如 [0.55, 1.8]）、zoom: false（不能縮放）、
+   *          onZoom(z, g)（場景自己畫 3D 時自己改鏡頭，例如場景 1）。每個場景各自記住倍率。 */
+  const zoomOf = {};
+  function zoomRange() {
+    const def = scenes[state.current];
+    if (!def || def.noHud || def.zoom === false) return [1, 1];
+    if (Array.isArray(def.zoom)) return def.zoom;
+    const v = activeView();
+    // 照片最小縮到「剛好蓋滿畫面」再多 3%（留給呼吸晃動，不會露出邊）
+    if (v && v._w) return [Math.min(1, 1.03 * Math.max(stage.clientWidth / v._w, stage.clientHeight / v._h)), 2];
+    return [1, 2];
+  }
+  function getZoom() { return zoomOf[state.current] || 1; }
+  function setZoom(z, opt) {
+    const id = state.current, def = scenes[id];
+    if (!def || !def.el) return;
+    const [lo, hi] = zoomRange();
+    z = Math.max(lo, Math.min(hi, +z || 1));
+    zoomOf[id] = z;
+    // 照片由 tick() 縮放；插圖用 CSS 變數 --zoom（3D 場景不縮放 DOM，交給 iframe / onZoom）
+    def.el.style.setProperty('--zoom', Array.isArray(def.zoom) ? '1' : z.toFixed(4));
+    if (!(opt && opt.fromFrame)) def.el.querySelectorAll('iframe').forEach((f) => { try { f.contentWindow.postMessage({ zoom: z }, '*'); } catch (e) { /* 還沒載入 */ } });
+    if (def.onZoom) { try { def.onZoom(z, Game); } catch (e) { console.error(e); } }
+    renderZoom();
+    queueClamp();
+  }
+  function renderZoom() {
+    if (!ui.zoomBar) return;
+    const [lo, hi] = zoomRange(), z = getZoom();
+    ui.zoomBar.hidden = hi - lo < 0.01;
+    ui.zoomBar.querySelector('[data-z="in"]').disabled = z >= hi - 0.001;
+    ui.zoomBar.querySelector('[data-z="out"]').disabled = z <= lo + 0.001;
+  }
+  function zoomStep(dir) { setZoom(getZoom() * Math.pow(1.18, dir)); }
+
   /* ================= 記憶重置（Loop） ================= */
   async function resetLoop(opts) {
     opts = opts || {};
@@ -581,12 +674,14 @@
         else { img.addEventListener('load', ok); img.addEventListener('error', () => v.classList.add('no-photo')); }
       });
     });
-    if (window.ResizeObserver) new ResizeObserver(() => { stage.querySelectorAll('.view.has-photo').forEach(layoutView); setPan(pan); clampHotspots(); }).observe(stage);
+    if (window.ResizeObserver) new ResizeObserver(() => { stage.querySelectorAll('.view.has-photo').forEach(layoutView); setPan(pan); if (state.current) setZoom(getZoom(), { fromFrame: true }); clampHotspots(); }).observe(stage);
     requestAnimationFrame(tick);
   }
   function refreshPhoto(sc) {
     const v = sc.querySelector('.view.active');
     sc.classList.toggle('photo-on', !!(v && v.classList.contains('has-photo')));
+    // 照片載入或換畫面後，可縮放的範圍會變：重新套用一次倍率
+    if (state.current && scenes[state.current] && scenes[state.current].el === sc) setZoom(getZoom());
   }
   function layoutView(v) {
     const sw = stage.clientWidth, sh = stage.clientHeight;
@@ -604,8 +699,9 @@
     requestAnimationFrame(tick);
     const v = activeView();
     if (!v || !v._w) return;
-    const rx = Math.max(0, (v._w - stage.clientWidth) / 2);
-    const ry = Math.max(0, (v._h - stage.clientHeight) / 2);
+    const z = getZoom();   // 鏡頭拉近拉遠
+    const rx = Math.max(0, (v._w * z - stage.clientWidth) / 2);
+    const ry = Math.max(0, (v._h * z - stage.clientHeight) / 2);
     if (performance.now() > cam.lockUntil && !editing) {
       cam.tx = -cam.mx * 2 * rx * 0.92;
       cam.ty = -cam.my * 2 * ry * 0.8;
@@ -625,14 +721,14 @@
     }
     const x = Math.max(-rx, Math.min(rx, cam.x)) + bx;
     const y = Math.max(-ry, Math.min(ry, cam.y)) + by;
-    v.style.transform = `translate(calc(-50% + ${x.toFixed(1)}px), calc(-50% + ${y.toFixed(1)}px)) rotate(${rot.toFixed(3)}deg) scale(${sc.toFixed(4)})`;
+    v.style.transform = `translate(calc(-50% + ${x.toFixed(1)}px), calc(-50% + ${y.toFixed(1)}px)) rotate(${rot.toFixed(3)}deg) scale(${(sc * z).toFixed(4)})`;
   }
   /** 讓鏡頭看向圖片上的某一點（百分比），ms 毫秒內不受滑鼠影響 */
   function look(px, py, ms) {
     const v = activeView();
     if (!v) return wait(ms || 0);
-    cam.tx = (0.5 - px / 100) * v._w;
-    cam.ty = (0.5 - py / 100) * v._h;
+    cam.tx = (0.5 - px / 100) * v._w * getZoom();
+    cam.ty = (0.5 - py / 100) * v._h * getZoom();
     cam.lockUntil = performance.now() + (ms || 1800);
     return wait(ms || 1800);
   }
@@ -758,6 +854,7 @@
     scene, goto, say, choose, relic, stamp, objective, unlock, relock,
     toast, wait, shake, flash, resetLoop, modal, closeModal, hideDialog, giveCard, openCard,
     look, view, hasPhoto, blur, eyes, blink,
+    zoom: setZoom, get zoomLevel() { return getZoom(); },
     hasStamp: (n) => state.stamps.has(n),
     get stampCount() { return state.stamps.size; },
     get loop() { return state.loop; },

@@ -104,6 +104,7 @@ Game.scene('map', {
   en: 'THE BLOCK · 街區',
   color: '#b9c3c6',
   tip: 'W A S D 或點地面走動，拖曳轉動視角，在門口按 E 進入。',
+  zoom: [0.65, 1.8],  // 3D 街區：滾輪／＋－ 改鏡頭視角（street.html 的 setZoom）
   enter(g, opts) {
     // 從哪個場景出來：goto('map', {from:'s3'})；預覽時用網址 #s3
     // opts.spawn：站在別的門口（例如飛天車強制停靠在旅館 → 站在旅館門口）

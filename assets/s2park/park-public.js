@@ -53,7 +53,7 @@
     { path: [[0.1, 4.0], [0.1, 19.5]], speed: 0.85, phase: 0.6, f: true, pants: 0x2b2e33 },
     // 草坡上散步（從石階上去）
     { path: [[-4.3, 12.4], [-6.6, 13.2], [-7.0, 14.2], [-7.0, 16.2], [-7.6, 17.0], [-6.4, 18.8], [-5.4, 20.2]], speed: 0.9, phase: 0.2, f: true, pants: 0x4a4f57 },
-    { path: [[-5.0, 11.4], [-7.6, 12.6], [-9.2, 15.6], [-9.0, 16.9]], speed: 1.0, phase: 0.7, top: 0x6a7470, bottom: 0x2b2e33, hair: 0x2a221d, robodog: true },   // 機器狗跟在旁邊
+    { path: [[-4.4, 12.4], [-6.9, 11.6], [-7.0, 9.6], [-9.5, 9.1], [-12.0, 9.4]], speed: 1.0, phase: 0.7, top: 0x6a7470, bottom: 0x2b2e33, hair: 0x2a221d, robodog: true },   // 機器狗跟在旁邊
     // 看標語
     { at: [1.85, 7.15], face: -80, f: true, pants: 0x55606a },
     { at: [1.9, 8.75], face: -100, top: 0x2f3a4a, bottom: 0x7d786c, hat: true },
@@ -97,9 +97,9 @@
   //   kind: 'cat' 真的貓、'robodog' 機器狗；area: 'deck' 棧道、'hill' 草坡；at 是出生的位置
   const ANIMALS = [
     { kind: 'cat', fur: { base: '#7a6a58', stripe: '#3a3028', belly: '#cbbfae' }, at: [-1.3, 7.4], area: 'deck' },   // 咖啡座附近的虎斑貓
-    { kind: 'cat', fur: { base: '#8d8f8f', belly: '#dcdad4' }, at: [-10.0, 16.0], area: 'hill', eye: ['#9fc7a0', '#4f7a52'] },   // 草坡上的灰貓
-    { kind: 'cat', fur: { base: '#1d1b1a', belly: '#e8e4dc' }, at: [-8.8, 21.4], area: 'hill', s: 0.9 },   // 黑白貓
-    { kind: 'robodog', at: [-6.8, 19.5], area: 'hill' },
+    { kind: 'cat', fur: { base: '#8d8f8f', belly: '#dcdad4' }, at: [-9.3, 16.0], area: 'hill', eye: ['#9fc7a0', '#4f7a52'] },   // 草坡上的灰貓
+    { kind: 'cat', fur: { base: '#1d1b1a', belly: '#e8e4dc' }, at: [-9.2, 21.3], area: 'hill', s: 0.9 },   // 黑白貓
+    { kind: 'robodog', at: [-5.5, 19.6], area: 'hill' },
   ];
   // 撞到人時，對方會說的話（✏️ 可以改）：未來的人很有邊界感
   const ANGRY = [
@@ -149,6 +149,8 @@
   const cellOf = (x, y) => { const cx = Math.round((x - GX0) / GS), cy = Math.round((y - GY0) / GS); return (cx < 0 || cy < 0 || cx >= GW || cy >= GH) ? -1 : cy * GW + cx; };
   function buildGround() {
     const park = meshOf(0.35); if (!park) return false;
+    // 灌木（veg）和發光物件（glow）都是 dk = 0，要等有貼圖的 veg 載入才算數
+    if (!ve.children.some((o) => o.isMesh && o.material.uniforms && o.material.uniforms.dk && o.material.uniforms.dk.value === 0 && o.material.uniforms.has && o.material.uniforms.has.value === 1)) return false;
     const z = new Float32Array(GW * GH).fill(-99);
     eachVert(park, (x, y, h, mat, nz) => {
       if (mat !== 14 || nz < 50) return;   // 只要朝上的土壤
@@ -170,7 +172,7 @@
     // 擋路的格子
     const b = new Uint8Array(GW * GH);
     eachVert(park, (x, y, h, mat) => { if (mat === 15 || mat === 16) { const k = cellOf(x, y); if (k >= 0) b[k] = 1; } });   // 樹幹、岩石
-    const veg = meshOf(0);
+    const veg = ve.children.find((o) => o.isMesh && o.geometry.attributes.nm && o.material.uniforms && o.material.uniforms.dk && o.material.uniforms.dk.value === 0 && o.material.uniforms.has && o.material.uniforms.has.value === 1);
     if (veg) eachVert(veg, (x, y, h) => { const k = cellOf(x, y); if (k >= 0 && z[k] > -90 && h > z[k] + 0.1 && h < z[k] + 1.3) b[k] = 1; });   // 低矮的葉子＝灌木
     for (const c of (P.data && P.data.cl) || []) {   // 原檔的灌木叢（橢球）
       const [x, y, zc, sx, sy, sz] = c; if (x > -3.2) continue;
@@ -219,9 +221,10 @@
   const VIS = [];            // 遊客、動物、擋路的設施
   const RAD = 0.32;
   const areaOK = (x, y, e) => (origEl && origEl(x, y, e, 0)) || inStairs(x, y, e * 0.5) || hillOK(x, y, e);
+  let walkFn = null;
   P.wrapWalk((orig) => {
     origEl = orig;
-    return function (x, y, e = 0.24, n = 1) {
+    return walkFn = function (x, y, e = 0.24, n = 1) {
       if (!(orig(x, y, e, n) || inStairs(x, y, e * 0.5) || hillOK(x, y, e))) return false;
       if (!n) return true;
       let hit = null;
@@ -229,7 +232,18 @@
         const d = Math.hypot(x - v.x, y - v.y), now = Math.hypot(Ot[0] - v.x, Ot[1] - v.y);
         if (d < (v.r || RAD) + e * 0.6 && d < now - 1e-4) { if (!v.static) { hit = v; break; } hit = hit || v; }   // 只擋「越走越近」；人和動物優先（才知道撞到誰）
       }
-      if (hit) { hit.bumpT = performance.now(); return false; }
+      if (hit) {
+        if (hit.static) {   // 被長椅、桌子擋住：旁邊坐著的人也算被撞到
+          let best = null, bd = 0.75;
+          for (const v of VIS) if (v.human) { const d = Math.hypot(x - v.x, y - v.y); if (d < bd) { bd = d; best = v; } }
+          if (best) hit = best;
+        }
+        const t = performance.now();   // 一直往對方身上擠超過 0.25 秒就會生氣
+        if (t - (hit.bumpT || 0) > 400) hit.bumpStart = t;
+        hit.bumpT = t;
+        if (hit.human && t - hit.bumpStart > 250) getAngry(hit);
+        return false;
+      }
       return true;
     };
   });
@@ -522,6 +536,17 @@
 
     /* 上草坡的石階 */
     {
+      // 花台上是一整排矮樹籬：在原檔的灌木 shader 裡，把石階那一段的葉子挖掉，開出入口
+      for (const o of ve.children) {
+        const m = o.material, u = o.isMesh && m && m.uniforms;
+        if (!u || !m.fragmentShader || m.fragmentShader.indexOf('void main(){') < 0) continue;
+        const isVeg = u.dk && u.dk.value === 0 && u.has && u.has.value === 1;             // 原檔的灌木幾何
+        const isLeaf = /attribute vec4 ip,iq,ic/.test(m.vertexShader || '');              // 原檔的葉叢
+        const isFern = m.fragmentShader.indexOf('vec3(.10,.75,.78)') >= 0;               // 全息蕨類的光線
+        if (!isVeg && !isLeaf && !isFern) continue;
+        o.material.fragmentShader = o.material.fragmentShader.replace('void main(){', `void main(){if(vp.x<-2.2&&vp.x>-4.3&&vp.y>${(S.y0 - 0.15).toFixed(2)}&&vp.y<${(S.y1 + 0.15).toFixed(2)}&&vp.z<2.4)discard;`);
+        o.material.needsUpdate = true;
+      }
       const n = 4, w = S.y1 - S.y0, L = S.x0 - S.x1;
       for (let i = 0; i < n; i++) {
         const top = stairTop * (i + 1) / n, x = S.x0 - L * (i + 0.5) / n;
@@ -997,8 +1022,6 @@
       const p = v.p;
       let moving = 0;
       // 被撞：一直往對方身上擠就會生氣
-      if (v.bumpT && now - v.bumpT < 150) v.push += dt; else v.push = Math.max(0, v.push - dt * 2);
-      if (v.push > 0.22) getAngry(v);
       if (v.angry > 0) v.angry -= dt;
       const pd = Math.hypot(Ot[0] - v.x, Ot[1] - v.y);
 
@@ -1098,6 +1121,10 @@
   if (window.__dbg) {
     window.__dbg.vis = VIS;
     window.__dbg.park = () => ({ T, board, ANI, H, hillOK, stairTop });
+    // 模擬主角往 (dx, dy) 方向走 n 步（每步 1/60 秒，跟原檔一樣分開判斷 x、y）
+    window.__dbg.sim = (dx, dy, n = 60, sp = 1.95) => { const l = Math.hypot(dx, dy) || 1; for (let i = 0; i < n; i++) { const u = Ot[0] + dx / l * sp / 60, w = Ot[1] + dy / l * sp / 60; if (walkFn(u, Ot[1])) Ot[0] = u; if (walkFn(Ot[0], w)) Ot[1] = w; } return [+Ot[0].toFixed(2), +Ot[1].toFixed(2), +H(Ot[0], Ot[1]).toFixed(2)]; };
+    // 棧道左邊花台上哪裡有灌木（找石階的位置用）
+    window.__dbg.planter = () => { const veg = ve.children.find((o) => o.isMesh && o.geometry.attributes.nm && o.material.uniforms.dk && o.material.uniforms.dk.value === 0 && o.material.uniforms.has.value === 1); const cnt = {}; eachVert(veg, (x, y, z) => { if (x < -2.4 && x > -4.2 && z > 0.15 && z < 1.6) { const k = (Math.floor(y * 2) / 2).toFixed(1); cnt[k] = (cnt[k] || 0) + 1; } }); const out = []; for (let y = 8.5; y < 24; y += 0.5) out.push(y.toFixed(1) + ':' + (cnt[y.toFixed(1)] || 0) + (hillOK(-4.1, y + 0.25) ? 'H' : '')); return out.join(' '); };
     window.__dbg.walkmap = () => {
       if (!GB) return 'no ground';
       const rows = [];

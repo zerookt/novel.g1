@@ -216,6 +216,7 @@ Game.scene('s0', {
   tip: '拖曳畫面轉頭，點白色圓點查看；起身後可以用 W A S D 走動。',
   objective: '',
   ownRevisit: true,   // 從街區回家由下面的 enter 自己處理（房間維持原狀）
+  zoom: [0.65, 1.8],  // 3D 房間：滾輪／＋－ 改鏡頭視角，可以拉遠（房間裡的 setZoom）
 
   async enter(g, opts) {
     const el = document.getElementById('s0');

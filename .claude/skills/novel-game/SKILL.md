@@ -49,6 +49,8 @@ description: 小說文類第一組期末互動遊戲（未來城市、集章、�
 
 第一人稱：`g.eyes(0~1, ms)`、`g.blink()`、`g.blur(px, ms)`、`g.look(x%, y%, ms)`、`g.view('名稱', {from:'up'})`、`g.hasPhoto(name)`。場景設定 `eyesClosed: true` 代表進場時眼睛是閉著的。`.view` 的 `data-motion`：`breath`（預設）、`lying`、`car`、`none`。
 
+鏡頭拉近拉遠（所有場景都有）：滾輪、`+`／`-`（`0` 回原本）、手機雙指捏合、右下的 ＋／− 按鈕。照片場景直接縮放（最小到照片剛好蓋滿畫面）、插圖只能放大；**3D 場景**（iframe）在 `Game.scene` 寫 `zoom: [0.65, 1.8]`，引擎會傳 `{zoom: z}` 給 iframe，iframe 改鏡頭 FOV、自己處理滾輪後回傳 `{zoomed: z}`，啟動時傳 `{zoomHello: 1}` 要目前倍率（範例：`room-cell.html`、`street.html` 最後面的 setZoom）。場景自己畫 3D 的話寫 `onZoom(z, g)`。`zoom: false` 關掉。也可以用 `g.zoom(z)`、`g.zoomLevel`。之後把生態公園的 3D 接進 s2 時，要照這個方式加上。
+
 ## 畫風（基準：`assets/home/`）
 
 - **所有場景都要跟 `assets/home/` 的 3D 房間同一種質感**：寫實即時渲染、陰天柔和自然光、偏灰藍的低飽和調色、有使用痕跡的材質、廣角輕微變形、邊緣色差、明顯底片顆粒、深暗角、淺景深、安靜憂鬱的氣氛。第一人稱，可以帶到主角的手和灰色毛衣袖子。
