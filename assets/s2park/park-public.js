@@ -52,8 +52,8 @@
     { path: [[0.4, 2.2], [0.4, 20.8]], speed: 1.2, phase: 0.32, top: 0x5d6b5a, bottom: 0x2b2e33, hair: 0x1c1915 },
     { path: [[0.1, 4.0], [0.1, 19.5]], speed: 0.85, phase: 0.6, f: true, pants: 0x2b2e33 },
     // 草坡上散步（從石階上去）
-    { path: [[-4.3, 12.4], [-6.6, 13.2], [-7.0, 14.2], [-7.0, 16.2], [-7.6, 17.0], [-6.4, 18.8], [-5.4, 20.2]], speed: 0.9, phase: 0.2, f: true, pants: 0x4a4f57 },
-    { path: [[-4.4, 12.4], [-6.9, 11.6], [-7.0, 9.6], [-9.5, 9.1], [-12.0, 9.4]], speed: 1.0, phase: 0.7, top: 0x6a7470, bottom: 0x2b2e33, hair: 0x2a221d, robodog: true },   // 機器狗跟在旁邊
+    { path: [[-4.3, 12.4], [-5.6, 12.9], [-7.2, 13.9], [-8.8, 15.4], [-10.2, 17.0], [-11.4, 18.4]], speed: 0.8, phase: 0.2, f: true, pants: 0x4a4f57 },
+    { path: [[-4.6, 11.8], [-7.0, 11.0], [-9.5, 10.4], [-11.8, 11.6], [-11.0, 14.5], [-8.0, 19.5], [-5.5, 21.5]], speed: 1.0, phase: 0.7, top: 0x6a7470, bottom: 0x2b2e33, hair: 0x2a221d, robodog: true },   // 機器狗跟在旁邊
     // 看標語
     { at: [1.85, 7.15], face: -80, f: true, pants: 0x55606a },
     { at: [1.9, 8.75], face: -100, top: 0x2f3a4a, bottom: 0x7d786c, hat: true },
@@ -67,8 +67,8 @@
     { at: [1.65, 22.3], face: -12, top: 0x44505a, bottom: 0x2b2e33, hair: 0x8a857c },
     { at: [1.15, 22.95], face: -4, f: true, pants: 0x1f2328, s: 0.95 },
     // 草坡上站著聊天
-    { at: [-12.0, 18.0], face: -60, f: true, pants: 0x3a4450 },
-    { at: [-11.3, 18.6], face: -150, top: 0xc8c2b6, bottom: 0x3a3f46, hair: 0x15130f, beard: false },
+    { at: [-9.6, 20.6], face: -60, f: true, pants: 0x3a4450 },
+    { at: [-9.0, 21.2], face: -150, top: 0xc8c2b6, bottom: 0x3a3f46, hair: 0x15130f, beard: false },
   ];
 
   // 長椅 at: [x, y]，face 是坐的人面向的角度；people 裡的 seat 是坐的位置（-0.6 ~ 0.6，沿著椅子）
@@ -93,12 +93,16 @@
   const LAMPS = [[-2.45, 8.9], [-2.45, 15.3], [-2.45, 21.0], [2.3, 7.95], [2.3, 20.4]];
   // 上草坡的石階：從棧道邊 x0 爬到草坡 x1，寬度是 y0 ~ y1
   const STAIRS = { x0: -2.55, x1: -3.8, y0: 11.75, y1: 12.95 };
+  // 草坡上清掉矮灌木、變成一大片可以走的草坪的範圍（樹和最外圍的灌木保留）
+  const LAWN = { x0: -12.8, x1: -3.3, y0: 8.8, y1: 24.2 };
+  // 草坡上的石階步道：從入口沿著坡一路往上爬（每一階的高度跟著地形）
+  const HILL_STEPS = { path: [[-4.1, 12.4], [-5.6, 12.9], [-7.2, 13.9], [-8.8, 15.4], [-10.2, 17.0], [-11.6, 18.6]], width: 1.3, depth: 0.45 };
   // 自己走來走去的動物（牽著的柴犬、跟著主人的機器狗、長椅上的機器貓在上面設定）
   //   kind: 'cat' 真的貓、'robodog' 機器狗；area: 'deck' 棧道、'hill' 草坡；at 是出生的位置
   const ANIMALS = [
     { kind: 'cat', fur: { base: '#7a6a58', stripe: '#3a3028', belly: '#cbbfae' }, at: [-1.3, 7.4], area: 'deck' },   // 咖啡座附近的虎斑貓
     { kind: 'cat', fur: { base: '#8d8f8f', belly: '#dcdad4' }, at: [-9.3, 16.0], area: 'hill', eye: ['#9fc7a0', '#4f7a52'] },   // 草坡上的灰貓
-    { kind: 'cat', fur: { base: '#1d1b1a', belly: '#e8e4dc' }, at: [-9.2, 21.3], area: 'hill', s: 0.9 },   // 黑白貓
+    { kind: 'cat', fur: { base: '#1d1b1a', belly: '#e8e4dc' }, at: [-6.5, 22.0], area: 'hill', s: 0.9 },   // 黑白貓
     { kind: 'robodog', at: [-5.5, 19.6], area: 'hill' },
   ];
   // 撞到人時，對方會說的話（✏️ 可以改）：未來的人很有邊界感
@@ -176,9 +180,10 @@
     const b = new Uint8Array(GW * GH);
     eachVert(park, (x, y, h, mat) => { if (mat === 15 || mat === 16) { const k = cellOf(x, y); if (k >= 0) b[k] = 1; } });   // 樹幹、岩石
     const veg = ve.children.find((o) => o.isMesh && o.geometry.attributes.nm && o.material.uniforms && o.material.uniforms.dk && o.material.uniforms.dk.value === 0 && o.material.uniforms.has && o.material.uniforms.has.value === 1);
-    if (veg) eachVert(veg, (x, y, h) => { const k = cellOf(x, y); if (k >= 0 && z[k] > -90 && h > z[k] + 0.1 && h < z[k] + 1.3) b[k] = 1; });   // 低矮的葉子＝灌木
+    const inLawn = (x, y) => x > LAWN.x0 && x < LAWN.x1 && y > LAWN.y0 && y < LAWN.y1;   // 草坪範圍裡的灌木會被清掉，不擋路
+    if (veg) eachVert(veg, (x, y, h) => { if (inLawn(x, y)) return; const k = cellOf(x, y); if (k >= 0 && z[k] > -90 && h > z[k] + 0.1 && h < z[k] + 1.3) b[k] = 1; });   // 低矮的葉子＝灌木
     for (const c of (P.data && P.data.cl) || []) {   // 原檔的灌木叢（橢球）
-      const [x, y, zc, sx, sy, sz] = c; if (x > -3.2) continue;
+      const [x, y, zc, sx, sy, sz] = c; if (x > -3.2 || inLawn(x, y)) continue;
       const k0 = cellOf(x, y); if (k0 < 0 || zc - sz > z[k0] + 1.2) continue;
       for (let yy = y - sy; yy <= y + sy; yy += GS) for (let xx = x - sx; xx <= x + sx; xx += GS) {
         if (((xx - x) / sx) ** 2 + ((yy - y) / sy) ** 2 > 0.8) continue;
@@ -187,7 +192,7 @@
     }
     for (let cy = 1; cy < GH - 1; cy++) for (let cx = 1; cx < GW - 1; cx++) {   // 太陡的地方
       const k = cy * GW + cx, h = z[k]; if (h < -90) { b[k] = 1; continue; }
-      for (const d of [1, -1, GW, -GW]) if (z[k + d] > -90 && Math.abs(z[k + d] - h) > 0.45) b[k] = 1;
+      for (const d of [1, -1, GW, -GW]) if (z[k + d] > -90 && Math.abs(z[k + d] - h) > 0.6) b[k] = 1;
     }
     GB = b;
     return true;
@@ -201,18 +206,41 @@
     return (a * (1 - ax) + b * ax) * (1 - ay) + (c * (1 - ax) + d * ax) * ay;
   }
   const S = STAIRS;
-  let stairTop = 0.6;
+  // 草坡石階步道：最近的步道位置、每一階的高度
+  const HS = HILL_STEPS, hsSegs = []; let stepTops = null;
+  { let L = 0; for (let i = 0; i < HS.path.length - 1; i++) { const a = HS.path[i], b = HS.path[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]); hsSegs.push({ a, b, l, s0: L }); L += l; } HS.L = L; }
+  function stepAt(x, y) {   // { s 沿著步道的距離, d 離步道中線的距離 }
+    let best = null;
+    for (const g of hsSegs) {
+      const dx = g.b[0] - g.a[0], dy = g.b[1] - g.a[1], t = clamp(((x - g.a[0]) * dx + (y - g.a[1]) * dy) / (g.l * g.l), 0, 1);
+      const d = Math.hypot(x - g.a[0] - dx * t, y - g.a[1] - dy * t);
+      if (!best || d < best.d) best = { s: g.s0 + t * g.l, d };
+    }
+    return best;
+  }
+  const onSteps = (x, y) => { const q = stepAt(x, y); return q.d < HS.width / 2 && q.s > 0 && q.s < HS.L; };
+  function stepTop(x, y) {
+    if (!stepTops) return null;
+    const q = stepAt(x, y); if (q.d > HS.width / 2 || q.s <= 0 || q.s >= HS.L) return null;
+    return stepTops[Math.min(stepTops.length - 1, Math.floor(q.s / HS.depth))];
+  }
+  function stepPoint(s) {
+    for (const g of hsSegs) if (s <= g.s0 + g.l) { const t = (s - g.s0) / g.l; return [g.a[0] + (g.b[0] - g.a[0]) * t, g.a[1] + (g.b[1] - g.a[1]) * t, Math.atan2(g.b[1] - g.a[1], g.b[0] - g.a[0])]; }
+    const g = hsSegs[hsSegs.length - 1]; return [g.b[0], g.b[1], Math.atan2(g.b[1] - g.a[1], g.b[0] - g.a[0])];
+  }  let stairTop = 0.6;
   const inStairs = (x, y, e = 0) => y > S.y0 + e && y < S.y1 - e && x <= -2.2 && x >= S.x1 - 0.6;   // 石階頂端多一小塊平台接到草坡
   const stairZ = (x) => clamp((S.x0 - x) / (S.x0 - S.x1), 0, 1) * stairTop;
   function hillOK(x, y, e = 0.2) {
     if (!GB || x > -3.55 || x < -14.5 || y < 8.6 || y > 24.0) return false;
     if (ground(x, y) == null) return false;
+    if (onSteps(x, y)) return true;   // 石階步道上一定可以走
     for (const [dx, dy] of [[0, 0], [e, 0], [-e, 0], [0, e], [0, -e]]) { const k = cellOf(x + dx, y + dy); if (k < 0 || (GB[k] && !inStairs(x + dx, y + dy))) return false; }
     return true;
   }
   // 地面高度：草坡、石階用自己的，其他照原檔
   let origKr = P.Kr, origEl = null;
   const H = (x, y) => {
+    if (y < 25.3 && x < -4.0) { const st = stepTop(x, y); if (st != null) return st; }
     if (y < 25.3 && x < -2.55) { if (inStairs(x, y) && x >= S.x1) return stairZ(x); const g = ground(x, y); return g == null ? (inStairs(x, y) ? stairTop : 0) : g; }
     return origKr(x, y);
   };
@@ -351,9 +379,11 @@
     PEOPLE.forEach((p, i) => {
       const fem = !!p.f;
       const inner = SkeletonUtils.clone((fem ? woman : man).scene);
+      const meshes = [];
       inner.traverse((o) => {
         if (!o.isMesh) return;
-        o.frustumCulled = false;
+        o.frustumCulled = false; meshes.push(o);
+        if (/Teeth/.test(o.name)) o.visible = false;   // 看不到的牙齒不用畫
         if (fem) { o.material = womanMat(o.material, p); return; }
         o.material = o.material.clone();
         o.material.envMapIntensity = 0; o.material.metalness = 0;
@@ -394,7 +424,7 @@
       const idle = mixer.clipAction(clip('Idle', fem)), walk = mixer.clipAction(clip('Walk', fem));
       idle.play(); walk.play();
       idle.time = rnd() * 3; walk.time = rnd();
-      const v = { human: true, g, inner, mixer, idle, walk, w: 0, p, x: 0, y: 0, h: p.face || 0, face0: p.face || 0, tall, bone, off: 0, pause: 0, angry: 0, push: 0 };
+      const v = { human: true, meshes, g, inner, mixer, idle, walk, w: 0, p, x: 0, y: 0, h: p.face || 0, face0: p.face || 0, tall, bone, off: 0, pause: 0, angry: 0, push: 0 };
       if (p.path) {
         const pts = p.path.map(([x, y]) => [x, y]);
         let L = 0; const segs = [];
@@ -417,6 +447,7 @@
         sh.visible = p.sit === 'ground';
       }
       ve.add(g); VIS.push(v);
+      skipInMirror(meshes, v);
     });
   }
   // 路線上距離 s 的位置和方向 [x, y, dx, dy]
@@ -532,6 +563,7 @@
       for (let t = 0; t < N * 4 && n < N; t++) {
         const x = -16 + rnd() * 12.9, y = 7.5 + rnd() * 18, h = ground(x, y);
         if (h == null || x > -3.15) continue;
+        { const q = stepAt(x, y); if (q.d < HS.width / 2 + 0.2 && q.s > -0.3 && q.s < HS.L + 0.3) continue; }   // 石階上不長草
         const k = 0.1 + rnd() * 0.14;
         q.setFromAxisAngle(Z, rnd() * 6.28); s.set(k * 1.7, k * 1.7, k); p.set(x, y, h + 0.02);
         tufts.setMatrixAt(n, mtx.compose(p, q, s)); tufts.setColorAt(n, col.setRGB(0.5 + rnd() * 0.25, 0.55 + rnd() * 0.2, 0.42 + rnd() * 0.18)); n++;
@@ -541,6 +573,43 @@
 
     /* 上草坡的石階 */
     {
+      // 真的把草坪範圍裡的矮灌木、石階入口的樹籬從幾何裡刪掉（只在 shader 裡不畫的話，顯示卡還是要算它們）
+      const cutHere = (x, y, z) => {
+        if (x < -2.2 && x > -4.3 && y > S.y0 - 0.15 && y < S.y1 + 0.15 && z < 2.4) return true;
+        if (x > LAWN.x0 && x < LAWN.x1 && y > LAWN.y0 && y < LAWN.y1) { const g = ground(x, y); return g != null && z < g + 1.7; }
+        return false;
+      };
+      const done = new Set();
+      for (const o of ve.children) {
+        if (!o.isMesh || !o.geometry || done.has(o.geometry)) continue;
+        const geo = o.geometry, m = o.material;
+        if (geo.isInstancedBufferGeometry && geo.attributes.ip && /attribute vec4 ip,iq,ic/.test((m && m.vertexShader) || '')) {   // 原檔的葉叢（一片片的葉子）
+          done.add(geo);
+          const ip = geo.attributes.ip, iq = geo.attributes.iq, ic = geo.attributes.ic, n = geo.instanceCount;
+          let j = 0;
+          for (let i = 0; i < n; i++) {
+            if (cutHere(ip.array[i * 4], ip.array[i * 4 + 1], ip.array[i * 4 + 2])) continue;
+            if (j !== i) for (const a of [ip, iq, ic]) for (let k = 0; k < 4; k++) a.array[j * 4 + k] = a.array[i * 4 + k];
+            j++;
+          }
+          geo.instanceCount = j; ip.needsUpdate = iq.needsUpdate = ic.needsUpdate = true;
+        } else if (m && m.uniforms && m.uniforms.dk && m.uniforms.dk.value === 0 && m.uniforms.has && m.uniforms.has.value === 1 && geo.index) {   // 原檔的灌木幾何
+          done.add(geo);
+          const u = m.uniforms, lo = u.lo.value, sz = u.sz.value, pos = geo.attributes.position, idx = geo.index.array;
+          const vx = (i) => lo.x + pos.getX(i) * sz.x, vy = (i) => lo.y + pos.getY(i) * sz.y, vz = (i) => lo.z + pos.getZ(i) * sz.z;
+          let j = 0;
+          for (let t = 0; t < idx.length; t += 3) {
+            const a = idx[t], b = idx[t + 1], cc = idx[t + 2];
+            if (cutHere((vx(a) + vx(b) + vx(cc)) / 3, (vy(a) + vy(b) + vy(cc)) / 3, (vz(a) + vz(b) + vz(cc)) / 3)) continue;
+            idx[j] = a; idx[j + 1] = b; idx[j + 2] = cc; j += 3;
+          }
+          geo.index.needsUpdate = true; geo.setDrawRange(0, j);
+        }
+      }
+      // 草坡的高度圖做成貼圖給灌木的 shader 用（R = 高度 / 8 m）
+      const hd = new Uint8Array(GW * GH * 4);
+      for (let k = 0; k < GW * GH; k++) { const h = GZ ? GZ[k] : -99; hd[k * 4] = h > -90 ? clamp(Math.round(h / 8 * 255), 1, 255) : 0; hd[k * 4 + 3] = 255; }
+      const heightTex = new T.DataTexture(hd, GW, GH); heightTex.magFilter = heightTex.minFilter = T.LinearFilter; heightTex.needsUpdate = true;
       // 花台上是一整排矮樹籬：在原檔的灌木 shader 裡，把石階那一段的葉子挖掉，開出入口
       for (const o of ve.children) {
         const m = o.material, u = o.isMesh && m && m.uniforms;
@@ -549,8 +618,15 @@
         const isLeaf = /attribute vec4 ip,iq,ic/.test(m.vertexShader || '');              // 原檔的葉叢
         const isFern = m.fragmentShader.indexOf('vec3(.10,.75,.78)') >= 0;               // 全息蕨類的光線
         if (!isVeg && !isLeaf && !isFern) continue;
-        o.material.fragmentShader = o.material.fragmentShader.replace('void main(){', `void main(){if(vp.x<-2.2&&vp.x>-4.3&&vp.y>${(S.y0 - 0.15).toFixed(2)}&&vp.y<${(S.y1 + 0.15).toFixed(2)}&&vp.z<2.4)discard;`);
-        o.material.needsUpdate = true;
+        if (m.userData.parkCut) continue;   // 同一個材質可能被好幾個物件共用，只改一次
+        m.userData.parkCut = true;
+        let head = `void main(){if(vp.x<-2.2&&vp.x>-4.3&&vp.y>${(S.y0 - 0.15).toFixed(2)}&&vp.y<${(S.y1 + 0.15).toFixed(2)}&&vp.z<2.4)discard;`;
+        if (isVeg || isLeaf) {   // 草坪範圍：離地 1.7 m 以下的葉子（矮灌木）都清掉，樹冠留著
+          m.uniforms.parkH = { value: heightTex };
+          head = `uniform sampler2D parkH;\n` + head + `if(vp.x>${LAWN.x0.toFixed(2)}&&vp.x<${LAWN.x1.toFixed(2)}&&vp.y>${LAWN.y0.toFixed(2)}&&vp.y<${LAWN.y1.toFixed(2)}){vec2 hu=vec2(((vp.x-(${GX0.toFixed(1)}))/${GS.toFixed(2)}+.5)/${GW.toFixed(1)},((vp.y-(${GY0.toFixed(1)}))/${GS.toFixed(2)}+.5)/${GH.toFixed(1)});float gh=texture2D(parkH,hu).r*8.;if(gh>.02&&vp.z<gh+1.7)discard;}`;
+        }
+        m.fragmentShader = m.fragmentShader.replace('void main(){', head);
+        m.needsUpdate = true;
       }
       const n = 4, w = S.y1 - S.y0, L = S.x0 - S.x1;
       for (let i = 0; i < n; i++) {
@@ -562,6 +638,25 @@
       for (const yy of [S.y0 - 0.06, S.y1 + 0.06]) box(L + 0.1, 0.12, stairTop + 0.35, S.x0 - L / 2, yy, (stairTop + 0.35) / 2 - 0.1, M.stone, ve);
     }
 
+    /* 草坡上的石階步道：一塊塊水平的石板，高度跟著地形往上疊 */
+    {
+      const n = Math.floor(HS.L / HS.depth), tops = [];
+      let prev = -99;
+      for (let i = 0; i < n; i++) {
+        const [x, y] = stepPoint((i + 0.5) * HS.depth);
+        const g = ground(x, y) ?? prev;
+        prev = Math.max(prev, g + 0.06); tops.push(prev);   // 一路往上，不會忽高忽低
+      }
+      for (let i = 0; i < n; i++) {
+        const [x, y, ang] = stepPoint((i + 0.5) * HS.depth), top = tops[i];
+        let low = top;
+        for (const [dx, dy] of [[0.3, 0.6], [-0.3, 0.6], [0.3, -0.6], [-0.3, -0.6]]) { const g = ground(x + dx, y + dy); if (g != null) low = Math.min(low, g); }
+        const th = top - low + 0.15;
+        const slab = box(HS.depth + 0.02, HS.width, th, x, y, top - th / 2, i % 2 ? M.stone : M.stone2, ve); slab.rotation.z = ang;
+        const edge = box(0.05, HS.width, 0.025, x - Math.cos(ang) * (HS.depth / 2 - 0.02), y - Math.sin(ang) * (HS.depth / 2 - 0.02), top + 0.003, M.edge, ve); edge.rotation.z = ang;   // 每一階前緣淺色的邊
+      }
+      stepTops = tops;
+    }
     /* 長椅 */
     const bench = () => {
       const g = new T.Group();
@@ -709,32 +804,32 @@
     const mLathe = Mt(lt), mSphere = Mt(sp), mHead = Mt(hd), mPale = Mt(pale);
     const none = [];
     const f = dog ? 0.75 : 1;   // 狗的毛比較短
-    const body = robot ? none : furShells(lt, 6, .016 * f), bodyS = robot ? none : furShells(sp, 6, .016 * f);
-    const headF = robot ? none : furShells(hd, 4, .007), legF = robot ? none : furShells(lt, 3, .011 * f), tailF = robot ? none : furShells(lt, 4, (dog ? .03 : .026));
+    const body = robot ? none : furShells(lt, 4, .016 * f), bodyS = robot ? none : furShells(sp, 4, .016 * f);
+    const headF = robot ? none : furShells(hd, 3, .007), legF = robot ? none : furShells(lt, 2, .011 * f), tailF = robot ? none : furShells(lt, 3, (dog ? .03 : .026));
     const spine = new T.Group(); spine.position.y = K.y; g.add(spine);
-    const torso = new T.Mesh(new T.CapsuleGeometry(K.tr, K.tl, 10, 24), mLathe); torso.rotation.x = Math.PI / 2; torso.scale.set(.95, 1, 1.05); spine.add(torso); furry(torso, body);
-    const chest = new T.Mesh(new T.SphereGeometry(K.ch, 28, 18), mSphere); chest.scale.set(.92, 1.1, 1.05); chest.position.set(0, .01, K.chz); spine.add(chest); furry(chest, bodyS);
-    for (const s of [-1, 1]) { const th = new T.Mesh(new T.SphereGeometry(K.th, 20, 14), mSphere); th.scale.set(.78, 1.2, 1.25); th.position.set(s * K.thx, -.025 * K.leg, K.thz); spine.add(th); furry(th, bodyS); }
+    const torso = new T.Mesh(new T.CapsuleGeometry(K.tr, K.tl, 4, 10), mLathe); torso.rotation.x = Math.PI / 2; torso.scale.set(.95, 1, 1.05); spine.add(torso); furry(torso, body);
+    const chest = new T.Mesh(new T.SphereGeometry(K.ch, 14, 10), mSphere); chest.scale.set(.92, 1.1, 1.05); chest.position.set(0, .01, K.chz); spine.add(chest); furry(chest, bodyS);
+    for (const s of [-1, 1]) { const th = new T.Mesh(new T.SphereGeometry(K.th, 14, 10), mSphere); th.scale.set(.78, 1.2, 1.25); th.position.set(s * K.thx, -.025 * K.leg, K.thz); spine.add(th); furry(th, bodyS); }
     const neck = new T.Group(); neck.position.set(0, K.nk[0], K.nk[1]); spine.add(neck);
-    const nk = new T.Mesh(new T.CapsuleGeometry(K.nkr, dog ? .09 : .05, 8, 16), mSphere); nk.rotation.x = dog ? -.9 : -.75; nk.position.set(0, .02 * K.leg, .02 * K.leg); neck.add(nk); furry(nk, bodyS);
+    const nk = new T.Mesh(new T.CapsuleGeometry(K.nkr, dog ? .09 : .05, 4, 10), mSphere); nk.rotation.x = dog ? -.9 : -.75; nk.position.set(0, .02 * K.leg, .02 * K.leg); neck.add(nk); furry(nk, bodyS);
     const head = new T.Group(); head.position.set(0, K.hd[0], K.hd[1]); head.scale.setScalar(dog ? 1 : 1.16); neck.add(head);
-    const skull = new T.Mesh(new T.SphereGeometry(K.sk, 28, 20), mHead); skull.scale.set(dog ? 1 : 1.12, .92, dog ? 1.05 : 1); head.add(skull); furry(skull, headF);
+    const skull = new T.Mesh(new T.SphereGeometry(K.sk, 14, 10), mHead); skull.scale.set(dog ? 1 : 1.12, .92, dog ? 1.05 : 1); head.add(skull); furry(skull, headF);
     const eyes = [], ears = [];
     if (dog) {   // 狗：往前伸的口鼻、黑鼻頭
-      const muz = new T.Mesh(new T.CapsuleGeometry(.04, .07, 8, 16), mPale); muz.rotation.x = Math.PI / 2; muz.position.set(0, -.025, .09); head.add(muz); furry(muz, headF);
+      const muz = new T.Mesh(new T.CapsuleGeometry(.04, .07, 4, 10), mPale); muz.rotation.x = Math.PI / 2; muz.position.set(0, -.025, .09); head.add(muz); furry(muz, headF);
       const nose = new T.Mesh(new T.SphereGeometry(.018, 14, 10), new T.MeshStandardMaterial({ color: 0x111010, roughness: .3 })); nose.scale.set(1.25, .9, .8); nose.position.set(0, -.01, .148); head.add(nose);
     } else {
-      const bridge = new T.Mesh(new T.SphereGeometry(.024, 16, 12), mHead); bridge.scale.set(.85, .75, 1.25); bridge.position.set(0, -.006, .05); head.add(bridge);
-      for (const s of [-1, 1]) { const ch = new T.Mesh(new T.SphereGeometry(.024, 16, 12), mPale); ch.scale.set(1, .82, 1); ch.position.set(s * .018, -.027, .047); head.add(ch); }
-      const chin = new T.Mesh(new T.SphereGeometry(.016, 12, 10), mPale); chin.position.set(0, -.043, .04); head.add(chin);
-      const nose = new T.Mesh(new T.SphereGeometry(.0085, 12, 8), new T.MeshStandardMaterial({ color: robot ? 0x9fc8e0 : 0xc98a86, roughness: .35, emissive: robot ? 0x6fa8c8 : 0, emissiveIntensity: robot ? .8 : 0 })); nose.scale.set(1.3, .8, .7); nose.position.set(0, -.013, .074); head.add(nose);
+      const bridge = new T.Mesh(new T.SphereGeometry(.024, 14, 10), mHead); bridge.scale.set(.85, .75, 1.25); bridge.position.set(0, -.006, .05); head.add(bridge);
+      for (const s of [-1, 1]) { const ch = new T.Mesh(new T.SphereGeometry(.024, 14, 10), mPale); ch.scale.set(1, .82, 1); ch.position.set(s * .018, -.027, .047); head.add(ch); }
+      const chin = new T.Mesh(new T.SphereGeometry(.016, 14, 10), mPale); chin.position.set(0, -.043, .04); head.add(chin);
+      const nose = new T.Mesh(new T.SphereGeometry(.0085, 14, 10), new T.MeshStandardMaterial({ color: robot ? 0x9fc8e0 : 0xc98a86, roughness: .35, emissive: robot ? 0x6fa8c8 : 0, emissiveIntensity: robot ? .8 : 0 })); nose.scale.set(1.3, .8, .7); nose.position.set(0, -.013, .074); head.add(nose);
     }
     const eyeM = robot ? new T.MeshStandardMaterial({ color: 0xcfe8f5, emissive: 0x8fc4e0, emissiveIntensity: 1.2 })
                        : new T.MeshPhysicalMaterial({ map: eyeTex(o.eye || (dog ? ['#6a4424', '#2a1a0c'] : ['#d8c24a', '#8a7a1c']), dog), roughness: .03, clearcoat: 1 });
     const innerM = new T.MeshStandardMaterial({ color: robot ? 0xbfd8e6 : 0xd9a2a0, roughness: .8, side: T.DoubleSide });
     const wM = new T.LineBasicMaterial({ color: 0xf6f6f2, transparent: true, opacity: .8 });
     for (const s of [-1, 1]) {
-      const e = new T.Mesh(new T.SphereGeometry(dog ? .013 : .0145, 20, 14), eyeM);
+      const e = new T.Mesh(new T.SphereGeometry(dog ? .013 : .0145, 14, 10), eyeM);
       if (dog) { e.position.set(s * .034, .022, .066); e.scale.set(1, .85, .6); } else { e.position.set(s * .027, .008, .051); e.rotation.set(0, s * .38, s * .18); e.scale.set(1, .72, .62); }
       head.add(e); eyes.push(e);
       const ear = new T.Group(); head.add(ear); ears.push(ear);
@@ -751,13 +846,13 @@
     for (const [x0, z0, front] of [[-K.lx, K.lf, 1], [K.lx, K.lf, 1], [-K.lx, K.lb, 0], [K.lx, K.lb, 0]]) {
       const up = new T.Group(); up.position.set(x0, -.02 * K.leg, z0); spine.add(up);
       const L1 = front ? K.L1f : K.L1b, L2 = front ? K.L2f : K.L2b, r0 = front ? .2 : -.35, r1 = front ? -.2 : .8, r2 = -.45;
-      const um = new T.Mesh(new T.CapsuleGeometry((front ? .026 : .03) * K.leg, L1 - .04, 6, 12), mLathe); um.position.y = -L1 / 2; up.add(um); furry(um, legF);
+      const um = new T.Mesh(new T.CapsuleGeometry((front ? .026 : .03) * K.leg, L1 - .04, 3, 8), mLathe); um.position.y = -L1 / 2; up.add(um); furry(um, legF);
       const knee = new T.Group(); knee.position.y = -L1; up.add(knee);
-      const lm = new T.Mesh(new T.CapsuleGeometry((front ? .021 : .02) * K.leg, L2 - .035, 6, 10), mLathe); lm.position.y = -L2 / 2; knee.add(lm); furry(lm, legF);
+      const lm = new T.Mesh(new T.CapsuleGeometry((front ? .021 : .02) * K.leg, L2 - .035, 3, 8), mLathe); lm.position.y = -L2 / 2; knee.add(lm); furry(lm, legF);
       let hock = null, footParent = knee, footY = -L2;
       if (!front) {
         hock = new T.Group(); hock.position.y = -L2; knee.add(hock);
-        const mt = new T.Mesh(new T.CapsuleGeometry(.016 * K.leg, K.hk - .025, 6, 10), mLathe); mt.position.y = -K.hk / 2; hock.add(mt);
+        const mt = new T.Mesh(new T.CapsuleGeometry(.016 * K.leg, K.hk - .025, 4, 10), mLathe); mt.position.y = -K.hk / 2; hock.add(mt);
         footParent = hock; footY = -K.hk;
       }
       const paw = new T.Mesh(new T.SphereGeometry(.019 * K.leg, 14, 10), mPale); paw.scale.set(1, .5, 1.3); paw.position.set(0, footY - .004, .012); footParent.add(paw);
@@ -766,7 +861,7 @@
     const tail = []; let parent = spine, p0 = new T.Vector3(0, .035 * K.leg, -(K.tl / 2 + K.tr * .9));
     for (let i = 0; i < K.tail; i++) {
       const seg = new T.Group(); seg.position.copy(p0); parent.add(seg);
-      const m = new T.Mesh(new T.CapsuleGeometry(K.tr0 - i * K.tr0 * .06, .04, 6, 10), mLathe); m.rotation.x = Math.PI / 2; m.position.z = -.025; seg.add(m); furry(m, tailF);
+      const m = new T.Mesh(new T.CapsuleGeometry(K.tr0 - i * K.tr0 * .06, .04, 4, 10), mLathe); m.rotation.x = Math.PI / 2; m.position.z = -.025; seg.add(m); furry(m, tailF);
       tail.push(seg); parent = seg; p0 = new T.Vector3(0, 0, -.05);
     }
     // 轉成 z 朝上、頭朝 +y
@@ -856,7 +951,13 @@
     strandTex = new T.CanvasTexture(c); strandTex.wrapS = strandTex.wrapT = T.RepeatWrapping; strandTex.repeat.set(30, 30);
     strandTex.magFilter = strandTex.minFilter = T.NearestFilter; strandTex.generateMipmaps = false;
 
-    const add = (a) => { ve.add(a.g); ANI.push(a); VIS.push(a); return a; };
+    const add = (a) => {
+      ve.add(a.g); ANI.push(a); VIS.push(a);
+      const ms = []; a.g.traverse((o) => { if (o.isMesh) ms.push(o); });
+      a.shells = ms.filter((o) => o.material && o.material.alphaMap);   // 毛的殼：遠的時候收起來
+      skipInMirror(ms, a);
+      return a;
+    };
     for (const o of ANIMALS) {
       const g = o.kind === 'robodog' ? makeRoboDog() : makeQuad({ kind: o.kind, ...o.fur, eye: o.eye, s: o.s });
       add({ animal: o.kind, g, x: o.at[0], y: o.at[1], h: rnd() * 360, r: o.kind === 'cat' ? 0.2 : 0.3, area: o.area, phase: 0, wait: rr(1, 4), tgt: null, sit: 0 });
@@ -880,8 +981,9 @@
       a.sit = 1;
     }
   }
+  let tmpV = null;
   function tickAnimals(dt, t) {
-    const V = new T.Vector3();
+    const V = tmpV || (tmpV = new T.Vector3());
     for (const a of ANI) {
       let moving = false, attend = false, look = null;
       const pd = Math.hypot(Ot[0] - a.x, Ot[1] - a.y);
@@ -941,6 +1043,9 @@
       }
       a.g.position.set(a.x, a.y, (a.onBench || 0) + H(a.x, a.y));
       a.g.rotation.z = a.h * Math.PI / 180;
+      a.d = pd;
+      if (!cull(a, 18)) continue;
+      const fur = pd < 6; if (a.furOn !== fur) { a.furOn = fur; a.shells.forEach((s) => (s.visible = fur)); }
       if (a.g.userData.robodog) animRoboDog(a.g, moving, a.phase, t);
       else animQuad(a.g, { moving, sit: !moving && a.sit, attend, look, phase: a.phase }, t, dt);
     }
@@ -982,7 +1087,7 @@
       tex.needsUpdate = true; lang = P.lang;
     };
     draw();
-    setInterval(() => { if (Math.random() < 0.6) { count += 1 + (Math.random() * 3 | 0); draw(); } else if (lang !== P.lang) draw(); }, 1800);
+    setInterval(() => { const near = Math.hypot(Ot[0] - 2.05, Ot[1] - 1.55) < 14; count += 1 + (Math.random() * 4 | 0); if (near || lang !== P.lang) draw(); }, 5000);   // 只有在附近才重畫（重畫貼圖很吃效能）
 
     const g = new T.Group();
     const metal = new T.MeshStandardMaterial({ color: 0x3b3f40, roughness: 0.7, metalness: 0.6 });
@@ -1078,9 +1183,13 @@
           v.h = lerpA(v.h, face, dt * 3);
         }
       }
+      v.d = pd;
+      if (!cull(v, 26)) { if (!p.sit) { v.g.position.set(v.x, v.y, H(v.x, v.y)); v.g.rotation.z = v.h * Math.PI / 180; } continue; }   // 看不到的人不更新動畫
       v.w += (moving - v.w) * Math.min(1, dt * 5);
       v.walk.setEffectiveWeight(v.w); v.idle.setEffectiveWeight(1 - v.w);
-      v.mixer.update(dt);
+      v.acc = (v.acc || 0) + dt; v.fi = (v.fi || 0) + 1;
+      if (pd > 12 && v.fi % 3) { if (!p.sit) { v.g.position.set(v.x, v.y, H(v.x, v.y)); v.g.rotation.z = v.h * Math.PI / 180; } continue; }   // 遠的人動畫每 3 格更新一次
+      v.mixer.update(v.acc); v.acc = 0;
       if (p.sit) {   // 坐姿：大腿往前抬、小腿往下折（坐地上時腿往前伸），再把臀部放到椅面／地面
         const gnd = p.sit === 'ground', a = 1.5, kn = gnd ? 0.3 : 1.55;
         if (v.legs[0]) { v.legs[0].rotateX(-a); v.legs[1].rotateX(-a); v.legs[2].rotateX(kn); v.legs[3].rotateX(kn); }
@@ -1103,11 +1212,35 @@
       v.bub.style.transform = `translate(${((v3.x + 1) / 2 * innerWidth).toFixed(1)}px,${((1 - v3.y) / 2 * innerHeight).toFixed(1)}px) translate(-50%,-100%)`;
     }
   }
+  /* ---------- 效能：看不到、太遠的不畫；水面倒影只畫近的 ---------- */
+  let FR = null, PM = null, SPH = null;
+  function updateFrustum() {
+    if (!FR) { FR = new T.Frustum(); PM = new T.Matrix4(); SPH = new T.Sphere(new T.Vector3(), 1.6); }
+    PM.multiplyMatrices(P.ye.projectionMatrix, P.ye.matrixWorldInverse); FR.setFromProjectionMatrix(PM);
+  }
+  function cull(v, maxD) {
+    const d = v.d != null ? v.d : Math.hypot(Ot[0] - v.x, Ot[1] - v.y);
+    SPH.center.set(v.x, v.y, H(v.x, v.y) + 0.8);
+    const on = d < maxD && FR.intersectsSphere(SPH);
+    v.g.visible = on;
+    return on;
+  }
+  // 水面倒影（原檔用另一台相機再畫一次整個場景）：離主角 6 公尺以外的人和動物不進倒影
+  function skipInMirror(meshes, owner) {
+    for (const o of meshes) {
+      o.onBeforeRender = (r, s, cam, geo) => { if (cam !== P.ye && owner.d > 6 && geo.drawRange.count !== 0) { o.__dr = geo.drawRange.count; geo.drawRange.count = 0; } };
+      o.onAfterRender = (r, s, cam, geo) => { if (o.__dr != null) { geo.drawRange.count = o.__dr; o.__dr = null; } };
+    }
+  }
+  // 原檔的故障特效：麻糬閃爍之後會一直留 25% 的雜訊，看起來像電腦當機 → 降到 7%（閃爍那一下還是完整的）
+  setInterval(() => { const g = P.glitch; if (g > 0.2 && g < 0.26) P.glitch = 0.07; }, 200);
+
   function frame(nowMs) {
     requestAnimationFrame(frame);
     const dt = Math.min(0.05, Math.max(0, (nowMs - last) / 1000)); last = nowMs;
     if (!T || !VIS.length) return;
     const now = performance.now();
+    updateFrustum();
     tickPeople(dt, now);
     if (ANI.length) tickAnimals(dt, now / 1000);
     tickBubbles(now);

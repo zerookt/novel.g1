@@ -32,9 +32,9 @@ html = html.slice(0, t + 8) + MAP_A + '<script type="importmap">{"imports":{"thr
 // 2. 掛鉤：插在主程式最後的 `})();` 前面（three.js 授權註解之前）
 //    原檔的變數名稱是壓縮後的：ve 場景、ye 相機、Ot 玩家位置、Kr 地面高度、me 劇情階段、
 //    ts 已開始、Xe 劇情進行中、Vn 語言、Et 音效、El 走路碰撞、Rl 場景資料（cl 是灌木叢）、
-//    Wr 解碼好的配音、st 麻糬（pos 位置、z 高度）、Zr 正在播的台詞、Hn/mi 鏡頭要轉到的左右／上下角度、$r 角度換算。
+//    Wr 解碼好的配音、st 麻糬（pos 位置、z 高度）、Zr 正在播的台詞、Hn/mi 鏡頭要轉到的左右／上下角度、$r 角度換算、Je 繪圖器、Li 故障特效強度。
 //    組員重新打包後名稱可能會變，要重新對照。
-const hook = HOOK_A + 'window.__park={ve,ye,Ot,Kr,data:Rl,voices:Wr,cat:st,get me(){return me},get ts(){return ts},get busy(){return Xe},get lang(){return Vn},get audio(){return Et},get line(){return Zr},look(a,b){Hn=$r(a);mi=Math.max(-62,Math.min(55,b))},wrapWalk(f){El=f(El)},wrapGround(f){Kr=f(Kr)}};' + HOOK_B;
+const hook = HOOK_A + 'window.__park={ve,ye,Ot,Kr,data:Rl,voices:Wr,cat:st,renderer:Je,get glitch(){return Li},set glitch(v){Li=v},get me(){return me},get ts(){return ts},get busy(){return Xe},get lang(){return Vn},get audio(){return Et},get line(){return Zr},look(a,b){Hn=$r(a);mi=Math.max(-62,Math.min(55,b))},wrapWalk(f){El=f(El)},wrapGround(f){Kr=f(Kr)}};' + HOOK_B;
 const lic = html.lastIndexOf('/*! Bundled license information');
 if (lic < 0) throw new Error('找不到授權註解，原檔格式變了');
 const end = html.lastIndexOf('})();', lic);
