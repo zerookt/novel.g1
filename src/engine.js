@@ -638,6 +638,12 @@
   /* ================= 記憶重置（Loop） ================= */
   async function resetLoop(opts) {
     opts = opts || {};
+    if (opts.quiet) {   // 不顯示「記憶已上傳」畫面，也不顯示載入畫面：直接在下一個場景睜開眼睛（例如 s3 上傳後強制休眠）
+      state.stamps.clear(); state.relics = []; state.flags = {}; state.loop += 1;
+      renderCard(); renderLoop();
+      await goto(opts.to || 's0', { mode: 'wake', fast: true });
+      return;
+    }
     setLock(1);
     try {
       hideDialog();

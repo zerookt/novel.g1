@@ -38,6 +38,9 @@ patch('下一站', 'location.href=z_}', 'window.__memExit?__memExit():location.h
 //    相機在 (2.15, 11.2)，3.2 m 內出現；巨大電腦在 (0, Tr)，7.5 m 內出現（走路範圍最多到 y 11.7）
 patch('拿掉進門按鈕', 'Yi(["b1",Pd],["b1b",Wc]),', '/*no-b1*/');
 patch('相機靠近才出現', '()=>ni&&Rn===1&&!qo,Pd]', '()=>ni&&Rn===1&&!qo&&Math.hypot(xe.x-2.15,xe.y-11.2)<3.2,Pd]');
+// 7. 上傳後不提示會回到家裡（組員 2027-01-02 要求）：拿掉 y3「正在回到這一天的開始……」，
+//    只說完記憶被清除（y1、y2）就強制休眠（memory-game.js 的 __memReset 讓字暗掉），再睜眼就是家裡
+patch('不提示回家', 'for(let n of["y1","y2","y3"])', 'for(let n of["y1","y2"])');
 patch('電腦靠近才出現', '()=>ni&&Rn===1,Wc]', '()=>ni&&Rn===1&&Math.hypot(xe.x,xe.y-Tr)<7.5,Wc]');
 
 fs.writeFileSync(file, html, 'utf8');

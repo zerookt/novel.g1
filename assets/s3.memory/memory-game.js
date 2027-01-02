@@ -14,7 +14,14 @@
   var send = function (type) { try { parent.postMessage({ mem: type }, '*'); } catch (e) {} };
   window.__memRelic = function () { send('relic'); };
   window.__memStamp = function () { send('stamp'); };
-  window.__memReset = function () { send('reset'); };
+  // 上傳後：黑屏的字慢慢暗掉（強制休眠），全黑停一下，再通知遊戲（遊戲直接讓主角在家裡睜眼）
+  window.__memReset = function () {
+    var p = document.querySelector('#void');
+    if (p) { p.style.transition = 'opacity 2.6s ease-in'; p.style.opacity = '1'; }
+    var t = document.querySelector('#void p');
+    if (t) { t.style.transition = 'opacity 2.6s ease-in'; t.style.opacity = '0'; }
+    setTimeout(function () { send('reset'); }, 3800);
+  };
   window.__memExit = function () { send('exit'); };
   // 在遊戲裡：語言跟著大廳，左上角的小印章改由遊戲的集章卡顯示
   var st = document.createElement('style');

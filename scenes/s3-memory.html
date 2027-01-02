@@ -100,12 +100,9 @@ window.addEventListener('message', (e) => {
 });
 async function s3Reset(g) {
   g.objective('');
-  // 黑屏文字已經在 3D 場景裡跑完了：這裡只做清空印章、回到場景 0
-  await g.resetLoop({
-    title: s3T('記憶已上傳', 'MEMORY UPLOADED'),
-    sub: s3T('MEMORY UPLOADED · 回到這一天的開始', 'Returning to the beginning of this day'),
-    duration: 1800,
-  });
+  // 黑屏文字跑完、字慢慢暗掉（強制休眠）之後才會收到 reset：
+  // 不顯示「記憶已上傳」或載入畫面，清空印章後直接在家裡睜開眼睛（組員要求：不要提示會回到家裡）
+  await g.resetLoop({ quiet: true });
 }
 async function s3Exit(g) {
   g.objective('');
