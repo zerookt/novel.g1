@@ -109,7 +109,7 @@ const S0_VOICE = {
   tea: '../assets/home/voice/tea.mp3', door: '../assets/home/voice/door.mp3', up: '../assets/home/voice/up.mp3',
   walk: '../assets/home/voice/walk.mp3', bed: '../assets/home/voice/bed.mp3', back: '../assets/home/voice/back.mp3',
 };
-// 中英切換：跟著大廳（lobby）選的語言 window.GAME_SETTINGS.lang；單獨預覽 s0 時預設中文
+// 中英切換：跟著大廳（lobby）選的語言 window.GAME_SETTINGS.lang（單獨預覽時引擎會讀大廳存的設定，預設英文）
 const s0T = (zh, en) => (S0.lang === 'en' ? en : zh);
 const S0_CARD = {
   male:   [['空白集章卡', '茶几上壓著一張卡片，上面有六個圓形的空格。<br>不知道是誰放在這裡的。', '收下'], ['A blank stamp card', 'A card lies on the side table, with six empty circles on it.<br>I don\'t know who left it here.', 'Take it']],

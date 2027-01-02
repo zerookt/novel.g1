@@ -836,6 +836,14 @@
     stage = document.getElementById('stage');
     if (!stage) { console.error('找不到 #stage'); return; }
     preview = document.body.dataset.preview || null;
+    // 語言、角色一律跟著大廳（lobby）：單獨預覽某個場景時，讀大廳存在瀏覽器的設定（預設英文），場景裡不再另外選
+    if (!window.GAME_SETTINGS) {
+      let s = {};
+      try { s = JSON.parse(localStorage.getItem('fw-settings') || '{}') || {}; } catch (e) { s = {}; }
+      const q = new URLSearchParams(location.search);
+      const gender = q.get('who') || ({ girl: 'female', boy: 'male' })[s.gender] || s.gender;
+      window.GAME_SETTINGS = { lang: (q.get('lang') || s.lang) === 'zh' ? 'zh' : 'en', gender: ['female', 'male', 'cat'].includes(gender) ? gender : 'male' };
+    }
     buildUI();
     bindInput();
     setupViews();

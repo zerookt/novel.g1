@@ -14,15 +14,16 @@
    朝向 face（度）：0 = 面向瀑布（+y），90 = 面向左邊（-x），-90 = 面向右邊水池（+x）。
    ===================================================================== */
 (function parkPublic() {
-  // 語言跟著大廳（lobby）選的設定走：在遊戲裡（iframe）就藏起右上角的中文／EN，單獨預覽才顯示
+  // 語言跟著大廳（lobby）選的設定走（沒有設定時預設英文），右上角的中文／EN 一律藏起來，不用再選一次
   (function followLobbyLang() {
     const q = new URLSearchParams(location.search).get('lang');
     let l = q;
     try { l = l || (parent !== window && parent.GAME_SETTINGS && parent.GAME_SETTINGS.lang); } catch (e) { /* 跨網域讀不到 */ }
     try { l = l || (parent !== window && JSON.parse(localStorage.getItem('fw-settings') || '{}').lang); } catch (e) { /* 無痕模式等 */ }
+    l = l || 'en';
     const bar = document.getElementById('lang');
     if (l === 'en' || l === 'zh') { const b = bar && bar.querySelector(`[data-l="${l}"]`); if (b) b.click(); }
-    if (bar && parent !== window) bar.style.display = 'none';
+    if (bar) bar.style.display = 'none';
     addEventListener('message', (m) => {   // 遊戲外層也可以送 {park:'lang', lang}
       const d = m.data || {};
       if (d.park === 'lang' && bar) { const b = bar.querySelector(`[data-l="${d.lang === 'en' ? 'en' : 'zh'}"]`); if (b) b.click(); }

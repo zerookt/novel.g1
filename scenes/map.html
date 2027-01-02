@@ -51,7 +51,7 @@ function mapState() {
   visited.forEach((k) => unlocked.add(k));
   if (g.isPreview && /[?&]all\b/.test(location.search)) ['s0', 's1', 's2', 's3', 's4', 's5', 's6', 'hole'].forEach((k) => unlocked.add(k));
   const S = window.GAME_SETTINGS || {};
-  return { map: 'init', from: MAPW.from, unlocked: [...unlocked], visited: [...visited], lang: mapLang(), who: S.gender || 'female' };
+  return { map: 'init', from: MAPW.from, unlocked: [...unlocked], visited: [...visited], lang: mapLang(), who: S.gender || 'male' };
 }
 function mapURL() {
   if (window.MAP_STREET_HTML) {
