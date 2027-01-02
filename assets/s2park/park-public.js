@@ -1119,6 +1119,39 @@
       for (const vo of murmur.voices) if (Math.random() < dt * 1.4) vo.g.gain.setTargetAtTime(Math.random() < 0.45 ? Math.random() * 0.9 : 0, A.currentTime, 0.12);
     }
   }
+  /* =====================================================================
+     麻糬：配音的發音、說到麻糬時鏡頭轉過去
+     ===================================================================== */
+  // 原本的配音把「Mochi」念成像「matcha」。有 Mochi 的三句重新配音（assets/s2park/voice/），
+  // 讓原檔的同名配音寫不進去，遊戲播這三句時就會用新的。要換回原本的，把 voice 資料夾裡的檔案刪掉就好。
+  const VOICE_FIX = ['start', 'glitch', 'pet'];
+  (async () => {
+    if (!P.voices) return;
+    const files = {};
+    await Promise.all(VOICE_FIX.map(async (k) => {
+      try { const r = await fetch('voice/' + k + '.mp3'); if (r.ok) files[k] = await r.arrayBuffer(); } catch (e) { /* 沒有檔案就用原本的 */ }
+    }));
+    const mine = {};
+    for (const k in files) Object.defineProperty(P.voices, k, { configurable: true, get: () => mine[k], set: () => {} });
+    while (!P.audio) await new Promise((r) => setTimeout(r, 100));   // 按下開始才有音效
+    for (const k in files) mine[k] = await P.audio.decodeAudioData(files[k]);
+  })();
+
+  // 說到麻糬的台詞（開場、麻糬閃爍、牠不能再往前、摸牠、牠留下逗貓棒）：鏡頭自動轉向麻糬
+  const MOCHI_LINES = { start: 1, glitch: 1, stop: 1, pet: 1, leave: 1 };
+  let lastLine = null, trackUntil = 0;
+  function watchMochi(now) {
+    const ln = P.line;
+    if (ln !== lastLine) { lastLine = ln; if (ln && MOCHI_LINES[ln]) trackUntil = now + 1600; }
+    if (now > trackUntil || !P.cat || !P.cat.pos) return;
+    const c = P.cat, dx = c.pos[0] - Ot[0], dy = c.pos[1] - Ot[1], d = Math.hypot(dx, dy);
+    if (d < 0.05) return;
+    const yaw = Math.atan2(-dx, dy) * 180 / Math.PI;
+    const eye = H(Ot[0], Ot[1]) + 1.58, catZ = (c.z || 0) + 0.2;
+    const pitch = clamp(Math.atan2(catZ - eye, d) * 180 / Math.PI, -55, 10);
+    P.look(yaw, pitch);
+  }
+  setInterval(() => watchMochi(performance.now()), 50);
   requestAnimationFrame(frame);
 
   load().catch((e) => console.warn('[park] 遊客載入失敗（需要網路）', e));
