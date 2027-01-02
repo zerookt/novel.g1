@@ -53,14 +53,14 @@
     { path: [[0.4, 2.2], [0.4, 20.8]], speed: 1.2, phase: 0.32, top: 0x5d6b5a, bottom: 0x2b2e33, hair: 0x1c1915 },
     { path: [[0.1, 4.0], [0.1, 19.5]], speed: 0.85, phase: 0.6, f: true, pants: 0x2b2e33 },
     // 草坡上散步（從石階上去）
-    { path: [[-4.3, 12.4], [-5.6, 12.9], [-7.2, 13.9], [-8.8, 15.4], [-10.2, 17.0], [-11.4, 18.4]], speed: 0.8, phase: 0.2, f: true, pants: 0x4a4f57 },
+    { path: [[-4.3, 12.7], [-5.6, 13.1], [-7.2, 13.9], [-8.8, 15.4], [-10.2, 17.0], [-11.4, 18.4]], speed: 0.8, phase: 0.2, f: true, pants: 0x4a4f57 },
     { path: [[-4.6, 11.8], [-7.0, 11.0], [-9.5, 10.4], [-11.8, 11.6], [-11.0, 14.5], [-8.0, 19.5], [-5.5, 21.5]], speed: 1.0, phase: 0.7, top: 0x6a7470, bottom: 0x2b2e33, hair: 0x2a221d, robodog: true },   // 機器狗跟在旁邊
     // 看標語
     { at: [1.85, 7.15], face: -80, f: true, pants: 0x55606a },
     { at: [1.9, 8.75], face: -100, top: 0x2f3a4a, bottom: 0x7d786c, hat: true },
     // 摸全息蕨類
-    { at: [-2.0, 13.6], face: 95, f: true, pants: 0x7a6a5a, s: 0.97 },
-    { at: [-1.7, 14.5], face: 125, top: 0x9aa0a0, bottom: 0x1f2328, hair: 0x4a3b2e },
+    { at: [-2.0, 14.1], face: 95, f: true, pants: 0x7a6a5a, s: 0.97 },
+    { at: [-1.6, 14.9], face: 125, top: 0x9aa0a0, bottom: 0x1f2328, hair: 0x4a3b2e },
     // 靠在欄杆看水池
     { at: [1.98, 15.4], face: -95, top: 0x55606a, bottom: 0x6b6257, hat: true },
     // 在瀑布前拍照（中間留給主角走過去）
@@ -74,7 +74,7 @@
 
   // 長椅 at: [x, y]，face 是坐的人面向的角度；people 裡的 seat 是坐的位置（-0.6 ~ 0.6，沿著椅子）
   const BENCHES = [
-    { at: [-2.22, 10.4], face: -90, people: [{ seat: -0.38, f: true, pants: 0x2b2e33 }, { seat: 0.4, top: 0x4f5b63, bottom: 0x4a4f57, hair: 0x3b2f25 }] },
+    { at: [-2.22, 19.6], face: -90, people: [{ seat: -0.38, f: true, pants: 0x2b2e33 }, { seat: 0.4, top: 0x4f5b63, bottom: 0x4a4f57, hair: 0x3b2f25 }] },
     { at: [-2.22, 17.7], face: -90, people: [{ seat: 0.3, top: 0xa59e90, bottom: 0x1f2328, hair: 0x6e6a64 }], robocat: -0.35 },   // 旁邊坐著一隻機器貓
     { at: [1.78, 10.0], face: -90, people: [{ seat: -0.2, f: true, pants: 0x6b6257 }] },   // 面向水池
     { at: [1.78, 14.0], face: -90, people: [{ seat: -0.35, top: 0xc8c2b6, bottom: 0x3a3f46, hair: 0x15130f }, { seat: 0.35, f: true, pants: 0x3a4450 }] },
@@ -93,11 +93,11 @@
   // 園燈 [x, y]
   const LAMPS = [[-2.45, 8.9], [-2.45, 15.3], [-2.45, 21.0], [2.3, 7.95], [2.3, 20.4]];
   // 上草坡的石階：從棧道邊 x0 爬到草坡 x1，寬度是 y0 ~ y1
-  const STAIRS = { x0: -2.55, x1: -3.8, y0: 11.75, y1: 12.95 };
+  const STAIRS = { x0: -2.55, x1: -3.8, y0: 12.1, y1: 13.3 };   // 避開 (-2.8, 11) 那棵樹的樹幹
   // 草坡上清掉矮灌木、變成一大片可以走的草坪的範圍（樹和最外圍的灌木保留）
   const LAWN = { x0: -12.8, x1: -3.3, y0: 8.8, y1: 24.2 };
   // 草坡上的石階步道：從入口沿著坡一路往上爬（每一階的高度跟著地形）
-  const HILL_STEPS = { path: [[-4.1, 12.4], [-5.6, 12.9], [-7.2, 13.9], [-8.8, 15.4], [-10.2, 17.0], [-11.6, 18.6]], width: 1.3, depth: 0.45 };
+  const HILL_STEPS = { path: [[-4.1, 12.7], [-5.6, 13.1], [-7.2, 13.9], [-8.8, 15.4], [-10.2, 17.0], [-11.6, 18.6]], width: 1.3, depth: 0.45 };
   // 自己走來走去的動物（牽著的柴犬、跟著主人的機器狗、長椅上的機器貓在上面設定）
   //   kind: 'cat' 真的貓、'robodog' 機器狗；area: 'deck' 棧道、'hill' 草坡；at 是出生的位置
   const ANIMALS = [
@@ -711,6 +711,69 @@
       place(g, x, y, 0); block(x, y, 0.15);
     }
 
+    /* 咖啡廳室內：跟 s1 咖啡廳（scene1-digient-cat-cafe.html）銜接
+       從棧道看進去的室內改成咖啡廳那種白色無塵溫室：牆、書架、吧台變成乳白色，拿掉架上的書和瓶罐，
+       擺上白色貝殼椅（橘色坐墊）、圓桌、帶青色光圈的貓跳台、「零過敏・零疾病・零離別」全息招牌、數位貓 */
+    {
+      const CAFE_IN = { x0: -5.9, x1: -2.62, y0: -0.95, y1: 8.15, z1: 3.28 };   // 公園座標裡的咖啡廳室內
+      const park = meshOf(0.35);
+      if (park && !park.material.userData.cafeIn) {
+        const m = park.material; m.userData.cafeIn = true;
+        m.vertexShader = m.vertexShader.replace('void main(){vec3 w=lo+position*sz;', 'varying float vmi;void main(){vmi=nm.w;vec3 w=lo+position*sz;');
+        const inside = `vp.x>${CAFE_IN.x0.toFixed(2)}&&vp.x<${CAFE_IN.x1.toFixed(2)}&&vp.y>${CAFE_IN.y0.toFixed(2)}&&vp.y<${CAFE_IN.y1.toFixed(2)}&&vp.z<${CAFE_IN.z1.toFixed(2)}`;
+        m.fragmentShader = m.fragmentShader
+          .replace('void main(){', `varying float vmi;\nvoid main(){if(vmi>5.5&&vmi<11.5&&${inside})discard;`)   // 6~11 是書和陶瓷
+          .replace('gl_FragColor=vec4(fog(b,vp),1.);', `if(${inside}&&vq.z<.5){float lm=dot(b,vec3(.299,.587,.114));b=mix(b,vec3(lm)*vec3(1.02,1.0,.96)*1.9+.012,.88);}gl_FragColor=vec4(fog(b,vp),1.);`);
+        m.needsUpdate = true;
+      }
+      const W = {
+        shell: new T.MeshStandardMaterial({ color: 0xf1eee8, roughness: 0.35 }),
+        cushion: new T.MeshStandardMaterial({ color: 0xc98a4a, roughness: 0.8 }),
+        top: new T.MeshStandardMaterial({ color: 0xf4f2ee, roughness: 0.25 }),
+        wood: new T.MeshStandardMaterial({ color: 0x8a5a36, roughness: 0.6 }),
+        teal: new T.MeshStandardMaterial({ color: 0x9fe8ee, emissive: 0x5fd8e0, emissiveIntensity: 1.2 }),
+      };
+      const cyl = (r0, r1, h, x, y, z, mat, seg = 24) => { const o = new T.Mesh(new T.CylinderGeometry(r0, r1, h, seg), mat); o.rotation.x = Math.PI / 2; o.position.set(x, y, z); ve.add(o); return o; };
+      // 白色貝殼椅：半個球殼＋橘色坐墊＋細腳
+      const shellChair = (x, y, deg) => {
+        const g = new T.Group();
+        const sh = new T.Mesh(new T.SphereGeometry(0.34, 24, 12, Math.PI * 0.15, Math.PI * 1.7, 0, Math.PI * 0.55), W.shell); sh.material.side = T.DoubleSide;
+        sh.rotation.x = Math.PI / 2; sh.rotation.y = Math.PI; sh.position.z = 0.42; sh.scale.set(1, 1.15, 1); g.add(sh);
+        const cu = new T.Mesh(new T.CylinderGeometry(0.27, 0.27, 0.07, 24), W.cushion); cu.rotation.x = Math.PI / 2; cu.position.z = 0.46; g.add(cu);
+        const leg = new T.Mesh(new T.CylinderGeometry(0.03, 0.05, 0.42, 10), W.wood); leg.rotation.x = Math.PI / 2; leg.position.z = 0.21; g.add(leg);
+        place(g, x, y, deg);
+      };
+      const table = (x, y) => { cyl(0.36, 0.36, 0.03, x, y, 0.74, W.top, 32); cyl(0.035, 0.035, 0.72, x, y, 0.36, W.wood, 10); cyl(0.2, 0.22, 0.03, x, y, 0.015, W.wood); };
+      table(-4.1, 2.3); shellChair(-4.1, 1.62, 0); shellChair(-4.1, 2.98, 180);
+      table(-4.0, 5.2); shellChair(-3.35, 5.2, 90); shellChair(-4.65, 5.2, -90);
+      // 貓跳台：木頭柱子＋三片圓台，每片邊緣一圈青色光
+      cyl(0.09, 0.1, 3.2, -4.7, 7.1, 1.6, W.wood, 16);
+      const discs = [[0.9, 0.42], [1.7, 0.36], [2.5, 0.32]];
+      for (const [z, r] of discs) {
+        cyl(r, r, 0.05, -4.7, 7.1, z, W.wood, 32);
+        const ring = new T.Mesh(new T.TorusGeometry(r, 0.012, 6, 48), W.teal); ring.position.set(-4.7, 7.1, z + 0.02); ve.add(ring);
+      }
+      // 全息招牌（掛在原本書架那面牆，面向窗外的棧道）
+      const drawSign = (x, w, h) => {
+        x.clearRect(0, 0, w, h);
+        x.fillStyle = 'rgba(10,40,46,.72)'; x.fillRect(0, 0, w, h);
+        x.strokeStyle = 'rgba(150,235,240,.8)'; x.lineWidth = 5; x.strokeRect(10, 10, w - 20, h - 20);
+        x.fillStyle = '#d8fbfc'; x.textAlign = 'center';
+        const zh = P.lang === 'zh', F = '"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif';
+        x.font = (zh ? '600 96px ' : '600 46px ') + F; x.fillText(zh ? '零過敏・零疾病・零離別' : 'ZERO ALLERGIES · ZERO ILLNESS · ZERO GOODBYES', w / 2, zh ? 190 : 180);
+        x.font = '400 50px ' + F; x.fillStyle = '#a8eef2'; x.fillText(zh ? '給您永恆不變的陪伴' : 'Companionship that never changes', w / 2, 300);
+        x.fillRect(w / 2 - 60, 345, 120, 6);
+      };
+      let signLang = P.lang;
+      const sign = canvasTex(1024, 420, drawSign);
+      setInterval(() => { if (P.lang !== signLang) { signLang = P.lang; drawSign(sign.image.getContext('2d'), 1024, 420); sign.needsUpdate = true; } }, 1000);   // 換語言時重畫
+      const sp = new T.Mesh(new T.PlaneGeometry(2.7, 1.1), new T.MeshBasicMaterial({ map: sign, transparent: true, depthWrite: false }));
+      sp.rotation.set(Math.PI / 2, Math.PI / 2, 0); sp.position.set(-5.2, 3.6, 1.85); sp.renderOrder = 3; ve.add(sp);   // 正面朝 +x（窗外的棧道）
+      // 數位貓：白色的坐在跳台最上面，橘色的窩在桌邊
+      const still = (g) => { animQuad(g, { moving: false, sit: true, attend: false, phase: 0 }, 0, 1); animQuad(g, { moving: false, sit: true, attend: false, phase: 0 }, 0, 1); };
+      const wc = makeQuad({ kind: 'cat', robot: true, s: 1 }); wc.position.set(-4.62, 7.1, 2.53); wc.rotation.z = -Math.PI / 2; ve.add(wc); still(wc);
+      const oc = makeQuad({ kind: 'cat', robot: true, robotColor: 0xe0a060, s: 0.95 }); oc.position.set(-3.5, 3.4, 0); oc.rotation.z = -Math.PI * 0.6; ve.add(oc); still(oc);
+    }
     /* 野餐墊（跟著坡度斜放） */
     for (const k of PICNIC) {
       const h = ground(k.at[0], k.at[1]); if (h == null) continue;
@@ -802,7 +865,7 @@
     const g = new T.Group();
     const lt = robot ? null : furLathe(o), sp = robot ? null : furSphere(o), hd = robot ? null : furSphere(o, !dog);
     const pale = robot ? null : furSphere({ base: o.belly, belly: o.belly });
-    const robotM = robot ? new T.MeshStandardMaterial({ color: 0xdcdad5, roughness: .35, metalness: .15, emissive: 0x2a2620, emissiveIntensity: .3 }) : null;
+    const robotM = robot ? new T.MeshStandardMaterial({ color: o.robotColor || 0xdcdad5, roughness: .35, metalness: .15, emissive: 0x2a2620, emissiveIntensity: .3 }) : null;
     const Mt = (tex) => robotM || new T.MeshStandardMaterial({ map: tex, roughness: 1 });
     const mLathe = Mt(lt), mSphere = Mt(sp), mHead = Mt(hd), mPale = Mt(pale);
     const none = [];
