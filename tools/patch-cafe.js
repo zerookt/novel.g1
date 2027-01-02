@@ -52,7 +52,8 @@ else if (!html.includes(CAM_NEW)) throw new Error('找不到相機那一段，�
 //      Kx 低頭看桌子底下、Qx 撿起逗貓棒（回憶影片→印章→d1~d3）、jx 站起來、tv 走出後門、Ye 說台詞、Xn 底部按鈕、
 //      Dh 逗貓棒拿在手上的動畫、Wh 麻糬跟著走、Xi 看過哪些東西、Rn 地上的逗貓棒、ea 逗貓棒底下的光圈、Fl 橘貓追的光點、
 //      Mi 黑貓、hn 橘貓、af 橘貓跳的路線、Sh 做一隻貓、yf 3D 點→螢幕座標、Oh 貓叫、Bh 腳步聲、er 呼嚕聲大小、Me/we 同上、lf 回憶配樂
-const VARS = ['Kx', 'Qx', 'jx', 'tv', 'Ye', 'Xn', 'Dh', 'Wh', 'Xi', 'Rn', 'ea', 'Fl', 'Mi', 'hn', 'af', 'Sh', 'yf', 'Oh', 'Bh', 'er', 'Hi', 'Ie', 'Gh', 'Me', 'we', 'lf'];
+//      _e 劇情階段（再訪時直接跳到 5：自由走動、走到後門就回街區）
+const VARS = ['Kx', 'Qx', 'jx', 'tv', 'Ye', 'Xn', 'Dh', 'Wh', 'Xi', 'Rn', 'ea', 'Fl', 'Mi', 'hn', 'af', 'Sh', 'yf', 'Oh', 'Bh', 'er', 'Hi', 'Ie', 'Gh', 'Me', 'we', 'lf', '_e'];
 const vAcc = 'v:{' + VARS.map((n) => `get ${n}(){return ${n}},set ${n}(x){${n}=x}`).join(',') + '}';
 const hook = HOOK_A + 'window.__cafeB=window.__cafeB||[-7.2,7.2,-13.7,-.3];window.__cafe={Se,Ce,At,renderer:qe,data:ye,scene:qn,obstacles:wf,get cats(){return ra},get mochi(){return Ft},get stage(){return _e},get busy(){return Me},get free(){return we},get lang(){return Cn},get audio(){return ht},get ready(){return _s},get yaw(){return ci},get pitch(){return Qs},say:Ye,look(a,b){hi=a;ki=Math.max(-62,Math.min(50,b));ci=hi;Qs=ki},wrapHit(f){js=f(js)},' + vAcc + '};' + HOOK_B;
 const lic = html.lastIndexOf('/*! Bundled license information');
@@ -64,7 +65,8 @@ html = html.slice(0, end) + hook + html.slice(end);
 // 5. 載入 cafe-public.js（放在最後一個 </body> 前面）
 const b = html.lastIndexOf('</body>');
 if (b < 0) throw new Error('找不到 </body>');
-html = html.slice(0, b) + TAG_A + '<script src="cafe-memory.js"></script><script src="cafe-public.js"></script>' + TAG_B + html.slice(b);
+// 回憶影片用原檔自己的（組員決定）；要換回老 DV 3D 版：這裡加 <script src="cafe-memory.js"></script>，並把 cafe-public.js 的 USE_DV_MEMORY 改成 true
+html = html.slice(0, b) + TAG_A + '<script src="cafe-public.js"></script>' + TAG_B + html.slice(b);
 
 fs.writeFileSync(file, html, 'utf8');
 console.log('已更新', path.relative(process.cwd(), file), (html.length / 1e6).toFixed(1) + ' MB');

@@ -327,6 +327,8 @@
     });
   }
   async function relic(r) {
+    // silent：只記進集章卡的遺物清單，不跳視窗（3D 場景自己有撿起來的畫面和回憶，例如 s1 咖啡廳）
+    if (r.silent) { if (!state.relics.includes(r.name)) state.relics.push(r.name); renderCard(); return; }
     const shown = modal(`
       <div class="relic">
         <div class="kicker">發現遺物 · RELIC FOUND</div>

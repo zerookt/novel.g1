@@ -585,11 +585,13 @@ P.wrapHit((orig) => (origHit = orig, hitFn = (x, y, e = 0.26) => {
 }));
 window.__cafeB = [-7.2, CX + HALL.r, CY - HALL.r, CY + HALL.r];
 const frameHooks = [];   // 第 5 段（逗貓棒、貓）每格也要跑
+const CAM = { crouch: 0, crouchEye: 0.95 };   // crouch 0 = 站著、1 = 蹲下（跟貓玩的時候，第 5 段控制）
 window.__cafeF = (dt) => {
   if (P.free && !P.busy) {
     const s = pick(surfaces(At.x, At.y), zf);
     if (s !== null) zf = s;
-    At.z += (zf + EYE - At.z) * (1 - Math.exp(-dt * 14));
+    const eye = EYE - (EYE - CAM.crouchEye) * CAM.crouch;
+    At.z += (zf + eye - At.z) * (1 - Math.exp(-dt * 14));
   }
   for (const f of frameHooks) f(dt);
 };
@@ -608,7 +610,47 @@ function hint(zh, en, ms = 8000) {
   hintEl.dataset.k = ''; hintEl.textContent = EN() ? en : zh; hintEl.classList.add('on');
   clearTimeout(hintTimer); hintTimer = setTimeout(() => hintEl.classList.remove('on'), ms);
 }
-const S = { toyReady: false, holding: false, gave: false, deferD1: false, exiting: false };
+const S = { toyReady: false, holding: false, gave: false, deferD1: false, exiting: false, revisit: false };
+
+// --- 放在 game.html 裡（scenes/s1-pet-cafe.html 用 iframe 載入）：跟遊戲用 postMessage 溝通
+//     送出 {cafe:'ready'|'objective'|'relic'|'stamp'|'exit'}；接收 {cafe:'lang', lang}、{cafe:'revisit'}
+const EMBED = parent !== window;
+const tellGame = (m) => { if (EMBED) parent.postMessage(m, '*'); };
+if (EMBED) {
+  // 語言、印章由遊戲負責：藏起原檔右上角的中文／EN、左上角的小印章、原檔自己的印章卡
+  const st = document.createElement('style');
+  st.textContent = '#lang,#mini{display:none!important}#stampcard{visibility:hidden!important}';
+  document.head.append(st);
+  addEventListener('message', (e) => {
+    const d = e.data || {};
+    if (d.cafe === 'lang') { const b = document.querySelector(`#lang [data-l="${d.lang === 'en' ? 'en' : 'zh'}"]`); if (b) b.click(); }
+    if (d.cafe === 'revisit') S.revisit = true;
+  });
+  // 劇情階段 → 遊戲的 HUD 目標、印章、遺物
+  let lastStage = -1;
+  const OBJ = {
+    1: ['走到靠窗的座位坐下', 'Take a seat by the window'],
+    2: ['摸摸麻糬，看看桌子旁邊的地上', 'Pet Mochi, then look at the floor by the table'],
+    5: ['逗逗店裡的貓，準備好就帶麻糬走到後門', 'Play with the cats, then take Mochi to the back door'],
+  };
+  frameHooks.push(() => {
+    const s = P.stage;
+    if (s === lastStage) return;
+    if (s === 4 && lastStage < 4 && !S.revisit) { tellGame({ cafe: 'relic' }); tellGame({ cafe: 'stamp', n: 1 }); }
+    lastStage = s;
+    if (S.revisit) return;
+    if (OBJ[s]) tellGame({ cafe: 'objective', zh: OBJ[s][0], en: OBJ[s][1] });
+  });
+  tellGame({ cafe: 'ready' });
+}
+// 再訪（從街區再進來）：不重播劇情，推開門後直接自由走動；麻糬已經跟你走了，不在店裡；走到後門就回街區
+frameHooks.push(() => {
+  if (!S.revisit || S.revisitSet || P.stage < 1 || !P.free) return;
+  S.revisitSet = true;
+  V._e = 5;
+  const m = P.mochi; if (m) { m.g.visible = false; m.sh.visible = false; }
+  tellGame({ cafe: 'objective', zh: '逛完了就從後門離開，回到街區', en: 'Leave by the back door when you are done' });
+});
 
 // --- 劇情流程：把「按鈕」換成直接點逗貓棒、自動接下去
 const origYe = V.Ye;
@@ -624,9 +666,11 @@ V.Xn = (k, f) => {
   if (k === 'stand') { origXn(null); setTimeout(f, 800); return; }                              // 印章之後自動站起來
   if (k === 'b4') {   // 走到後門：先在門口把逗貓棒給麻糬（d1），再走原本的離開劇情
     origXn(null);
-    if (!S.exiting) { S.exiting = true; giveToy().then(f); }
+    if (S.revisit) { if (!S.exiting) { S.exiting = true; tellGame({ cafe: 'exit', revisit: true }); } return; }   // 再訪：直接回街區
+    if (!S.exiting) { S.exiting = true; tellGame({ cafe: 'objective', zh: '', en: '' }); giveToy().then(f); }
     return;
   }
+  if (k === 'b5' && EMBED) return origXn(k, () => tellGame({ cafe: 'exit' }));   // 在遊戲裡：「進入場景 2」交給遊戲切場景
   return origXn(k, f);
 };
 function pickToy() {
@@ -678,8 +722,10 @@ frameHooks.push(() => {
   if (S.holding && !S.gave && P.mochi && P.mochi.toy) P.mochi.toy.visible = false;   // 原檔 d1 之後會把逗貓棒交給麻糬；現在先留在自己手上
 });
 
-// --- 回憶影片：原檔播 #film 影片時，把我們的老 DV 3D 畫在上面（台詞、配音、配樂、略過都還是原檔的）
-{
+// --- 回憶影片：組員比較喜歡原檔自己的影片（2027-01-02）→ 預設用原檔的。
+//     USE_DV_MEMORY = true 會改成在 #film 上畫我們的老 DV 3D（cafe-memory.js，要在 patch-cafe.js 把它也載入）
+const USE_DV_MEMORY = false;
+if (USE_DV_MEMORY) {
   let mem = null;
   const film = document.getElementById('film');
   frameHooks.push(() => {
@@ -722,8 +768,9 @@ const W = { on: false, p: new T.Vector3(0, 0, -99), v: new T.Vector3(), mx: 0, m
     // 相機的方向（原檔：rotation ((90+俯仰)°, 0, 朝向°, 'ZXY')，往 -Z 看）
     e.set((90 + P.pitch) * D2R, 0, P.yaw * D2R, 'ZXY'); Q.setFromEuler(e);
     const cam = (x, y, z, out) => out.set(x, y, z).applyQuaternion(Q).add(At);
-    cam(0.17 + W.mx * 0.09, -0.21 + W.my * 0.06 + Math.sin(W.bob) * 0.006, -0.3, hand);
-    dir.set(-0.12 + W.mx * 0.3, 0.3 + W.my * 0.3, -1).normalize().applyQuaternion(Q);
+    const ck = CAM.crouch;   // 蹲下來時手往前伸、棍子放平一點，毛線球離自己遠一點，貓才不會擠在鏡頭前
+    cam(0.17 + W.mx * 0.09, -0.21 + W.my * 0.06 + Math.sin(W.bob) * 0.006, -0.3 - ck * 0.04, hand);
+    dir.set(-0.12 + W.mx * 0.3, 0.3 - ck * 0.18 + W.my * 0.3, -1).normalize().applyQuaternion(Q);
     tip.copy(hand).addScaledVector(dir, L);
     stick.position.copy(hand); stick.lookAt(tip);
     if (!init) { nodes.forEach((n, i) => { n.p.copy(tip).z -= i * SEG; n.q.copy(n.p); }); init = true; }
@@ -812,9 +859,10 @@ function catBrain(c, dt, zone, ignoreWalls) {
     return true;
   }
   const pp = W.p, dz = pp.z - c.base, d = Math.hypot(pp.x - c.pos[0], pp.y - c.pos[1]);
-  const att = W.on && zoneOf(pp.x, pp.y, pp.z) === zone && dz > -0.1 && dz < 1.1 && d < 6.5;
+  const att = W.on && zoneOf(pp.x, pp.y, pp.z) === zone && dz > -0.1 && dz < 0.8 && d < 6.5;   // 毛線球要垂得夠低（往下看）貓才會來
   const speed = W.v.length();
   c.bored = speed > 0.35 ? 0 : c.bored + dt;
+  c.playing = att && c.bored < 6;
   if (att && c.bored < 6) {
     c.cd -= dt; lookAtPoint(c, pp.x, pp.y, pp.z, dt); c.sitT = 0;
     if (d > 0.5) steer(c, pp.x, pp.y, d > 1.6 ? 2.1 : 0.9, dt, zone, ignoreWalls);
@@ -832,7 +880,7 @@ function catBrain(c, dt, zone, ignoreWalls) {
   return false;
 }
 function idleBrain(c, dt) {
-  c.t -= dt;
+  c.t -= dt; c.playing = false;
   if (c.mode === 'sit') {
     c.sitT = 1; c.sp *= 0.8;
     const pd = Math.hypot(At.x - c.pos[0], At.y - c.pos[1]);
@@ -844,16 +892,33 @@ function idleBrain(c, dt) {
     if (d < 0.2 || c.t <= 0 || c.sp === 0) { c.mode = 'sit'; c.t = 3 + Math.random() * 7; }
   }
 }
-function separate(list) {
-  for (let i = 0; i < list.length; i++) for (let k = i + 1; k < list.length; k++) {
-    const a = list[i], b = list[k]; if (a.j || b.j || Math.abs(a.z - b.z) > 1) continue;
-    const dx = b.pos[0] - a.pos[0], dy = b.pos[1] - a.pos[1], d = Math.hypot(dx, dy);
-    if (d > 0 && d < 0.34) { const m = (0.34 - d) / 2 / d; a.pos = [a.pos[0] - dx * m, a.pos[1] - dy * m]; b.pos = [b.pos[0] + dx * m, b.pos[1] + dy * m]; }
+// 貓跟貓之間保持一點距離（不然一起撲逗貓棒會疊在一起）；fixed 裡的（橘貓，原檔在控制）不推，只推別人
+function separate(list, fixed) {
+  const all = list.concat(fixed);
+  for (let i = 0; i < list.length; i++) for (let k = i + 1; k < all.length; k++) {
+    const a = all[i], b = all[k], bFixed = k >= list.length;
+    if (a.j || b.j || !b.g.visible || Math.abs(a.z - b.z) > 0.8) continue;
+    const dx = b.pos[0] - a.pos[0], dy = b.pos[1] - a.pos[1], d = Math.hypot(dx, dy), min = 0.42;
+    if (d > 1e-4 && d < min) {
+      const m = (min - d) / d * (bFixed ? 1 : 0.5);
+      a.pos = [a.pos[0] - dx * m, a.pos[1] - dy * m];
+      if (!bFixed) b.pos = [b.pos[0] + dx * m, b.pos[1] + dy * m];
+    }
   }
 }
 frameHooks.push((dt) => {
   dt = Math.min(dt, 0.05);
   for (const c of myCats) if (!catBrain(c, dt, c.zone)) idleBrain(c, dt);
+  const m = P.mochi, list = myCats.slice();
+  if (m && S.mochiTook && P.stage === 5 && !S.gave) list.push(m);
+  separate(list, V.hn ? [V.hn] : []);
+  // 不要擠到鏡頭前面：跟玩家保持 0.55 m，蹲下來的時候 0.8 m
+  const keep = 0.55 + 0.25 * CAM.crouch;
+  for (const c of list) {
+    if (c.j || Math.abs(c.z - zf) > 0.8) continue;
+    const dx = c.pos[0] - At.x, dy = c.pos[1] - At.y, d = Math.hypot(dx, dy);
+    if (d > 1e-4 && d < keep) { const k = keep / d; c.pos = [At.x + dx * k, At.y + dy * k]; }
+  }
 });
 
 // --- 橘貓：原檔是沿著貓跳台固定順序一直跳；被逗貓棒吸引時，把它接下來要跳的點改成往逗貓棒跳，玩完再一跳一跳回去
@@ -864,8 +929,9 @@ frameHooks.push((dt) => {
   frameHooks.push(() => {
     const hn = V.hn; if (!hn) return;
     const pp = W.p, d = Math.hypot(pp.x - hn.pos[0], pp.y - hn.pos[1]);
-    if (W.on && pp.x < HALL.xw - 0.3 && pp.z < 1.0 && d < 6.5) {
-      mode = 'chase';
+    hn.playing = false;
+    if (W.on && pp.x < HALL.xw - 0.3 && pp.z < 0.8 && d < 6.5) {
+      mode = 'chase'; hn.playing = true;
       const k = d < 1.3 ? 1 : 1.3 / d;
       setAll(hn.pos[0] + (pp.x - hn.pos[0]) * k, hn.pos[1] + (pp.y - hn.pos[1]) * k, 0);
     } else if (mode !== 'tower') {
@@ -894,6 +960,7 @@ frameHooks.push((dt) => {
     if (!last || Math.hypot(At.x - last[0], At.y - last[1]) > 0.3 || Math.abs(zf - last[2]) > 0.3) { trail.push([At.x, At.y, zf]); if (trail.length > 400) { trail.shift(); idx = Math.max(0, idx - 1); } }
     c.base = c.z;
     const zone = inStairZone(...polar(c.pos[0], c.pos[1])) && c.pos[0] > HALL.xw ? 'stair' : zoneOf(c.pos[0], c.pos[1], c.z);
+    c.playing = false;
     const chasing = zone !== 'stair' && catBrain(c, dt, zone, false) && W.on;
     if (chasing) { wasChasing = true; c.z = c.j ? c.z : mochiZ(c, c.pos[0], c.pos[1]); return; }
     if (wasChasing) { wasChasing = false; idx = nearestIdx(c); }
@@ -908,6 +975,39 @@ frameHooks.push((dt) => {
     const p = trail[idx], speed = Math.min(2.2, 0.7 + Math.max(0, dp - 1.2) * 1.1);
     steer(c, p[0], p[1], speed, dt, zone, true);
     c.z += (mochiZ(c, c.pos[0], c.pos[1]) - c.z) * Math.min(1, dt * 12);
+  });
+}
+
+// --- 蹲下來跟貓玩（組員要求 2027-01-02：跟貓玩的時候視角低一點）
+//     拿著逗貓棒、附近 3.5 m 內有貓在追、自己站著沒走 0.6 秒 → 慢慢蹲到眼睛 0.95 m；
+//     走動、貓都不玩了 2.5 秒、或按 C → 站起來。電腦也可以按 C 自己蹲。樓梯上不蹲。
+{
+  const coarse = matchMedia('(pointer:coarse)').matches;
+  let want = 0, still = 0, idle = 0, walked = 0, block = 0, manual = false, told = false;
+  const last = [At.x, At.y];
+  addEventListener('keydown', (e) => {
+    if (e.code !== 'KeyC' || e.repeat || !P.free || P.busy) return;
+    if (want) { want = 0; manual = false; block = 8; } else { want = 1; manual = true; }   // 自己按 C 站起來：8 秒內不會自動再蹲
+  });
+  frameHooks.push((dt) => {
+    dt = Math.min(dt, 0.05) || 0.016;
+    const moved = Math.hypot(At.x - last[0], At.y - last[1]); last[0] = At.x; last[1] = At.y;
+    const onStair = zf > 0.05 && Math.abs(zf - HALL.f2) > 0.05;
+    if (!P.free || P.busy || onStair) { want = 0; manual = false; }
+    else {
+      still = moved > 0.004 ? 0 : still + dt;
+      const near = W.on && P.cats.some((c) => c.playing && c.g.visible && Math.abs(c.z - zf) < 1 && Math.hypot(c.pos[0] - At.x, c.pos[1] - At.y) < 3.5);
+      idle = near ? 0 : idle + dt;
+      block -= dt;
+      if (!want && near && still > 0.6 && block <= 0) {
+        want = 1; manual = false;
+        if (!told) { told = true; hint('蹲下來陪貓玩' + (coarse ? '・走動就會站起來' : '・走動或按 C 站起來'), coarse ? 'Crouching to play with the cats · walk to stand up' : 'Crouching to play with the cats · walk or press C to stand up', 6000); }
+      }
+      walked = want ? walked + moved : 0;
+      if (want && walked > 0.35) { want = 0; manual = false; block = 3; }   // 蹲著走超過 35 cm 就站起來（3 秒內不自動再蹲）
+      if (want && !manual && idle > 2.5) want = 0;
+    }
+    CAM.crouch += (want - CAM.crouch) * (1 - Math.exp(-dt * 3.2));   // 大約 1 秒蹲下／站起
   });
 }
 
@@ -929,15 +1029,15 @@ window.__cafeDbg = {
   },
   walkTo(x, y, n = 400) { for (let i = 0; i < n; i++) { const dx = x - At.x, dy = y - At.y; if (Math.hypot(dx, dy) < 0.1) break; this.sim(dx, dy, 1); } return [+At.x.toFixed(2), +At.y.toFixed(2), +zf.toFixed(2)]; },
   info() { const i = P.renderer.info.render; return { calls: i.calls, tris: i.triangles }; },
-  S, W, myCats, pickToy, toyScreen,
+  S, W, myCats, pickToy, toyScreen, CAM,
   walkReal(points, speed = 1.6) {   // 真的一格一格走（麻糬跟隨要看得到走過的路）
     return new Promise((res) => {
-      let i = 0, last = performance.now();
+      let i = 0, last = performance.now(), since = last;
       const step = (now) => {
         const dt = Math.min(0.05, (now - last) / 1000); last = now;
         if (i >= points.length) return res([+At.x.toFixed(2), +At.y.toFixed(2), +zf.toFixed(2)]);
         const [tx, ty] = points[i], dx = tx - At.x, dy = ty - At.y, d = Math.hypot(dx, dy);
-        if (d < 0.12) { i++; return requestAnimationFrame(step); }
+        if (d < 0.12 || now - since > 4000) { i++; since = now; return requestAnimationFrame(step); }   // 走不到的點 4 秒後跳過
         const c = dx / d * speed * dt, h = dy / d * speed * dt, p = hitFn(At.x, At.y);
         if (p || !hitFn(At.x + c, At.y)) At.x += c;
         if (p || !hitFn(At.x, At.y + h)) At.y += h;
