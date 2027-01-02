@@ -1235,7 +1235,7 @@ addEventListener('pointermove', (e) => {
   if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 6) drag.moved = true;
   if (drag.moved) {
     const s = (VIEW === 'fp' ? 2.4 : 3.2) / innerWidth;
-    cam.tyaw += (e.clientX - drag.x) * s * (VIEW === 'fp' ? 1 : -1);
+    cam.tyaw += (e.clientX - drag.x) * s;   // 第一、第三人稱同一個方向：往右拖＝畫面往左轉（跟第一人稱一樣）
     if (VIEW === 'fp') cam.tpitch = THREE.MathUtils.clamp(cam.tpitch + (e.clientY - drag.y) * s, -1.2, 1.2);
   }
   drag.x = e.clientX; drag.y = e.clientY;
