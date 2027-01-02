@@ -884,8 +884,10 @@ Game.scene('s1', {
       ]);
       g.flags.mochi = true;   // 麻糬跟著主角（場景 2 可以用）
       g.objective('');
-      await g.choose([{ label: s1T('走出咖啡廳，前往生態公園', 'Step outside and head for the Eco Park') }]);   // ✏️ 統整後先回到街區
-      await g.goto('map', { from: 's1' });
+      await g.choose([{ label: s1T('進入場景 2：生態公園', 'Enter Scene 2: Eco Park') }]);
+      // 劇情：從後門直接走進生態公園（不經過街區）；先記下咖啡廳已完成，之後從街區再進來就是「再訪」
+      g.flags.done_s1 = true;
+      await g.goto('s2');
     },
   },
 });
