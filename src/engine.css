@@ -178,9 +178,11 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 #stage:has(#choices.show) #dialog { bottom: calc(var(--choices-bottom) + var(--choice-h) + var(--u) * .9); }
 @keyframes dlgIn { from { opacity: 0; } to { opacity: 1; } }
 #dialog .who { font-size: calc(var(--u) * .68); letter-spacing: .2em; color: var(--accent); margin-bottom: .15em; }
-#dialog .text { font-size: calc(var(--u) * 1.2); line-height: 1.5; white-space: pre-line; text-wrap: balance; min-height: 1.5em; }
+/* 字幕：一行放得下時，框本身就只有一行寬（看起來置中）；要換行時左右對齊、最後一行靠左，比較好讀 */
+#dialog .text { font-size: calc(var(--u) * 1.2); line-height: 1.5; white-space: pre-line; min-height: 1.5em; text-align: justify; text-align-last: left; text-justify: inter-character; hyphens: auto; }
 #dialog .next { display: inline-block; margin-left: .5em; font-size: .7em; color: var(--muted); vertical-align: middle; animation: bob 1.1s ease-in-out infinite; }
-#dialog .text + .next { position: absolute; right: 8px; bottom: 6px; }
+#dialog .text + .next { position: absolute; right: calc(var(--u) * .45); bottom: calc(var(--u) * .35); margin: 0; }
+#dialog:has(.text + .next) { padding-right: calc(var(--u) * 1.6); }   /* 幫右下角的 ▼ 留位置，不要壓到字 */
 @keyframes bob { 50% { transform: translateY(3px); } }
 
 /* ---------- 選項：毛玻璃按鈕 ---------- */
@@ -361,7 +363,9 @@ html, body { overscroll-behavior: none; }
 /* 直向手機：畫面撐滿高度，左右滑動轉頭看（engine.js 的 lookBy／setPan）。尺寸交給 --u，這裡只改排法 */
 @media (max-aspect-ratio: 1/1) and (max-width: 640px) {
   #hud { max-width: 60%; }
-  #dialog { max-width: 90%; bottom: max(calc(var(--u) * 6), 12cqh); }
+  #dialog { max-width: 90%; bottom: max(calc(var(--u) * 6), 12cqh); padding: calc(var(--u) * .55) calc(var(--u) * .95) calc(var(--u) * .6); }
+  #dialog .text { font-size: calc(var(--u) * 1.02); line-height: 1.6; }
+  #dialog .who { font-size: calc(var(--u) * .64); }
   #choices { width: 90%; flex-direction: column; align-items: stretch; }
   .choice { white-space: normal; }
   #stage:has(#choices.show) #dialog { bottom: calc(var(--choices-bottom) + var(--choice-h) * var(--n-choices, 2) + var(--u) * .65 * (var(--n-choices, 2) - 1) + var(--u) * .9); }
@@ -383,7 +387,9 @@ html, body { overscroll-behavior: none; }
 @media (max-height: 520px) {
   #loopTag { display: none; }
   #dialog { bottom: max(calc(var(--u) * 1.1), 5cqh); }
-  #dialog .text { line-height: 1.4; }
+  #dialog { max-width: min(74%, calc(var(--u) * 40)); }
+  #dialog .text { font-size: calc(var(--u) * 1.05); line-height: 1.45; }
+  #dialog .who { font-size: calc(var(--u) * .62); }
   .panel { max-height: 94%; padding: calc(var(--u) * .9) calc(var(--u) * 1.6); }
   .panel h3 { margin: .2em 0 .4em; }
   .panel p { line-height: 1.6; margin-bottom: .8em; }

@@ -28,7 +28,11 @@ button:focus-visible{outline:2px solid #f0c48a;outline-offset:3px}
 @media (pointer:coarse){.spot span{opacity:.9}}
 .spot.off{opacity:0;pointer-events:none}
 @keyframes pulse{50%{box-shadow:0 0 0 9px rgba(255,255,255,.08),0 0 18px rgba(255,255,255,.35)}}
-#sub{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:min(88vw,640px);text-align:center;font-size:18px;line-height:1.5;padding:7px 16px;border-radius:6px;background:rgba(0,0,0,.62);opacity:0;transition:opacity .4s;pointer-events:none}
+#sub{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:min(88vw,calc(var(--u) * 40));text-align:justify;text-align-last:left;text-justify:inter-character;hyphens:auto;font-size:calc(var(--u) * 1.2);line-height:1.5;padding:calc(var(--u) * .45) calc(var(--u) * 1) calc(var(--u) * .5);border-radius:6px;background:rgba(0,0,0,.62);opacity:0;transition:opacity .4s;pointer-events:none}
+/* 字幕跟遊戲引擎同一套尺寸（--u）：一行時看起來置中，換行時左右對齊；手機上小一點 */
+:root{--u:clamp(13px,min(1.05vw,1.85vh),22px)}
+@media (max-aspect-ratio:1/1){:root{--u:clamp(14px,3.6vw,20px)} #sub{max-width:90vw;font-size:calc(var(--u) * 1.02);line-height:1.6}}
+@media (max-height:520px){#sub{max-width:min(74vw,calc(var(--u) * 40));font-size:calc(var(--u) * 1.05);line-height:1.45}}
 #sub.on{opacity:1}
 #act{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translateX(-50%);height:44px;padding:0 26px;border-radius:22px;font-size:15px;letter-spacing:.08em;transition:opacity .5s}
 .look{position:fixed;top:50%;width:44px;height:44px;margin-top:-22px;border-radius:50%;display:grid;place-items:center;opacity:.75}
