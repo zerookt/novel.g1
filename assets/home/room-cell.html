@@ -141,7 +141,7 @@ try { if (!new URLSearchParams(location.search).get('lang')) LANG = localStorage
 
 /* ---------------- 角色：male（預設）｜female｜cat ----------------
    room-male.html / room-female.html / room-cat.html 用 window.ROOM_WHO 固定角色；也可以用網址 ?who=female 測試。
-   之後跟大廳（lobby）整合：改成讀 window.GAME_SETTINGS.gender 就好（它的值就是 male / female / cat）。
+   遊戲裡：s0-home.html 讀大廳（lobby）的 window.GAME_SETTINGS.gender，打包時寫進 window.ROOM_WHO（預覽時用 ?who=）。
    - male：原本錄好的英文配音
    - female：大廳的女聲（瀏覽器語音），台詞比較多話
    - cat：配音一律「喵喵喵」，字幕是貓的想法 */

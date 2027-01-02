@@ -992,7 +992,7 @@ async function loadHuman(kind, tint) {
   const actions = { idle: mixer.clipAction(clip('Idle')), walk: mixer.clipAction(clip('Walk')) };
   actions.idle.play(); actions.walk.play(); actions.walk.setEffectiveWeight(0);
   const bn = (n) => inner.getObjectByName('mixamorig' + n);
-  const bones = { lUp: bn('LeftUpLeg'), rUp: bn('RightUpLeg'), lLeg: bn('LeftLeg'), rLeg: bn('RightLeg'), spine: bn('Spine'), lArm: bn('LeftArm'), rArm: bn('RightArm'), lFore: bn('LeftForeArm'), rFore: bn('RightForeArm') };
+  const bones = { lFoot: bn('LeftFoot'), rFoot: bn('RightFoot'), lUp: bn('LeftUpLeg'), rUp: bn('RightUpLeg'), lLeg: bn('LeftLeg'), rLeg: bn('RightLeg'), spine: bn('Spine'), lArm: bn('LeftArm'), rArm: bn('RightArm'), lFore: bn('LeftForeArm'), rFore: bn('RightForeArm') };
   g.userData = { kind: 'human', mixer, actions, w: 0, inner, baseY: inner.position.y, bones, k, fem: kind !== 'male' };
   return g;
 }
@@ -1012,7 +1012,14 @@ function animHuman(h, moving, dt, speed, crouch = 0) {
     b.spine.rotateX(.45 * c * s);
     if (b.lArm) { b.lArm.rotateZ(.35 * c); b.rArm.rotateZ(-.35 * c); }
   }
-  u.inner.position.y = u.baseY - (fem ? .92 : .62) * c;
+  // 蹲下時不再用固定的下降量：量兩隻腳踝實際的高度，讓腳剛好踩在地面上（不會陷進地裡，也不會浮起來）
+  u.inner.position.y = u.baseY;
+  if (b.lFoot && b.rFoot) {
+    h.updateMatrixWorld(true);
+    const fy = Math.min(b.lFoot.getWorldPosition(_v).y, b.rFoot.getWorldPosition(_v).y) - h.position.y;
+    if (u.ankle0 == null || c < .001) u.ankle0 = u.ankle0 == null ? fy : Math.min(u.ankle0, fy);
+    if (c > .001) u.inner.position.y = u.baseY - (fy - u.ankle0);
+  } else u.inner.position.y = u.baseY - (fem ? .92 : .62) * c;
 }
 function simplePerson() {
   const g = new THREE.Group();

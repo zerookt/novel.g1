@@ -107,26 +107,43 @@ const S0_VOICE = {
 };
 // 中英切換：跟著大廳（lobby）選的語言 window.GAME_SETTINGS.lang；單獨預覽 s0 時預設中文
 const s0T = (zh, en) => (S0.lang === 'en' ? en : zh);
+const S0_CARD = {
+  male:   [['空白集章卡', '茶几上壓著一張卡片，上面有六個圓形的空格。<br>不知道是誰放在這裡的。', '收下'], ['A blank stamp card', 'A card lies on the side table, with six empty circles on it.<br>I don\'t know who left it here.', 'Take it']],
+  female: [['空白集章卡', '茶几上壓著一張卡片，上面有六個圓形的空格。<br>是誰留給我的呢？好像在等我把它填滿。', '收下'], ['A blank stamp card', 'A card lies on the side table, with six empty circles on it.<br>Who left this for me? It feels like it\'s waiting to be filled.', 'Take it']],
+  cat:    [['空白集章卡', '茶几上有一張卡片，上面有六個圓圈。<br>聞起來不像罐罐，但還是叼走好了。', '叼走'], ['A blank stamp card', 'There\'s a card on the side table with six circles on it.<br>It doesn\'t smell like treats, but I\'ll carry it off anyway.', 'Grab it']],
+};
 function s0ApplyLang() {
   document.querySelectorAll('#s0 [data-en], #end [data-en]').forEach((el) => {
     if (!el.dataset.zh) el.dataset.zh = el.textContent;
     el.textContent = S0.lang === 'en' ? el.dataset.en : el.dataset.zh;
   });
 }
-function s0RoomURL() {
-  // 合併後的 game.html：房間被打包成文字，轉成 Blob 網址；預覽時直接讀檔案
+// 角色：跟著大廳選的 window.GAME_SETTINGS.gender（male｜female｜cat）；單獨預覽 s0 時預設男生（可用 ?who=female 測試）
+function s0Who() {
+  const g = (window.GAME_SETTINGS && window.GAME_SETTINGS.gender) || new URLSearchParams(location.search).get('who');
+  return ['male', 'female', 'cat'].includes(g) ? g : 'male';
+}
+function s0RoomURL(who) {
+  // 合併後的 game.html：房間被打包成文字，先寫進角色再轉成 Blob 網址；預覽時直接讀檔案並帶 ?who=
   if (window.S0_ROOM_HTML) {
-    if (!S0.url) S0.url = URL.createObjectURL(new Blob([window.S0_ROOM_HTML], { type: 'text/html' }));
-    return S0.url;
+    S0.urls = S0.urls || {};
+    if (!S0.urls[who]) {
+      // 標籤拆開寫：字面上的結束標籤會提早結束外層的 script
+      const tag = '<scr' + 'ipt';
+      const html = window.S0_ROOM_HTML.replace(tag + ' type="importmap">', `${tag}>window.ROOM_WHO='${who}';<\/scr` + `ipt>\n${tag} type="importmap">`);
+      S0.urls[who] = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+    }
+    return S0.urls[who];
   }
-  return '../assets/' + 'home/room-cell.html';   // 拆開寫，避免 build.js 把它再打包一次
+  return '../assets/' + 'home/room-cell.html?who=' + who;   // 拆開寫，避免 build.js 把它再打包一次
 }
 function s0Mount() {
   s0Unmount();
   const f = document.createElement('iframe');
   f.title = '房間';
   f.allow = 'autoplay; fullscreen';
-  f.src = s0RoomURL();
+  S0.who = s0Who();
+  f.src = s0RoomURL(S0.who);
   f.addEventListener('load', () => {
     // 配音路徑換成絕對網址（或打包好的 data URI），房間在 Blob 裡也讀得到
     const map = {};
@@ -172,16 +189,13 @@ async function s0OnRoom(d) {
   }
   if (d.room === 'spot' && d.k === 'card' && !Game.flags.s0card) {
     Game.flags.s0card = true;
-    // ✏️ 集章卡的說明
-    await Game.modal(s0T(`
+    // ✏️ 集章卡的說明（三個角色語氣不同，跟 room-cell.html 的 CARD_TXT 一樣）
+    const [t, p, b] = S0_CARD[S0.who || 'male'][S0.lang === 'en' ? 1 : 0];
+    await Game.modal(`
       <div class="kicker">ITEM</div>
-      <h3>空白集章卡</h3>
-      <p>茶几上壓著一張卡片，上面有六個圓形的空格。<br>不知道是誰放在這裡的。</p>
-      <button class="btn" type="button" data-close>收下</button>`, `
-      <div class="kicker">ITEM</div>
-      <h3>A blank stamp card</h3>
-      <p>A card lies on the side table, with six empty circles on it.<br>I don't know who left it here.</p>
-      <button class="btn" type="button" data-close>Take it</button>`));
+      <h3>${t}</h3>
+      <p>${p}</p>
+      <button class="btn" type="button" data-close>${b}</button>`);
     Game.giveCard();
     s0Send({ room: 'cardTaken' });
     Game.objective(s0T('出門', 'Go out'));
