@@ -33,6 +33,12 @@ patch('撿起相機', 'ei.set("relic-camera","1")', 'ei.set("relic-camera","1"),
 patch('印章', 'function N_(){', 'function N_(){window.__memStamp&&__memStamp();');
 patch('上傳後重來', 'if(/^http/.test(location.protocol))try{if((await fetch(Ac', 'if(window.__memReset)return __memReset();if(/^http/.test(location.protocol))try{if((await fetch(Ac');
 patch('下一站', 'location.href=z_}', 'window.__memExit?__memExit():location.href=z_}');
+// 6. 進門後不出現底部「先看看地上的東西／直接走到巨大電腦前」兩個按鈕（組員 2027-01-02 要求）：
+//    自己走過去，靠近了才出現圓點，點圓點就跟原本按按鈕一樣
+//    相機在 (2.15, 11.2)，3.2 m 內出現；巨大電腦在 (0, Tr)，7.5 m 內出現（走路範圍最多到 y 11.7）
+patch('拿掉進門按鈕', 'Yi(["b1",Pd],["b1b",Wc]),', '/*no-b1*/');
+patch('相機靠近才出現', '()=>ni&&Rn===1&&!qo,Pd]', '()=>ni&&Rn===1&&!qo&&Math.hypot(xe.x-2.15,xe.y-11.2)<3.2,Pd]');
+patch('電腦靠近才出現', '()=>ni&&Rn===1,Wc]', '()=>ni&&Rn===1&&Math.hypot(xe.x,xe.y-Tr)<7.5,Wc]');
 
 fs.writeFileSync(file, html, 'utf8');
 console.log('已更新', path.relative(process.cwd(), file), (html.length / 1e6).toFixed(1) + ' MB');
