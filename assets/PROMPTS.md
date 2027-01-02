@@ -49,12 +49,26 @@ A warm sunny late afternoon in an ordinary present-day neighborhood, golden sunl
 First-person view standing in a high-tech ecological park at dusk built to cool a giant data center, a pale holographic fountain made of faint blue light, slim metal solar trees, but the pond in the foreground is murky yellow-green with an oily sheen, cracked dry ground revealing rusty exposed pipes, an old abandoned mine entrance with rotting wooden support beams on the right, a small metal information sign near the fountain, a massive grey data center with steaming cooling towers in the background, a small hotel building with a few warm windows far on the right, overcast purple-grey sky
 ```
 
-## 場景 3｜記憶輸出區塊（組員 6）
+## 場景 3｜記憶輸出終端 The Mind Uploading Terminal（組員 6）
 
-### `s3-memory.jpg`
-熱點：中間的上傳座椅、上方大螢幕、伺服器機櫃、左邊終端機、地上的拍立得。
+場景已經是組員 6 做的 3D 數據中心 `s3.memory/scene3-mind-uploading-terminal.html`（巨型終端機、地上的老相機、童年回憶影片、印章動畫都在裡面），遊戲直接使用，不需要再生場景圖。
+企劃附的參考提示詞（組員要重做素材時用）：
+
+- 場景圖｜巨型電腦終端機（16:9）
 ```
-First-person view standing in a cold data center corridor, long rows of server racks with small blinking status lights fading into the distance, in the center a white reclining memory upload chair under a pale vertical beam of light with a thin glowing ring above it, a large screen hanging above the chair, light haze on the floor, a small terminal on the left, a single faded polaroid photo lying on the floor on the right, clinical cold blue-grey light, lonely atmosphere
+Futuristic minimalist cold data center interior, pale white and deep steel blue lighting, a massive imposing monolithic computer terminal standing in the center glowing with cool cyan light, clean sci-fi screen interface with two glowing buttons below, empty sterile floor, subtle oppressive atmosphere, cinematic sci-fi concept art, high detail, 16:9.
+```
+- 遺物｜有刮痕的老相機（1:1）
+```
+A single weathered vintage 35mm film camera with subtle scratches and worn leather strap, resting on a sterile cold metallic futuristic floor, a soft warm golden light beam hitting the camera, emotional nostalgic still life, high detail, 1:1.
+```
+- 回憶影片｜泛黃的童年回憶（16:9）
+```
+Nostalgic grainy vintage film still, warm yellowed tones, a loving mother handing a small film camera to her young child, soft afternoon sunlight, authentic film grain and light leaks, heartwarming faded memory aesthetic, 16:9.
+```
+- 印章｜老相機膠捲微光章（第 3 枚，1:1）
+```
+Minimalist flat stamp icon, a simple vintage film camera silhouette combined with a subtle warm golden film strip and gentle light spark, ink stamp style, centered on pure white background, clean vector edges, easy to remove background, 1:1.
 ```
 
 ## 場景 4｜飛天車（組員 5）
@@ -98,5 +112,4 @@ nostalgic analog film photograph, warm sepia tones, soft natural window light, s
 | `s2-relic.jpg` | A glass bottle filled with crystal clear stream water, with an old yellowed handwritten paper label |
 | `s5-relic.jpg` | A crumpled handwritten hotel note paper, ink smudged by water, one word crossed out |
 | `s4-relic.jpg` | A crumpled old paper bus ticket, soft and worn, printed with a station name |
-| `s3-relic.jpg` | A faded polaroid photo with blurry, bleeding edges, the people in it barely recognizable |
 | `s6-relic.jpg` | A pair of oil-stained cotton work gloves, patched and hand-stitched many times |

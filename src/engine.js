@@ -12,7 +12,7 @@
   const STAMPS = [
     { n: 1, name: '數位貓掌印',   icon: 'paw' },
     { n: 2, name: '水滴／葉子章', icon: 'drop' },
-    { n: 3, name: '記憶印章',     icon: 'photo' },
+    { n: 3, name: '老相機膠捲微光章', icon: 'photo' },
     { n: 4, name: '車票／翅膀章', icon: 'ticket' },
     { n: 5, name: '鑰匙／月亮章', icon: 'moon' },
     { n: 6, name: '齒輪／警告章', icon: 'gear' },
@@ -365,12 +365,13 @@
   }
 
   /* ================= 印章 ================= */
-  async function stamp(n) {
+  async function stamp(n, opts) {
     const s = STAMPS[n - 1];
     if (!s || state.stamps.has(n)) return;
     state.stamps.add(n);
     state.flags.hasCard = true;
     renderCard();
+    if (opts && opts.silent) return;   // 3D 場景自己有印章動畫（例如 s3 記憶輸出終端）：只記進集章卡
     ui.banner.innerHTML = `
       <div class="band">
         <div class="stamp-ico">${icon(s.icon)}</div>

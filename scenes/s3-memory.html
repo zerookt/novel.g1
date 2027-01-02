@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#000000">
-<title>場景 3 · 記憶輸出區塊（預覽）</title>
+<title>場景 3 · 記憶輸出終端（預覽）</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Noto+Sans+TC:wght@400;700;900&family=Noto+Serif+TC:wght@400;600&display=swap" rel="stylesheet">
@@ -18,230 +18,129 @@
 <div id="stage">
 <!-- SCENE:START -->
 <!-- =================================================================
-  場景 3：記憶輸出區塊（⚠️ 關鍵機關關卡）｜負責：組員 6
-  - 冰冷的數據中心，系統提示可以把大腦記憶「完整傳輸上傳到電腦」永遠保存
-  - 核心二選一：
-      上傳記憶   → 系統抽離記憶，玩家忘記自己來過這裡，觸發遊戲重置（清空印章，回到場景 0）
-      不上傳記憶 → 保留自己的不完美記憶，獲得記憶印章（第 3 枚）並離開
-  - 遺物：一張邊緣模糊、暈開的拍立得照片
-  - 下一站：拒絕上傳後 → 搭乘無人飛天車（場景 4）
-  ✏️ = 最常需要改的文字；🥚 = 課堂文本彩蛋（不影響劇情）
+  場景 3：記憶輸出終端（The Mind Uploading Terminal）｜負責：組員 6
+  - 畫面：組員 6 做的 3D 數據中心 assets/s3.memory/scene3-mind-uploading-terminal.html（iframe），可以自由走動
+      3D 場景檔是壓縮過的打包檔，不要直接改；組員重新上傳之後跑一次 node tools/patch-memory.js
+      跟遊戲溝通的部分在 assets/s3.memory/memory-game.js
+  - 流程（劇情、台詞、影片、印章動畫都在 3D 場景檔裡）：
+      推開金屬門（n1、n2）→［先看看地上的東西／直接走到巨大電腦前］→ 地上的老相機（n3）→
+      泛黃的童年回憶影片（c1～c3）→［收好相機，走向巨大電腦］→ 大螢幕直接提問（q1、q2）→
+        YES：全黑畫面逐字浮現（y1～y3）→ 清空印章，回到場景 0
+        NO ：螢幕暗下（k0 彩蛋、k1、k2）＋第 3 枚印章：老相機膠捲微光章 →［走出記憶輸出區塊］→
+             金屬門打開（e1～e3）→［進入下一站：搭車］→ 場景 4
+  - 彩蛋 k0：上傳被重置過、這次又先撿了相機再選 NO →「這一次，我不想再忘記自己了。」（3D 場景自己用 localStorage 記）
+  - 3D 場景 → 遊戲（postMessage）：ready、relic、stamp、reset、exit；遊戲 → 3D 場景：網址 #lang=zh / en
+  - build 時整個 3D 場景（約 6 MB）和 memory-game.js 會打包進 game.html
 ================================================================== -->
 <section class="scene" id="s3">
-  <div class="layer" data-depth=".6">
-    <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <defs>
-        <linearGradient id="s3-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#030814"/><stop offset=".55" stop-color="#0a1f3d"/><stop offset="1" stop-color="#020611"/></linearGradient>
-        <linearGradient id="s3-rack" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0b1426"/><stop offset="1" stop-color="#16243d"/></linearGradient>
-        <linearGradient id="s3-rackR" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#0b1426"/><stop offset="1" stop-color="#16243d"/></linearGradient>
-        <linearGradient id="s3-beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fe9ff" stop-opacity=".7"/><stop offset="1" stop-color="#28e1ff" stop-opacity="0"/></linearGradient>
-        <radialGradient id="s3-vp" cx=".5" cy=".46" r=".3"><stop offset="0" stop-color="#28e1ff" stop-opacity=".35"/><stop offset="1" stop-color="#28e1ff" stop-opacity="0"/></radialGradient>
-      </defs>
-      <rect width="1600" height="900" fill="url(#s3-bg)"/>
-      <rect width="1600" height="900" fill="url(#s3-vp)"/>
-      <!-- 地板透視格線 -->
-      <g stroke="#28e1ff" stroke-opacity=".18" stroke-width="2">
-        <path d="M800 420L0 900M800 420L400 900M800 420L1200 900M800 420L1600 900M800 420L800 900"/>
-        <path d="M560 560H1040M380 660H1220M160 790H1440"/>
-      </g>
-      <!-- 左側機櫃 -->
-      <g>
-        <polygon points="0,60 560,330 560,520 0,820" fill="url(#s3-rack)"/>
-        <polygon points="0,60 560,330 560,340 0,80" fill="#1f3355"/>
-        <g class="s3-leds" fill="#28e1ff">
-          <rect x="80" y="200" width="10" height="5"/><rect x="140" y="240" width="8" height="4"/><rect x="220" y="270" width="8" height="4" fill="#ff3d7f"/>
-          <rect x="300" y="300" width="7" height="4"/><rect x="380" y="330" width="6" height="3"/><rect x="460" y="360" width="5" height="3" fill="#ffd23f"/>
-          <rect x="80" y="400" width="10" height="5" fill="#ffd23f"/><rect x="180" y="410" width="8" height="4"/><rect x="300" y="420" width="7" height="4"/><rect x="420" y="430" width="6" height="3" fill="#ff3d7f"/>
-          <rect x="100" y="600" width="10" height="5"/><rect x="240" y="560" width="8" height="4"/><rect x="380" y="520" width="6" height="3"/>
-        </g>
-        <path d="M120 120V770M260 190V700M390 250V640M490 300V570" stroke="#050b16" stroke-width="6"/>
-      </g>
-      <!-- 右側機櫃 -->
-      <g>
-        <polygon points="1600,60 1040,330 1040,520 1600,820" fill="url(#s3-rackR)"/>
-        <polygon points="1600,60 1040,330 1040,340 1600,80" fill="#1f3355"/>
-        <g class="s3-leds b" fill="#28e1ff">
-          <rect x="1510" y="200" width="10" height="5"/><rect x="1450" y="240" width="8" height="4" fill="#ffd23f"/><rect x="1370" y="270" width="8" height="4"/>
-          <rect x="1290" y="300" width="7" height="4" fill="#ff3d7f"/><rect x="1210" y="330" width="6" height="3"/><rect x="1130" y="360" width="5" height="3"/>
-          <rect x="1500" y="420" width="10" height="5"/><rect x="1380" y="430" width="8" height="4" fill="#ff3d7f"/><rect x="1240" y="440" width="7" height="4"/>
-          <rect x="1490" y="600" width="10" height="5" fill="#ffd23f"/><rect x="1350" y="560" width="8" height="4"/><rect x="1210" y="520" width="6" height="3"/>
-        </g>
-        <path d="M1480 120V770M1340 190V700M1210 250V640M1110 300V570" stroke="#050b16" stroke-width="6"/>
-      </g>
-      <!-- 光束與上傳椅 -->
-      <polygon points="740,0 860,0 960,760 640,760" fill="url(#s3-beam)" class="s3-beam"/>
-      <ellipse cx="800" cy="770" rx="210" ry="38" fill="#0c2340" stroke="#28e1ff" stroke-width="4"/>
-      <ellipse cx="800" cy="770" rx="150" ry="24" fill="none" stroke="#28e1ff" stroke-opacity=".5" stroke-width="2" class="s3-ring"/>
-      <g transform="translate(800 760)">
-        <path d="M-70 0h140l-20-80h-100z" fill="#cfd8ea"/>
-        <path d="M-60-80q0-150 60-160q60 10 60 160z" fill="#e8eef8"/>
-        <ellipse cx="0" cy="-230" rx="58" ry="22" fill="none" stroke="#28e1ff" stroke-width="5" class="s3-halo"/>
-      </g>
-      <!-- 地上的拍立得 -->
-      <g transform="translate(1180 800) rotate(-18)"><rect width="56" height="66" fill="#f1ebdc"/><rect x="5" y="5" width="46" height="44" fill="#8a7458"/></g>
-      <!-- 終端機 -->
-      <g transform="translate(330 640)"><rect width="140" height="100" rx="6" fill="#0b1830" stroke="#28e1ff" stroke-opacity=".6" stroke-width="2"/><rect x="60" y="100" width="20" height="80" fill="#0b1830"/>
-        <text x="70" y="40" text-anchor="middle" font-family="Anton, sans-serif" font-size="16" fill="#28e1ff" letter-spacing="2">ROLLBACK</text>
-        <text x="70" y="68" text-anchor="middle" font-family="Noto Sans TC, sans-serif" font-size="13" fill="#9fd8ff">回溯至 3 天前</text></g>
-    </svg>
-  </div>
-
-  <!-- 🥚 大螢幕：REMEM（The Truth of Fact, the Truth of Feeling）＋ Moravec（How We Became Posthuman） -->
-  <div class="s3-screen svg-only">
-    <div class="t1">REMEM</div>
-    <div class="t2">記憶完整上傳 ・ 永久保存</div>
-    <div class="t3">MORAVEC 傳輸協定 v2　｜　身體只是資訊的載具</div>
-  </div>
-
-  <!-- 上傳進度（選擇上傳時才出現） -->
-  <div class="s3-upload" aria-hidden="true">
-    <div class="u1">UPLOADING MEMORY</div>
-    <div class="u-bar"><i></i></div>
-    <div class="u-pct">0%</div>
-    <div class="u-log"></div>
-  </div>
-
-  <!-- 📷 寫實畫面（assets/s3-memory.jpg）。換成照片後，在預覽模式按 E 把圓圈拖到對應的東西上 -->
-  <div class="view">
-  <img class="photo" src="../assets/s3-memory.jpg" alt="">
-  <!-- 熱點 -->
-  <button class="hotspot" style="left:50%;top:70%" data-label="上傳座椅" data-act="decide" data-lock="chair"></button>
-  <button class="hotspot" style="left:50%;top:12%" data-label="大螢幕" data-act="screen"></button>
-  <button class="hotspot" style="left:15%;top:40%" data-label="伺服器機櫃"
-    data-say="伺服器燙得像在發燒，冷卻風扇的聲音震耳欲聾。|牆上的小字寫著：「本區每秒消耗冷卻水 ■■■ 公升。」"></button>
-  <button class="hotspot" style="left:25%;top:76%" data-label="終端機"
-    data-say="終端機上閃著一行字：「不滿意的記憶？可一鍵回溯至 3 天前。」|好像只要按下去，那三天就從來沒有發生過。"></button>
-  <button class="hotspot relic" style="left:74%;top:90%" data-label="地上的照片" data-act="relic" data-lock="relic"></button>
-  <button class="hotspot exit" style="left:50%;top:44%" data-label="搭乘飛天車" data-act="leave" data-lock="exit"></button>
-  </div>
+  <div class="s3-mem"></div>
+  <div class="view" data-name="main" data-motion="none"></div>
 </section>
+<!-- 建置時把 3D 數據中心和橋接程式打包成文字放在這裡（預覽時直接讀檔案） -->
+<!-- INLINE-TEXT:../assets/s3.memory/scene3-mind-uploading-terminal.html AS S3_MEM_HTML -->
+<!-- INLINE-TEXT:../assets/s3.memory/memory-game.js AS S3_MEM_JS -->
 
 <style>
-#s3 .s3-leds rect { animation: s3-blink 1.6s steps(2) infinite; }
-#s3 .s3-leds rect:nth-child(3n) { animation-duration: .9s; }
-#s3 .s3-leds rect:nth-child(4n+1) { animation-duration: 2.3s; }
-#s3 .s3-leds.b rect { animation-delay: -.5s; }
-@keyframes s3-blink { 50% { opacity: .15; } }
-#s3 .s3-beam { animation: s3-beam 3s ease-in-out infinite; }
-@keyframes s3-beam { 50% { opacity: .55; } }
-#s3 .s3-halo { animation: s3-halo 2s ease-in-out infinite; transform-origin: 0 -230px; }
-@keyframes s3-halo { 50% { transform: translateY(-8px) scale(1.06); stroke-opacity: .5; } }
-#s3 .s3-ring { animation: s3-ring 2.4s ease-out infinite; transform-origin: 800px 770px; }
-@keyframes s3-ring { from { transform: scale(.6); opacity: 1; } to { transform: scale(1.3); opacity: 0; } }
-#s3 .s3-screen {
-  position: absolute; left: 50%; top: 5%; transform: translateX(-50%); text-align: center; z-index: 2;
-  padding: .9cqw 2.2cqw; background: rgba(4,14,30,.75); border: 1px solid rgba(40,225,255,.6);
-  box-shadow: 0 0 40px rgba(40,225,255,.3); color: #cfefff;
-}
-#s3 .s3-screen .t1 { font: 3.2cqw var(--display); letter-spacing: .35em; color: #fff; text-shadow: 0 0 18px #28e1ff; }
-#s3 .s3-screen .t2 { font-size: max(12px, 1.25cqw); font-weight: 700; margin-top: .2em; }
-#s3 .s3-screen .t3 { font-size: max(10px, .85cqw); color: #7fa9c9; margin-top: .4em; }
-#s3 .s3-upload {
-  position: absolute; inset: 0; z-index: 25; display: none; flex-direction: column; align-items: center; justify-content: center;
-  background: rgba(1,6,14,.86); color: #cfefff;
-}
-#s3.uploading .s3-upload { display: flex; }
-#s3 .s3-upload .u1 { font: 2.4cqw var(--display); letter-spacing: .4em; color: #28e1ff; }
-#s3 .s3-upload .u-bar { width: 44%; height: 8px; margin-top: 2cqh; background: rgba(40,225,255,.15); }
-#s3 .s3-upload .u-bar i { display: block; height: 100%; width: 0; background: #28e1ff; box-shadow: 0 0 16px #28e1ff; }
-#s3 .s3-upload .u-pct { font: 3cqw var(--display); margin-top: 1.4cqh; }
-#s3 .s3-upload .u-log { margin-top: 2cqh; font-size: max(12px, 1.1cqw); color: #7fa9c9; min-height: 1.6em; }
+#s3 .s3-mem { position: absolute; inset: 0; z-index: 1; background: #000; }
+#s3 .s3-mem iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+#s3 .view { display: none !important; }
+#s3::after { display: none !important; }
 </style>
 
 <script>
+/* ---------- 3D 記憶輸出終端（iframe） ---------- */
+const S3 = { frame: null, url: null, revisit: false, lang: 'zh' };
+const s3T = (zh, en) => (S3.lang === 'en' ? en : zh);
+function s3MemURL() {
+  // 合併後的 game.html：3D 場景被打包成文字，把 <script src="memory-game.js"> 換成打包好的程式，再轉成 Blob 網址
+  if (window.S3_MEM_HTML) {
+    if (!S3.url) {
+      const tag = '<scr' + 'ipt';   // 標籤拆開寫：字面上的結束標籤會提早結束外層的 script
+      const js = (window.S3_MEM_JS || '').replace(/<\/(script)/gi, '<\\/$1');
+      const html = window.S3_MEM_HTML.replace(tag + ' src="memory-game.js"></scr' + 'ipt>', () => `${tag}>${js}</scr` + 'ipt>');
+      S3.url = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+    }
+    return S3.url;
+  }
+  return '../assets/' + 's3.memory/scene3-mind-uploading-terminal.html';   // 拆開寫，避免 build.js 把它當圖片打包
+}
+function s3Mount() {
+  s3Unmount();
+  const f = document.createElement('iframe');
+  f.title = '記憶輸出終端';
+  f.allow = 'autoplay; fullscreen';
+  f.src = s3MemURL() + '#lang=' + S3.lang;
+  document.querySelector('#s3 .s3-mem').appendChild(f);
+  S3.frame = f;
+  f.addEventListener('load', () => f.focus());
+}
+function s3Unmount() {
+  if (!S3.frame) return;
+  S3.frame.src = 'about:blank';
+  S3.frame.remove();
+  S3.frame = null;
+}
+function s3Fx(on) { const fx = document.getElementById('fx'); if (fx) fx.style.display = on ? '' : 'none'; }   // 3D 場景有自己的後製，關掉引擎的顆粒層
+
+window.addEventListener('message', (e) => {
+  if (!S3.frame || e.source !== S3.frame.contentWindow) return;
+  const d = e.data || {};
+  if (!d.mem) return;
+  const g = Game;
+  if (d.mem === 'relic') {
+    g.relic({ silent: true, name: s3T('有刮痕的老相機', 'A scratched old film camera') });
+    g.objective(s3T('走向巨大電腦', 'Walk to the giant computer'));
+  }
+  if (d.mem === 'stamp') {
+    g.stamp(3, { silent: true });   // 3D 場景自己有「獲得第 3 枚印章」的動畫
+    g.objective(s3T('走出記憶輸出區塊，去搭車', 'Leave the terminal and catch the ride'));
+  }
+  if (d.mem === 'reset') s3Reset(g);
+  if (d.mem === 'exit') s3Exit(g);
+});
+async function s3Reset(g) {
+  g.objective('');
+  // 黑屏文字已經在 3D 場景裡跑完了：這裡只做清空印章、回到場景 0
+  await g.resetLoop({
+    title: s3T('記憶已上傳', 'MEMORY UPLOADED'),
+    sub: s3T('MEMORY UPLOADED · 回到這一天的開始', 'Returning to the beginning of this day'),
+    duration: 1800,
+  });
+}
+async function s3Exit(g) {
+  g.objective('');
+  if (S3.revisit) return g.goto('map', { from: 's3' });   // 從街區再進來：回街區
+  g.flags.done_s3 = true;    // 之後從街區再進來就是「再訪」
+  await g.goto('s4');        // 劇情：走出終端室，直接去接駁站搭車
+}
+
 Game.scene('s3', {
-  title: '記憶輸出區塊',
-  en: 'MEMORY OUTPUT BLOCK',
-  color: '#28e1ff',
+  title: '記憶輸出終端',
+  en: 'THE MIND UPLOADING TERMINAL',
+  color: '#8fe6ea',
   tip: '這裡的選擇，會影響你能不能繼續往前走。',
   objective: '',
+  zoom: false,   // 3D 場景自己控制鏡頭，不顯示引擎的 ＋／－
 
-  async enter(g) {
-    document.getElementById('s3').classList.remove('uploading');
-    // ✏️ 進場文字
-    await g.say([
-      '走出公園，眼前是一座冰冷的數據中心。',   // ✏️ 順序調整後改寫（原本接在飛天車後面）
-      '系統::歡迎來到記憶輸出區塊。',
-      '系統::您可以將大腦中的記憶完整傳輸、上傳到電腦，永遠保存。',
-    ]);
-    g.objective('決定要不要上傳你的記憶');
-    g.unlock('chair');
-    g.unlock('relic');
+  enter(g) {
+    S3.lang = (window.GAME_SETTINGS && window.GAME_SETTINGS.lang) || g.flags.lang || 'zh';
+    S3.revisit = false;
+    s3Fx(false);
+    s3Mount();
+    g.objective(s3T('推開金屬門，走進數據中心', 'Push the metal door and step inside'));
   },
-
-  actions: {
-    async screen(g) {
-      await g.say([
-        '螢幕上寫著：「REMEM——記憶完整上傳，永久保存。」',
-        '底下一行小字：「身體只是資訊的載具。」',
-      ]);
-    },
-    async relic(g, el) {
-      // ✏️ 遺物內容（企劃：一張邊緣模糊、暈開的拍立得照片）
-      await g.relic({
-        name: '邊緣模糊、暈開的拍立得照片',
-        emoji: '📷',
-        img: '../assets/s3-relic.jpg',   // 📷 遺物照片（沒有的話會顯示上面的 emoji）
-        desc: '照片的邊緣已經暈開，看不太清楚上面的人是誰。',
-        memory: [
-          '你想不起來這是哪一天拍的了。',
-          '只記得那天的陽光很刺眼，大家都在笑。',
-          '記憶會模糊，會遺忘。可是那種感覺，是真的。',
-        ],
-      });
-      el.classList.remove('unlocked');
-    },
-    async decide(g) {
-      // ⚠️ 核心二選一
-      const pick = await g.choose([
-        { label: '上傳記憶', value: 'upload' },
-        { label: '不上傳記憶', value: 'keep', danger: true },
-      ], { prompt: '系統::是否開始上傳記憶？' });
-
-      if (pick === 'upload') {
-        await s3Upload(g);
-        // 系統抽離記憶 → 忘記來過這裡 → 重置（清空印章，回到場景 0）
-        await g.resetLoop({ title: '記憶已上傳', sub: 'MEMORY UPLOADED · 你忘記了自己來過這裡' });
-        return;
-      }
-
-      // ✏️ 不上傳記憶
-      await g.say([
-        '你從椅子旁邊退開。',
-        '系統::……了解。您選擇保留不完美的記憶。',
-      ]);
-      await g.stamp(3);
-      g.relock('chair');
-      // ✏️ 順序調整後改寫：原本這裡是「前方異常 → 工廠」，現在改成接飛天車
-      await g.say('系統::已為您安排無人飛天車，請前往出口搭乘。');
-      g.objective('搭乘飛天車');
-      g.unlock('exit');
-    },
-    async leave(g) {
-      await g.goto('map', { from: 's3' });   // 離開場景 → 街區（飛天車站就在旁邊）
-    },
+  revisit(g) {   // 從街區再進來：3D 場景從頭走一次（印章不會重複給；最後的按鈕回街區）
+    S3.lang = (window.GAME_SETTINGS && window.GAME_SETTINGS.lang) || g.flags.lang || 'zh';
+    S3.revisit = true;
+    s3Fx(false);
+    s3Mount();
+    g.objective('');
+  },
+  leave() {
+    s3Unmount();
+    s3Fx(true);
   },
 });
-
-async function s3Upload(g) {
-  const el = document.getElementById('s3');
-  const bar = el.querySelector('.u-bar i');
-  const pct = el.querySelector('.u-pct');
-  const log = el.querySelector('.u-log');
-  // ✏️ 上傳過程中閃過的字
-  const lines = ['讀取：童年', '讀取：第一次騎腳踏車', '讀取：那天下雨的味道', '讀取：家裡', '讀取：咖啡廳', '讀取：公園', '壓縮中……', '移除冗餘情緒……'];
-  bar.style.width = '0'; pct.textContent = '0%'; log.textContent = '';
-  el.classList.add('uploading');
-  for (let i = 0; i <= 100; i += 2) {
-    bar.style.width = i + '%';
-    pct.textContent = i + '%';
-    if (i % 13 === 0) log.textContent = lines[Math.min(lines.length - 1, Math.floor(i / 13))];
-    await g.wait(55);
-  }
-  log.textContent = '上傳完成。';
-  await g.wait(700);
-  el.classList.remove('uploading');
-}
 </script>
 <!-- SCENE:END -->
 </div>
