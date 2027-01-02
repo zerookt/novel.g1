@@ -119,15 +119,36 @@
       if (e.key === 'Escape' && !ui.modal.hidden && ui.modal.dataset.closable) closeModal();
       if (preview && (e.key === 'e' || e.key === 'E') && !e.ctrlKey && !e.metaKey) toggleEdit();
     });
+    // 觸控：手指拖曳＝轉頭看（直向手機一次只看得到場景中間一段）。拖過的那一下不算點擊
+    let drag = null, dragMoved = false;
+    stage.addEventListener('pointerdown', (e) => {
+      dragMoved = false;
+      if (e.pointerType !== 'mouse' && !editing) drag = { id: e.pointerId, x: e.clientX, y: e.clientY, dist: 0 };
+    });
+    const endDrag = (e) => { if (drag && e.pointerId === drag.id) drag = null; };
+    stage.addEventListener('pointerup', endDrag);
+    stage.addEventListener('pointercancel', endDrag);
+    stage.addEventListener('click', (e) => {
+      if (dragMoved) { dragMoved = false; e.stopPropagation(); e.preventDefault(); }
+    }, true);
     // 視差：有 data-depth 的圖層會隨滑鼠微微移動；寫實圖片則由鏡頭系統處理
     stage.addEventListener('pointermove', (e) => {
+      if (dragHs) editDrag(e);
+      if (e.pointerType !== 'mouse') {
+        if (!drag || e.pointerId !== drag.id) return;
+        const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+        drag.x = e.clientX; drag.y = e.clientY; drag.dist += Math.abs(dx) + Math.abs(dy);
+        if (drag.dist > 10) dragMoved = true;
+        lookBy(dx, dy);
+        return;
+      }
       const r = stage.getBoundingClientRect();
       const x = (e.clientX - r.left) / r.width - 0.5;
       const y = (e.clientY - r.top) / r.height - 0.5;
       cam.mx = x; cam.my = y;
-      if (dragHs) editDrag(e);
       const sc = state.current && scenes[state.current] && scenes[state.current].el;
       if (!sc || sc.classList.contains('photo-on')) return;
+      if (!editing) setPan(-x * 2 * maxPan());   // 視窗比 16:9 窄時，滑鼠移到邊邊就能看到被裁掉的部分
       sc.querySelectorAll('[data-depth]').forEach((l) => {
         const d = parseFloat(l.dataset.depth) || 0;
         l.style.transform = `translate(${(-x * d * 2.2).toFixed(2)}%, ${(-y * d * 1.6).toFixed(2)}%)`;
@@ -211,6 +232,7 @@
         b.addEventListener('click', (e) => { e.stopPropagation(); done(c.value !== undefined ? c.value : c.label); });
         ui.choices.appendChild(b);
       });
+      stage.style.setProperty('--n-choices', options.length);   // 直向手機：選項直排，字幕要往上讓出位置
       ui.choices.classList.add('show');
       if (opt.timeout) {
         ui.timer.hidden = false;
@@ -383,14 +405,16 @@
         def.el.querySelectorAll('.view').forEach((v, i) => v.classList.toggle('active', i === 0));
       }
       refreshPhoto(def.el);
+      setPan(0);
       clampHotspots();
-      cam.x = cam.y = cam.tx = cam.ty = 0; cam.lockUntil = 0;
+      cam.x = cam.y = cam.tx = cam.ty = cam.mx = cam.my = 0; cam.lockUntil = 0;
       blur(0, 10);
       setHud(def);
       const closed = typeof def.eyesClosed === 'function' ? def.eyesClosed(opts) : def.eyesClosed;
       if (closed) { eyes(0, 0); blur(20, 0); }
       if (!opts.fast) { await wait(opts.loaderTime || 1300); ui.loader.classList.remove('show'); await wait(350); }
     } finally { setLock(-1); }
+    panHint(id);
     if (revisit) run(() => (def.revisit ? def.revisit(Game, opts) : defaultRevisit(def)));
     else if (def.enter) run(() => def.enter(Game, opts));
   }
@@ -437,9 +461,43 @@
     if (sc) sc.querySelectorAll(`[data-lock="${name}"]`).forEach((n) => n.classList.add('unlocked'));
     clampHotspots();
   }
-  /** 視窗比例跟 16:9 差很多時，插圖邊緣會被裁掉；把跑到畫面外的熱點推回畫面內（有照片的場景可以轉頭看，不用推） */
+  /* ---------- 左右轉頭（沒有照片的插圖場景）----------
+   * 視窗比 16:9 窄（直向手機、4:3 平板）時，16:9 的畫面左右會超出螢幕，
+   * 用 --pan-x 把插圖和熱點一起左右移動，看到被裁掉的部分。 */
+  let pan = 0;
+  const panHinted = new Set();
+  function maxPan() {
+    const sw = stage.clientWidth, sh = stage.clientHeight;
+    return Math.max(0, (Math.max(sw, sh * 16 / 9) - sw) / 2);
+  }
+  function setPan(x) {
+    const m = maxPan();
+    pan = Math.max(-m, Math.min(m, x));
+    stage.style.setProperty('--pan-x', pan.toFixed(1) + 'px');
+  }
+  function lookBy(dx, dy) {
+    const v = activeView();
+    if (v && v._w) {   // 寫實照片：交給鏡頭系統
+      const rx = Math.max(1, (v._w - stage.clientWidth) / 2), ry = Math.max(1, (v._h - stage.clientHeight) / 2);
+      cam.mx = Math.max(-0.5, Math.min(0.5, cam.mx - dx / (2 * rx * 0.92)));
+      cam.my = Math.max(-0.5, Math.min(0.5, cam.my - dy / (2 * ry * 0.8)));
+      return;
+    }
+    setPan(pan + dx);
+  }
+  function panHint(id) {
+    if (panHinted.has(id) || !matchMedia('(pointer: coarse)').matches) return;
+    if (maxPan() < stage.clientWidth * 0.15) return;
+    panHinted.add(id);
+    const en = window.GAME_SETTINGS && window.GAME_SETTINGS.lang === 'en';
+    toast(en ? '←  Swipe to look around  →' : '←  左右滑動，看看四周  →', 3200);
+  }
+
+  /** 視窗比例跟 16:9 差很多時，插圖邊緣會被裁掉；把跑到畫面外的熱點推回畫面內。
+   *  可以左右轉頭時（視窗比 16:9 窄）只推上下，左右交給轉頭。有照片的場景可以轉頭看，不用推 */
   function clampHotspots() {
     const sr = stage.getBoundingClientRect();
+    const panMode = maxPan() > 1;
     const mx = Math.max(24, sr.width * 0.03), my = Math.max(24, sr.height * 0.05);
     stage.querySelectorAll('.scene.active .view.active:not(.has-photo) .hotspot').forEach((h) => {
       h.style.translate = '';
@@ -447,7 +505,7 @@
       const r = h.getBoundingClientRect();
       if (!r.width) return;
       const x = r.left + 17, y = r.top + r.height / 2;   // 圓點中心
-      const dx = Math.min(Math.max(x, sr.left + mx), sr.right - mx - 80) - x;
+      const dx = panMode ? 0 : Math.min(Math.max(x, sr.left + mx), sr.right - mx - 80) - x;
       const dy = Math.min(Math.max(y, sr.top + my), sr.bottom - my) - y;
       if (dx || dy) h.style.translate = `${Math.round(dx)}px ${Math.round(dy)}px`;
     });
@@ -499,7 +557,7 @@
         else { img.addEventListener('load', ok); img.addEventListener('error', () => v.classList.add('no-photo')); }
       });
     });
-    if (window.ResizeObserver) new ResizeObserver(() => { stage.querySelectorAll('.view.has-photo').forEach(layoutView); clampHotspots(); }).observe(stage);
+    if (window.ResizeObserver) new ResizeObserver(() => { stage.querySelectorAll('.view.has-photo').forEach(layoutView); setPan(pan); clampHotspots(); }).observe(stage);
     requestAnimationFrame(tick);
   }
   function refreshPhoto(sc) {
