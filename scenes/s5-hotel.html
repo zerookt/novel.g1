@@ -18,160 +18,120 @@
 <div id="stage">
 <!-- SCENE:START -->
 <!-- =================================================================
-  場景 5：未來旅館｜負責：組員 4
-  - 全自動、零接觸、溫濕度完美控制的極簡旅館，沒有任何多餘的人類對話與服務生
-  - 遺物：一張手寫字跡模糊的飯店便條紙／有刮痕的舊鑰匙牌
-  - 印章：鑰匙／月亮章（第 5 枚）
-  - 下一站：退房時系統顯示前方異常 → 被引導至「機器人工廠」（場景 6）
-  ✏️ = 最常需要改的文字；🥚 = 課堂文本彩蛋（不影響劇情）
+  場景 5：未來旅館（The Future Hotel）｜負責：組員 4
+  - 畫面：組員 4 做的 3D 旅館 assets/s5.hotel/scene5-future-hotel.html（iframe），第一人稱，可以走動
+      衣櫃隨時能開、床能躺、書桌椅子、床頭的萬能按鈕、廁所鏡子照得到自己、字幕不顯示 emoji
+      → 都在 assets/s5.hotel/hotel-public.js（旅館檔是打包檔，不要直接改；改了 hotel-public.js 不用重跑 tools/patch-hotel.js）
+  - 流程（劇情、台詞都在旅館檔裡，依照組員 4 的企劃 PDF）：
+      5-1 大廳：沒有櫃檯人員，只有《守則／解答之書》→ 選房（尊榮隱私房餘額不足）→ 早餐條款 → 進房
+      5-2 廁所：洗手／沖水都被記錄 → 出來後牆上螢幕：如廁 4 分 32 秒、心跳偏慢… → 睡覺
+      5-3 房間（隔天早上）：把外套掛進衣櫃 → 監視器照不到的暗角 → 泛黃的手寫便條紙（遺物）→ 第 5 枚印章（鑰匙／月亮章）→ 退房
+  - 旅館 → 遊戲（postMessage）：ready、objective（HUD 目標）、relic（記進集章卡）、stamp（第 5 枚印章）、exit（退房）
+    遊戲 → 旅館：lang（大廳選的語言、性別，鏡子裡的人跟著變）、revisit（從街區再進來：直接在早上的房間醒來，不重播劇情）
+  - 退房後回街區，站在旅館門口（工廠在對面）
+  - build 時整個旅館（約 7 MB）和 hotel-public.js 會打包進 game.html
+  ✏️ = 補寫的文字
 ================================================================== -->
 <section class="scene" id="s5">
-  <!-- 窗外夜景 -->
-  <div class="layer" data-depth="1.1">
-    <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <defs>
-        <linearGradient id="s5-night" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050a1c"/><stop offset="1" stop-color="#1b2a55"/></linearGradient>
-        <radialGradient id="s5-moon"><stop offset="0" stop-color="#f4f6ff"/><stop offset=".25" stop-color="#dfe6ff" stop-opacity=".8"/><stop offset="1" stop-color="#9fb4ff" stop-opacity="0"/></radialGradient>
-        <pattern id="s5-lights" width="24" height="20" patternUnits="userSpaceOnUse"><rect width="24" height="20" fill="#0a1230"/><rect x="6" y="6" width="6" height="5" fill="#ffd9a0" opacity=".5"/></pattern>
-      </defs>
-      <rect width="1600" height="900" fill="url(#s5-night)"/>
-      <g fill="#fff"><circle cx="980" cy="140" r="1.5"/><circle cx="1180" cy="90" r="1.2"/><circle cx="1360" cy="180" r="1.5"/><circle cx="1460" cy="70" r="1"/><circle cx="1080" cy="230" r="1"/></g>
-      <circle cx="1280" cy="210" r="150" fill="url(#s5-moon)"/>
-      <circle cx="1280" cy="210" r="46" fill="#f4f6ff"/>
-      <g><path d="M900 640V430h70v210zM990 640V380h90v260zM1100 640V460h60v180zM1180 640V340h80v300zM1280 640V420h110v220zM1410 640V390h70v250zM1500 640V450h100v190z" fill="url(#s5-lights)"/></g>
-    </svg>
-  </div>
-
-  <!-- 房間 -->
-  <div class="layer" data-depth=".3">
-    <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <defs>
-        <linearGradient id="s5-wall" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#aab6cc"/><stop offset=".6" stop-color="#d6deeb"/><stop offset="1" stop-color="#9aa7c0"/></linearGradient>
-        <linearGradient id="s5-floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8f9bb3"/><stop offset="1" stop-color="#4a5470"/></linearGradient>
-        <radialGradient id="s5-moonlight" cx=".72" cy=".5" r=".5"><stop offset="0" stop-color="#cfe0ff" stop-opacity=".45"/><stop offset="1" stop-color="#cfe0ff" stop-opacity="0"/></radialGradient>
-      </defs>
-      <path fill-rule="evenodd" fill="url(#s5-wall)" d="M0 0H1600V900H0Z M860 110H1560V640H860Z"/>
-      <rect x="860" y="110" width="700" height="530" fill="none" stroke="#eef2f8" stroke-width="14"/>
-      <path d="M1210 110v530" stroke="#eef2f8" stroke-width="8"/>
-      <rect y="680" width="1600" height="220" fill="url(#s5-floor)"/>
-      <polygon points="860,690 1560,690 1600,900 700,900" fill="#cfe0ff" opacity=".18"/>
-      <rect width="1600" height="900" fill="url(#s5-moonlight)"/>
-      <!-- 天花板的服務攝影機 -->
-      <g transform="translate(560 0)"><rect x="-4" y="0" width="8" height="40" fill="#7c879e"/><path d="M-40 40h80a40 40 0 0 1-80 0z" fill="#1b2236"/><circle cx="0" cy="58" r="8" fill="#28e1ff" class="s5-eye"/></g>
-      <!-- 門 -->
-      <rect x="60" y="210" width="200" height="480" fill="#c7d0e0" stroke="#a3aec4" stroke-width="4"/>
-      <rect x="226" y="440" width="16" height="44" rx="4" fill="#1b2236"/><rect x="230" y="446" width="8" height="8" fill="#ff3d7f" class="s5-lock"/>
-      <!-- 🥚 牆上的歡迎螢幕：旅館名 VASHTI（The Machine Stops 的主角） -->
-      <rect x="320" y="200" width="250" height="140" rx="8" fill="#0d1424"/>
-      <text x="445" y="250" text-anchor="middle" font-family="Anton, sans-serif" font-size="28" fill="#9fd8ff" letter-spacing="6">HOTEL VASHTI</text>
-      <text x="445" y="285" text-anchor="middle" font-family="Noto Sans TC, sans-serif" font-size="15" fill="#cfe0ff">您不需要離開這個房間</text>
-      <text x="445" y="312" text-anchor="middle" font-family="Noto Sans TC, sans-serif" font-size="13" fill="#7f93b8">22.0°C ・ 濕度 45% ・ 空氣品質 完美</text>
-      <!-- 唯一的按鈕 -->
-      <rect x="640" y="380" width="70" height="110" rx="35" fill="#eef2f8" stroke="#a3aec4" stroke-width="3"/>
-      <circle cx="675" cy="435" r="20" fill="#28e1ff" class="s5-btn"/>
-      <!-- 床 -->
-      <rect x="300" y="590" width="520" height="110" rx="6" fill="#f2f5fa"/>
-      <rect x="300" y="560" width="520" height="40" rx="6" fill="#ffffff"/>
-      <rect x="300" y="700" width="520" height="6" fill="#28e1ff" opacity=".6"/>
-      <rect x="320" y="540" width="140" height="34" rx="10" fill="#e6ebf3"/>
-      <!-- 床頭櫃 + 書 -->
-      <rect x="850" y="610" width="140" height="90" fill="#e3e8f1" stroke="#b9c3d6" stroke-width="3"/>
-      <rect x="866" y="650" width="108" height="34" rx="3" fill="#cdd5e3"/><rect x="900" y="664" width="40" height="5" rx="2" fill="#8c98b0"/>
-      <rect x="880" y="594" width="80" height="16" fill="#3a1d55"/><rect x="884" y="597" width="72" height="3" fill="#ffd23f"/>
-    </svg>
-  </div>
-
-  <!-- 📷 寫實畫面（assets/s5-hotel.jpg）。換成照片後，在預覽模式按 E 把圓圈拖到對應的東西上 -->
-  <div class="view">
-  <img class="photo" src="../assets/s5-hotel.jpg" alt="">
-  <!-- 熱點 -->
-  <button class="hotspot" style="left:42.2%;top:48.3%" data-label="牆上的按鈕" data-act="button"></button>
-  <button class="hotspot" style="left:27.8%;top:29%" data-label="歡迎螢幕"
-    data-say="「歡迎入住 HOTEL VASHTI。您不需要離開這個房間。」|溫度、濕度、空氣，一切都剛剛好。剛剛好到讓人有點不安。"></button>
-  <button class="hotspot" style="left:35%;top:7%" data-label="天花板的攝影機"
-    data-say="天花板上有一顆藍色的眼睛，一直安靜地看著你。|這裡沒有服務生。需要什麼，它都已經知道了。"></button>
-  <button class="hotspot" style="left:57.5%;top:65%" data-label="床頭的書" data-act="book"></button>
-  <button class="hotspot" style="left:80%;top:24%" data-label="窗外的月亮"
-    data-say="月亮很圓，城市很亮。|整棟旅館安靜得聽不見任何一個人的聲音。"></button>
-  <button class="hotspot relic" style="left:57.5%;top:74%" data-label="床頭櫃的抽屜" data-act="relic"></button>
-  <button class="hotspot exit" style="left:10%;top:52%" data-label="退房 → 前往異常區域" data-act="leave" data-lock="exit"></button>
-  </div>
+  <div class="s5-hotel"></div>
+  <div class="view" data-name="main" data-motion="none"></div>
 </section>
+<!-- 建置時把 3D 旅館和加上去的程式打包成文字放在這裡（預覽時直接讀檔案） -->
+<!-- INLINE-TEXT:../assets/s5.hotel/scene5-future-hotel.html AS S5_HOTEL_HTML -->
+<!-- INLINE-TEXT:../assets/s5.hotel/hotel-public.js AS S5_HOTEL_JS -->
 
 <style>
-#s5 .s5-eye { animation: s5-eye 3s ease-in-out infinite; }
-@keyframes s5-eye { 50% { opacity: .35; } }
-#s5 .s5-btn { animation: s5-eye 2s ease-in-out infinite; filter: drop-shadow(0 0 8px #28e1ff); }
-#s5 .s5-lock { animation: s5-eye 1.4s steps(2) infinite; }
-#s5 .view .photo { transition: filter 2.5s; }
-#s5.morning .view .photo { filter: brightness(1.3) saturate(.85) sepia(.15); }
-#s5.morning .layer:first-child { filter: hue-rotate(-30deg) brightness(1.8) saturate(.7); transition: filter 2.5s; }
+#s5 .s5-hotel { position: absolute; inset: 0; z-index: 1; background: #000; }
+#s5 .s5-hotel iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+#s5 .view { display: none !important; }
+#s5::after { display: none !important; }
 </style>
 
 <script>
+/* ---------- 3D 旅館（iframe） ---------- */
+const S5 = { frame: null, url: null, revisit: false, lang: 'zh', who: 'male' };
+const s5T = (zh, en) => (S5.lang === 'en' ? en : zh);
+function s5HotelURL() {
+  // 合併後的 game.html：旅館被打包成文字，把 <script src="hotel-public.js"> 換成打包好的程式，再轉成 Blob 網址
+  if (window.S5_HOTEL_HTML) {
+    if (!S5.url) {
+      const tag = '<scr' + 'ipt';   // 標籤拆開寫：字面上的結束標籤會提早結束外層的 script
+      const js = (window.S5_HOTEL_JS || '').replace(/<\/(script)/gi, '<\\/$1');
+      const html = window.S5_HOTEL_HTML.replace(tag + ' src="hotel-public.js"></scr' + 'ipt>', () => `${tag}>${js}</scr` + 'ipt>');
+      S5.url = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+    }
+    return S5.url;
+  }
+  return '../assets/' + 's5.hotel/scene5-future-hotel.html';   // 拆開寫，避免 build.js 把它當圖片打包
+}
+function s5Mount() {
+  s5Unmount();
+  const f = document.createElement('iframe');
+  f.title = '未來旅館';
+  f.allow = 'autoplay; fullscreen';
+  f.src = s5HotelURL();
+  document.querySelector('#s5 .s5-hotel').appendChild(f);
+  S5.frame = f;
+  f.addEventListener('load', () => f.focus());
+}
+function s5Unmount() {
+  if (!S5.frame) return;
+  S5.frame.src = 'about:blank';
+  S5.frame.remove();
+  S5.frame = null;
+}
+function s5Send(msg) { if (S5.frame && S5.frame.contentWindow) S5.frame.contentWindow.postMessage(msg, '*'); }
+function s5Fx(on) { const fx = document.getElementById('fx'); if (fx) fx.style.display = on ? '' : 'none'; }   // 旅館有自己的後製，關掉引擎的顆粒層
+function s5Settings(g) {
+  const gs = window.GAME_SETTINGS || {};
+  S5.lang = gs.lang || g.flags.lang || 'zh';
+  S5.who = gs.gender || 'male';
+}
+
+window.addEventListener('message', (e) => {
+  if (!S5.frame || e.source !== S5.frame.contentWindow) return;
+  const d = e.data || {};
+  if (!d.hotel) return;
+  const g = Game;
+  if (d.hotel === 'ready') {   // 旅館載好了：告訴它語言、性別、是不是再訪
+    s5Send({ hotel: 'lang', lang: S5.lang, who: S5.who });
+    if (S5.revisit) s5Send({ hotel: 'revisit' });
+  }
+  if (d.hotel === 'objective') g.objective(S5.lang === 'en' ? d.en : d.zh);
+  if (d.hotel === 'relic') g.relic({ silent: true, name: s5T('泛黃的手寫便條紙', 'A yellowed handwritten note') });
+  if (d.hotel === 'stamp') g.stamp(5);
+  if (d.hotel === 'exit') s5Exit(g);
+});
+async function s5Exit(g) {
+  g.objective('');
+  await g.goto('map', { from: 's5' });   // 退房 → 街區（站在旅館門口，工廠在對面）
+}
+
 Game.scene('s5', {
   title: '未來旅館',
-  en: 'HOTEL · ZERO CONTACT',
+  en: 'THE FUTURE HOTEL',
   color: '#7fb2ff',
-  tip: '這間旅館不需要任何人。',
-  objective: '在房間裡休息',
+  tip: 'W A S D 或左下搖桿走路，拖曳畫面轉頭；房間裡的東西大多都可以點。',
+  objective: '',
+  zoom: false,   // 3D 旅館自己控制鏡頭，不顯示引擎的 ＋／－
 
-  async enter(g) {
-    document.getElementById('s5').classList.remove('morning');
-    // ✏️ 進場文字
-    await g.say([
-      '飛天車停在一棟全自動、零接觸的旅館門口。',   // ✏️ 順序調整後補寫（現在接在飛天車後面）
-      '入住、開門、點燈、調整溫度，全都不需要跟任何人說話。',
-      '櫃檯沒有人，走廊沒有人。整間旅館，好像只有你一個。',
-    ]);
-    g.objective('看看這個完美的房間');
+  enter(g) {   // 接在場景 4 後面：飛天車強制停進旅館的空橋，直接走進大廳
+    s5Settings(g);
+    S5.revisit = false;
+    s5Fx(false);
+    s5Mount();
+    g.objective(s5T('走進旅館', 'Enter the hotel'));
   },
-
-  actions: {
-    async button(g) {
-      // 🥚 The Machine Stops：所有需求都只要按一個按鈕
-      await g.say([
-        '牆上只有一個按鈕。',
-        '你按下去，床鋪自動調好角度，燈光變暗，耳邊響起輕柔的音樂。',
-        '系統::還有什麼需要嗎？您不需要離開這個房間。',
-      ]);
-    },
-    async book(g) {
-      // 🥚 The Machine Stops：Vashti 枕邊的《機器之書》
-      await g.say([
-        '床頭放著一本厚厚的書，封面燙金寫著《使用說明》。',
-        '翻開第一頁：「遇到任何問題，請參照本書。本書會回答一切。」',
-      ]);
-    },
-    async relic(g) {
-      if (g.hasStamp(5)) return g.say('抽屜裡已經空了。');
-      await g.say('你拉開抽屜。在一堆整齊的說明卡下面，夾著一張皺皺的紙。');
-      // ✏️ 遺物內容（企劃：手寫字跡模糊的飯店便條紙／有刮痕的舊鑰匙牌）
-      await g.relic({
-        name: '手寫字跡模糊的飯店便條紙',
-        emoji: '📝',
-        img: '../assets/s5-relic.jpg',   // 📷 遺物照片（沒有的話會顯示上面的 emoji）
-        desc: '紙上的字被水暈開了，還有一個寫錯又劃掉的字。',
-        memory: [
-          '以前的旅館，櫃檯後面會站著一個人。',
-          '他會把你的名字唸錯，也會在你晚歸的時候留一張字條給你。',
-          '那些偶爾出錯的話，是有溫度的。',
-        ],
-      });
-      await g.stamp(5);
-      document.getElementById('s5').classList.add('morning');
-      await g.say('天亮了。');
-      // ✏️ 順序調整後：「前方異常 → 工廠」從記憶輸出區塊移到這裡
-      g.shake();
-      g.flash('#ff3d7f');
-      await g.say('系統::警告。前方區域出現異常。請立即前往處理。');
-      g.objective('退房，前往前方的異常區域');
-      g.unlock('exit');
-    },
-    async leave(g) {
-      if (!g.flags.done_s5) await g.say(['退房手續自動完成。', '系統::正在引導您前往——機器人工廠。']);   // ✏️
-      await g.goto('map', { from: 's5' });   // 離開場景 → 街區（工廠在對面）
-    },
+  revisit(g) {   // 從街區再進來（劇情已經走完）
+    s5Settings(g);
+    S5.revisit = true;
+    s5Fx(false);
+    s5Mount();
+    g.objective(s5T('逛完了就退房，回到街區', 'Check out when you are done'));
+  },
+  leave() {
+    s5Unmount();
+    s5Fx(true);
   },
 });
 </script>
