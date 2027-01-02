@@ -38,9 +38,12 @@ patch('下一站', 'location.href=z_}', 'window.__memExit?__memExit():location.h
 //    相機在 (2.15, 11.2)，3.2 m 內出現；巨大電腦在 (0, Tr)，7.5 m 內出現（走路範圍最多到 y 11.7）
 patch('拿掉進門按鈕', 'Yi(["b1",Pd],["b1b",Wc]),', '/*no-b1*/');
 patch('相機靠近才出現', '()=>ni&&Rn===1&&!qo,Pd]', '()=>ni&&Rn===1&&!qo&&Math.hypot(xe.x-2.15,xe.y-11.2)<3.2,Pd]');
-// 7. 上傳後不提示會回到家裡（組員 2027-01-02 要求）：拿掉 y3「正在回到這一天的開始……」，
-//    只說完記憶被清除（y1、y2）就強制休眠（memory-game.js 的 __memReset 讓字暗掉），再睜眼就是家裡
-patch('不提示回家', 'for(let n of["y1","y2","y3"])', 'for(let n of["y1","y2"])');
+// 7. 上傳後不提示會回到家裡（組員 2027-01-02 要求）：y3「正在回到這一天的開始……」改成「Goodbye. / 再見。」，
+//    讓玩家以為這關結束了；說完就強制休眠（memory-game.js 的 __memReset 讓字暗掉），再睜眼就是家裡
+//    原本 y3 的配音念的是舊句子，把它的鍵改名成 y3old 就不會播（新句沒有配音，字幕停 2.8 秒）
+patch('y3 改成再見', '"y3":["Returning to the beginning of this day...","正在回到這一天的開始……"]', '"y3":["Goodbye.","再見。"]');
+patch('y3 舊配音不播', '"y3":"SUQz', '"y3old":"SUQz');
+if (html.includes('for(let n of["y1","y2"])')) html = html.replace('for(let n of["y1","y2"])', 'for(let n of["y1","y2","y3"])');   // 上一版拿掉了 y3，放回來
 patch('電腦靠近才出現', '()=>ni&&Rn===1,Wc]', '()=>ni&&Rn===1&&Math.hypot(xe.x,xe.y-Tr)<7.5,Wc]');
 
 fs.writeFileSync(file, html, 'utf8');
