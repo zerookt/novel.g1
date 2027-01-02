@@ -145,7 +145,7 @@
      park 幾何的材質：14 = soil 土壤、15 = barkp 樹幹、16 = rockf 岩石
      ===================================================================== */
   const GX0 = -20, GY0 = 6, GS = 0.5, GW = 42, GH = 44;   // x -20 ~ 1、y 6 ~ 28，每格 0.5 m
-  let GZ = null, GB = null;   // GZ 高度、GB 擋路（灌木、樹幹、岩石、太陡）
+  let GZ = null, GB = null, FOL = null;   // FOL：哪些灌木要清掉   // GZ 高度、GB 擋路（灌木、樹幹、岩石、太陡）
   const meshOf = (dk) => ve.children.find((o) => o.isMesh && o.geometry.attributes.nm && o.material.uniforms && o.material.uniforms.dk && Math.abs(o.material.uniforms.dk.value - dk) < 1e-3);
   function eachVert(m, fn) {
     const u = m.material.uniforms, lo = u.lo.value, sz = u.sz.value, pos = m.geometry.attributes.position, nm = m.geometry.attributes.nm;
@@ -181,16 +181,52 @@
     const b = new Uint8Array(GW * GH);
     eachVert(park, (x, y, h, mat) => { if (mat === 15 || mat === 16) { const k = cellOf(x, y); if (k >= 0) b[k] = 1; } });   // 樹幹、岩石
     const veg = ve.children.find((o) => o.isMesh && o.geometry.attributes.nm && o.material.uniforms && o.material.uniforms.dk && o.material.uniforms.dk.value === 0 && o.material.uniforms.has && o.material.uniforms.has.value === 1);
-    const inLawn = (x, y) => x > LAWN.x0 && x < LAWN.x1 && y > LAWN.y0 && y < LAWN.y1;   // 草坪範圍裡的灌木會被清掉，不擋路
-    if (veg) eachVert(veg, (x, y, h) => { if (inLawn(x, y)) return; const k = cellOf(x, y); if (k >= 0 && z[k] > -90 && h > z[k] + 0.1 && h < z[k] + 1.3) b[k] = 1; });   // 低矮的葉子＝灌木
-    for (const c of (P.data && P.data.cl) || []) {   // 原檔的灌木叢（橢球）
-      const [x, y, zc, sx, sy, sz] = c; if (x > -3.2 || inLawn(x, y)) continue;
-      const k0 = cellOf(x, y); if (k0 < 0 || zc - sz > z[k0] + 1.2) continue;
+    const inLawn = (x, y) => x > LAWN.x0 && x < LAWN.x1 && y > LAWN.y0 && y < LAWN.y1;
+    // 草坪範圍的灌木要「整叢」判斷：把相連的葉子歸成同一叢，貼著地面長、整叢不高的才是灌木（清掉）；
+    // 底部離地的是樹冠，整棵保留（之前用「離地 1.7 m 以下都刪」會把矮樹的樹冠切一半，變成挖空的怪樹或光禿禿的樹枝）
+    FOL = { vegComp: null, vegCut: new Set(), clCut: new Set() };
+    // 真的樹幹：同一格裡地面附近（< 1 m）和高處（> 2.5 m）都有樹皮。只看高處會把往外伸的樹枝也算進去，只看低處會把灌木的短枝算進去
+    const barkLo = new Set(), barkHi = new Set();
+    eachVert(park, (x, y, h, mat) => {
+      if (mat !== 15) return; const k = cellOf(x, y); if (k < 0 || z[k] < -90) return;
+      const key = Math.round(x * 2) + ',' + Math.round(y * 2), d = h - z[k];
+      if (d < 1.0) barkLo.add(key); else if (d > 2.5) barkHi.add(key);
+    });
+    const trunkNear = (x, y, r) => { for (let dx = -r; dx <= r; dx += 0.5) for (let dy = -r; dy <= r; dy += 0.5) { const key = Math.round((x + dx) * 2) + ',' + Math.round((y + dy) * 2); if (barkLo.has(key) && barkHi.has(key)) return true; } return false; };
+    // 逐片檢查：原檔有些灌木的頂點焊在一起、連到別的東西，整叢判斷會漏掉 → 草坪裡離地 1.5 m 以下、附近沒有樹幹的葉子也刪
+    FOL.lowCut = (x, y, h) => { if (!inLawn(x, y)) return false; const g = ground(x, y); return g != null && h - g < 1.5 && !trunkNear(x, y, 1.5); };
+    const isBush = (cx, cy, lo, hi) => { const g = ground(cx, cy); if (g == null || hi - g >= 2.2) return false; return hi - g < 1.6 || lo - g < 0.6 || !trunkNear(cx, cy, 1.5); };   // 不到 1.6 m 的一定不是樹冠
+    if (veg) {
+      const u = veg.material.uniforms, lo = u.lo.value, sz = u.sz.value, pos = veg.geometry.attributes.position, idx = veg.geometry.index.array, nv = pos.count;
+      const par = new Int32Array(nv); for (let i = 0; i < nv; i++) par[i] = i;
+      const find = (i) => { while (par[i] !== i) { par[i] = par[par[i]]; i = par[i]; } return i; };
+      for (let t = 0; t < idx.length; t += 3) { const a = find(idx[t]); par[find(idx[t + 1])] = a; par[find(idx[t + 2])] = a; }
+      const comp = new Int32Array(nv), info = new Map();
+      for (let i = 0; i < nv; i++) {
+        const r = find(i), x = lo.x + pos.getX(i) * sz.x, y = lo.y + pos.getY(i) * sz.y, h = lo.z + pos.getZ(i) * sz.z;
+        comp[i] = r;
+        let q = info.get(r); if (!q) info.set(r, q = { zmax: -99, zmin: 99, sx: 0, sy: 0, n: 0 });
+        q.zmax = Math.max(q.zmax, h); q.zmin = Math.min(q.zmin, h); q.sx += x; q.sy += y; q.n++;
+      }
+      for (const [r, q] of info) { const cx = q.sx / q.n, cy = q.sy / q.n, g = ground(cx, cy); if (inLawn(cx, cy) && isBush(cx, cy, q.zmin, q.zmax)) FOL.vegCut.add(r); }
+      FOL.vegComp = comp;
+      for (let i = 0; i < nv; i++) {   // 留下來的葉子，低矮的部分會擋路（不能從樹冠裡穿過去）
+        if (FOL.vegCut.has(comp[i])) continue;
+        const x = lo.x + pos.getX(i) * sz.x, y = lo.y + pos.getY(i) * sz.y, h = lo.z + pos.getZ(i) * sz.z, k = cellOf(x, y);
+        if (FOL.lowCut(x, y, h)) continue;
+        if (k >= 0 && z[k] > -90 && h > z[k] + 0.1 && h < z[k] + 1.3) b[k] = 1;
+      }
+    }
+    ((P.data && P.data.cl) || []).forEach((c, ci) => {   // 原檔的葉叢（橢球）：矮的整叢清掉，高的（樹冠）保留
+      const [x, y, zc, sx, sy, sz] = c;
+      if (inLawn(x, y)) { const g = ground(x, y); if (isBush(x, y, zc - sz, zc + sz)) { FOL.clCut.add(ci); return; } }
+      if (x > -3.2) return;
+      const k0 = cellOf(x, y); if (k0 < 0 || zc - sz > z[k0] + 1.2) return;
       for (let yy = y - sy; yy <= y + sy; yy += GS) for (let xx = x - sx; xx <= x + sx; xx += GS) {
         if (((xx - x) / sx) ** 2 + ((yy - y) / sy) ** 2 > 0.8) continue;
         const k = cellOf(xx, yy); if (k >= 0) b[k] = 1;
       }
-    }
+    });
     for (let cy = 1; cy < GH - 1; cy++) for (let cx = 1; cx < GW - 1; cx++) {   // 太陡的地方
       const k = cy * GW + cx, h = z[k]; if (h < -90) { b[k] = 1; continue; }
       for (const d of [1, -1, GW, -GW]) if (z[k + d] > -90 && Math.abs(z[k + d] - h) > 0.6) b[k] = 1;
@@ -576,11 +612,14 @@
 
     /* 上草坡的石階 */
     {
-      // 真的把草坪範圍裡的矮灌木、石階入口的樹籬從幾何裡刪掉（只在 shader 裡不畫的話，顯示卡還是要算它們）
-      const cutHere = (x, y, z) => {
-        if (x < -2.2 && x > -4.3 && y > S.y0 - 0.15 && y < S.y1 + 0.15 && z < 2.4) return true;
-        if (x > LAWN.x0 && x < LAWN.x1 && y > LAWN.y0 && y < LAWN.y1) { const g = ground(x, y); return g != null && z < g + 1.7; }
-        return false;
+      // 真的把草坪範圍裡的矮灌木（整叢）、石階入口的樹籬從幾何裡刪掉（只在 shader 裡不畫的話，顯示卡還是要算它們）
+      const inStairCut = (x, y, z) => x < -2.2 && x > -4.3 && y > S.y0 - 0.15 && y < S.y1 + 0.15 && z < 2.4;
+      const CL = (P.data && P.data.cl) || [];
+      const nearLawn = (x, y) => x > LAWN.x0 - 2 && x < LAWN.x1 + 2 && y > LAWN.y0 - 2 && y < LAWN.y1 + 2;
+      const clusterOf = (x, y, z) => {   // 這片葉子屬於哪一叢（橢球距離最近的）
+        let best = -1, bd = 1e9;
+        for (let ci = 0; ci < CL.length; ci++) { const q = CL[ci], d = ((x - q[0]) / q[3]) ** 2 + ((y - q[1]) / q[4]) ** 2 + ((z - q[2]) / q[5]) ** 2; if (d < bd) { bd = d; best = ci; } }
+        return bd < 2.5 ? best : -1;
       };
       const done = new Set();
       for (const o of ve.children) {
@@ -591,7 +630,9 @@
           const ip = geo.attributes.ip, iq = geo.attributes.iq, ic = geo.attributes.ic, n = geo.instanceCount;
           let j = 0;
           for (let i = 0; i < n; i++) {
-            if (cutHere(ip.array[i * 4], ip.array[i * 4 + 1], ip.array[i * 4 + 2])) continue;
+            const x = ip.array[i * 4], y = ip.array[i * 4 + 1], z = ip.array[i * 4 + 2];
+            if (inStairCut(x, y, z)) continue;
+            if (FOL && nearLawn(x, y) && (FOL.lowCut(x, y, z) || (FOL.clCut.size && FOL.clCut.has(clusterOf(x, y, z))))) continue;
             if (j !== i) for (const a of [ip, iq, ic]) for (let k = 0; k < 4; k++) a.array[j * 4 + k] = a.array[i * 4 + k];
             j++;
           }
@@ -603,17 +644,16 @@
           let j = 0;
           for (let t = 0; t < idx.length; t += 3) {
             const a = idx[t], b = idx[t + 1], cc = idx[t + 2];
-            if (cutHere((vx(a) + vx(b) + vx(cc)) / 3, (vy(a) + vy(b) + vy(cc)) / 3, (vz(a) + vz(b) + vz(cc)) / 3)) continue;
+            if (FOL && FOL.vegComp && FOL.vegCut.has(FOL.vegComp[a])) continue;   // 整叢都矮的灌木
+            const mx = (vx(a) + vx(b) + vx(cc)) / 3, my = (vy(a) + vy(b) + vy(cc)) / 3, mz = Math.max(vz(a), vz(b), vz(cc));
+            if (FOL && FOL.lowCut(mx, my, mz)) continue;
+            if (inStairCut(mx, my, mz)) continue;
             idx[j] = a; idx[j + 1] = b; idx[j + 2] = cc; j += 3;
           }
           geo.index.needsUpdate = true; geo.setDrawRange(0, j);
         }
       }
-      // 草坡的高度圖做成貼圖給灌木的 shader 用（R = 高度 / 8 m）
-      const hd = new Uint8Array(GW * GH * 4);
-      for (let k = 0; k < GW * GH; k++) { const h = GZ ? GZ[k] : -99; hd[k * 4] = h > -90 ? clamp(Math.round(h / 8 * 255), 1, 255) : 0; hd[k * 4 + 3] = 255; }
-      const heightTex = new T.DataTexture(hd, GW, GH); heightTex.magFilter = heightTex.minFilter = T.LinearFilter; heightTex.needsUpdate = true;
-      // 花台上是一整排矮樹籬：在原檔的灌木 shader 裡，把石階那一段的葉子挖掉，開出入口
+      // 花台上是一整排矮樹籬：在原檔的灌木 shader 裡也把石階那一段挖掉（全息蕨類的光線不是幾何，只能這樣）
       for (const o of ve.children) {
         const m = o.material, u = o.isMesh && m && m.uniforms;
         if (!u || !m.fragmentShader || m.fragmentShader.indexOf('void main(){') < 0) continue;
@@ -623,15 +663,9 @@
         if (!isVeg && !isLeaf && !isFern) continue;
         if (m.userData.parkCut) continue;   // 同一個材質可能被好幾個物件共用，只改一次
         m.userData.parkCut = true;
-        let head = `void main(){if(vp.x<-2.2&&vp.x>-4.3&&vp.y>${(S.y0 - 0.15).toFixed(2)}&&vp.y<${(S.y1 + 0.15).toFixed(2)}&&vp.z<2.4)discard;`;
-        if (isVeg || isLeaf) {   // 草坪範圍：離地 1.7 m 以下的葉子（矮灌木）都清掉，樹冠留著
-          m.uniforms.parkH = { value: heightTex };
-          head = `uniform sampler2D parkH;\n` + head + `if(vp.x>${LAWN.x0.toFixed(2)}&&vp.x<${LAWN.x1.toFixed(2)}&&vp.y>${LAWN.y0.toFixed(2)}&&vp.y<${LAWN.y1.toFixed(2)}){vec2 hu=vec2(((vp.x-(${GX0.toFixed(1)}))/${GS.toFixed(2)}+.5)/${GW.toFixed(1)},((vp.y-(${GY0.toFixed(1)}))/${GS.toFixed(2)}+.5)/${GH.toFixed(1)});float gh=texture2D(parkH,hu).r*8.;if(gh>.02&&vp.z<gh+1.7)discard;}`;
-        }
-        m.fragmentShader = m.fragmentShader.replace('void main(){', head);
+        m.fragmentShader = m.fragmentShader.replace('void main(){', `void main(){if(vp.x<-2.2&&vp.x>-4.3&&vp.y>${(S.y0 - 0.15).toFixed(2)}&&vp.y<${(S.y1 + 0.15).toFixed(2)}&&vp.z<2.4)discard;`);
         m.needsUpdate = true;
-      }
-      const n = 4, w = S.y1 - S.y0, L = S.x0 - S.x1;
+      }      const n = 4, w = S.y1 - S.y0, L = S.x0 - S.x1;
       for (let i = 0; i < n; i++) {
         const top = stairTop * (i + 1) / n, x = S.x0 - L * (i + 0.5) / n;
         box(L / n + 0.02, w, top + 0.3, x, (S.y0 + S.y1) / 2, (top - 0.3) / 2, i % 2 ? M.stone : M.stone2, ve);
@@ -644,11 +678,11 @@
     /* 草坡上的石階步道：一塊塊水平的石板，高度跟著地形往上疊 */
     {
       const n = Math.floor(HS.L / HS.depth), tops = [];
-      let prev = -99;
-      for (let i = 0; i < n; i++) {
-        const [x, y] = stepPoint((i + 0.5) * HS.depth);
-        const g = ground(x, y) ?? prev;
-        prev = Math.max(prev, g + 0.06); tops.push(prev);   // 一路往上，不會忽高忽低
+      let prev = 0;
+      for (let i = 0; i < n; i++) {   // 每一階的高度跟著那裡的地形（取石板前後緣較高的那邊，才不會一邊埋進土裡、一邊懸空）
+        const s = (i + 0.5) * HS.depth, [x, y] = stepPoint(s), [x0, y0] = stepPoint(s - HS.depth / 2), [x1, y1] = stepPoint(s + HS.depth / 2);
+        const g = Math.max(ground(x, y) ?? prev, ground(x0, y0) ?? prev, ground(x1, y1) ?? prev);
+        prev = g; tops.push(g + 0.04);
       }
       for (let i = 0; i < n; i++) {
         const [x, y, ang] = stepPoint((i + 0.5) * HS.depth), top = tops[i];
@@ -1477,7 +1511,10 @@
     if (!P.voices) return;
     const files = {};
     await Promise.all(VOICE_FIX.map(async (k) => {
-      try { const r = await fetch('voice/' + k + '.mp3'); if (r.ok) files[k] = await r.arrayBuffer(); } catch (e) { /* 沒有檔案就用原本的 */ }
+      // 在 game.html 裡配音被打包成資料網址，放在外層的 window.S2_VOICES；單獨開公園檔時讀旁邊的 voice 資料夾
+      let url = 'voice/' + k + '.mp3';
+      try { const pv = window.parent !== window && window.parent.S2_VOICES && window.parent.S2_VOICES[k]; if (pv && /^data:/.test(pv)) url = pv; /* 只用打包好的（預覽時外層的路徑是相對於 scenes/，在這裡會錯） */ } catch (e) { /* 跨網域就用原本的 */ }
+      try { const r = await fetch(url); if (r.ok) files[k] = await r.arrayBuffer(); } catch (e) { /* 沒有檔案就用原本的 */ }
     }));
     const mine = {};
     for (const k in files) Object.defineProperty(P.voices, k, { configurable: true, get: () => mine[k], set: () => {} });
@@ -1497,6 +1534,30 @@
     const ms = MOCHI_LINES[ln];
     camTo(mochiTarget, ms || 8000, ms ? null : () => P.line !== ln);
   }, 50);
+  /* =====================================================================
+     在 game.html 裡（iframe）：跟遊戲溝通
+     公園 → 遊戲：ready、relic（撿起瓶子）、stamp（印章卡出現，第 2 枚）、exit（走進礦坑深處，離開公園）
+     遊戲 → 公園：lang（大廳選的語言）
+     ===================================================================== */
+  if (window.parent !== window) {
+    const send = (msg) => { try { window.parent.postMessage(Object.assign({ park: msg.park }, msg), '*'); } catch (e) { /* 忽略 */ } };
+    const st = document.createElement('style');   // 遊戲裡語言由大廳決定、結尾由遊戲接手：藏起公園自己的語言按鈕和結尾畫面
+    st.textContent = '#lang{display:none!important}#end{display:none!important}';
+    document.head.appendChild(st);
+    addEventListener('message', (e) => {
+      const d = e.data || {};
+      if (d.park === 'lang' && (d.lang === 'zh' || d.lang === 'en')) { const b = document.querySelector(`#lang button[data-l="${d.lang}"]`); if (b) b.click(); }
+    });
+    const sent = {};
+    setInterval(() => {
+      if (!sent.ready && P.data) { sent.ready = 1; send({ park: 'ready' }); }
+      if (!sent.relic && P.line === 'bottle') { sent.relic = 1; send({ park: 'relic' }); }
+      const card = document.querySelector('#stampcard');
+      if (!sent.stamp && card && card.classList.contains('on')) { sent.stamp = 1; send({ park: 'stamp' }); }
+      const end = document.querySelector('#end');
+      if (!sent.exit && ((end && end.classList.contains('on')) || P.me === 5)) { sent.exit = 1; send({ park: 'exit' }); }
+    }, 200);
+  }
   requestAnimationFrame(frame);
 
   load().catch((e) => console.warn('[park] 遊客載入失敗（需要網路）', e));
