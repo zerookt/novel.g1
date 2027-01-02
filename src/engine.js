@@ -472,8 +472,11 @@
   }
   function setPan(x) {
     const m = maxPan();
-    pan = Math.max(-m, Math.min(m, x));
+    const next = Math.max(-m, Math.min(m, x));
+    if (Math.abs(next - pan) < 0.05 && stage.style.getPropertyValue('--pan-x')) return;
+    pan = next;
     stage.style.setProperty('--pan-x', pan.toFixed(1) + 'px');
+    queueClamp();
   }
   function lookBy(dx, dy) {
     const v = activeView();
@@ -499,16 +502,37 @@
     const sr = stage.getBoundingClientRect();
     const panMode = maxPan() > 1;
     const mx = Math.max(24, sr.width * 0.03), my = Math.max(24, sr.height * 0.05);
-    stage.querySelectorAll('.scene.active .view.active:not(.has-photo) .hotspot').forEach((h) => {
-      h.style.translate = '';
-      if (editing) return;
+    stage.querySelectorAll('.scene.active .view.active .hotspot').forEach((h) => {
+      const photo = h.closest('.view').classList.contains('has-photo');
+      if (!photo) h.style.translate = '';
+      if (editing) { h.classList.remove('flip'); return; }
       const r = h.getBoundingClientRect();
       if (!r.width) return;
-      const x = r.left + 17, y = r.top + r.height / 2;   // 圓點中心
-      const dx = panMode ? 0 : Math.min(Math.max(x, sr.left + mx), sr.right - mx - 80) - x;
-      const dy = Math.min(Math.max(y, sr.top + my), sr.bottom - my) - y;
-      if (dx || dy) h.style.translate = `${Math.round(dx)}px ${Math.round(dy)}px`;
+      // 熱點的高度 = 圓點直徑 × 2，左邊留 6px：由此算出圓點中心
+      const x = r.left + 6 + r.height / 4, y = r.top + r.height / 2;
+      let dx = 0, dy = 0;
+      if (!photo) {
+        dx = panMode ? 0 : Math.min(Math.max(x, sr.left + mx), sr.right - mx) - x;
+        dy = Math.min(Math.max(y, sr.top + my), sr.bottom - my) - y;
+        // 不要壓在左上角的標題／右上角的集章卡上：往下推到它們下面
+        for (const box of [ui.hud, ui.cardBtn]) {
+          const b = box && box.getBoundingClientRect();
+          if (b && b.width && x + dx > b.left - 12 && x + dx < b.right + 12 && y + dy < b.bottom + r.height / 2) dy = b.bottom + r.height / 2 - y;
+        }
+        if (dx || dy) h.style.translate = `${Math.round(dx)}px ${Math.round(dy)}px`;
+      }
+      // 轉頭模式下，圓點已經滑出畫面的熱點先藏起來（不然只露出半截標籤），滑回來再出現
+      h.classList.toggle('off', panMode && !photo && (x < sr.left + 4 || x > sr.right - 4));
+      // 標籤會超出右邊 → 改放在圓點左邊
+      const label = h.querySelector('.hs-label');
+      if (label) h.classList.toggle('flip', x + dx + r.height / 4 + 8 + label.offsetWidth > sr.right - 8);
     });
+  }
+  let clampQueued = false;
+  function queueClamp() {
+    if (clampQueued) return;
+    clampQueued = true;
+    requestAnimationFrame(() => { clampQueued = false; clampHotspots(); });
   }
   function relock(name) {
     const sc = scenes[state.current] && scenes[state.current].el;
