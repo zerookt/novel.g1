@@ -151,6 +151,9 @@
     const park = meshOf(0.35); if (!park) return false;
     // 灌木（veg）和發光物件（glow）都是 dk = 0，要等有貼圖的 veg 載入才算數
     if (!ve.children.some((o) => o.isMesh && o.material.uniforms && o.material.uniforms.dk && o.material.uniforms.dk.value === 0 && o.material.uniforms.has && o.material.uniforms.has.value === 1)) return false;
+    // 花台上的樹籬是原檔最後才建的葉叢（ip/iq/ic 屬性）和全息蕨類，也要等它們都好了（石階要在樹籬上挖入口）
+    if (!ve.children.some((o) => o.isMesh && o.material && /attribute vec4 ip,iq,ic/.test(o.material.vertexShader || ''))) return false;
+    if (!ve.children.some((o) => o.isMesh && o.material && (o.material.fragmentShader || '').indexOf('vec3(.10,.75,.78)') >= 0)) return false;
     const z = new Float32Array(GW * GH).fill(-99);
     eachVert(park, (x, y, h, mat, nz) => {
       if (mat !== 14 || nz < 50) return;   // 只要朝上的土壤
@@ -199,18 +202,18 @@
   }
   const S = STAIRS;
   let stairTop = 0.6;
-  const inStairs = (x, y, e = 0) => y > S.y0 + e && y < S.y1 - e && x <= -2.2 && x >= S.x1 - 0.15;
+  const inStairs = (x, y, e = 0) => y > S.y0 + e && y < S.y1 - e && x <= -2.2 && x >= S.x1 - 0.6;   // 石階頂端多一小塊平台接到草坡
   const stairZ = (x) => clamp((S.x0 - x) / (S.x0 - S.x1), 0, 1) * stairTop;
   function hillOK(x, y, e = 0.2) {
     if (!GB || x > -3.55 || x < -14.5 || y < 8.6 || y > 24.0) return false;
     if (ground(x, y) == null) return false;
-    for (const [dx, dy] of [[0, 0], [e, 0], [-e, 0], [0, e], [0, -e]]) { const k = cellOf(x + dx, y + dy); if (k < 0 || GB[k]) return false; }
+    for (const [dx, dy] of [[0, 0], [e, 0], [-e, 0], [0, e], [0, -e]]) { const k = cellOf(x + dx, y + dy); if (k < 0 || (GB[k] && !inStairs(x + dx, y + dy))) return false; }
     return true;
   }
   // 地面高度：草坡、石階用自己的，其他照原檔
   let origKr = P.Kr, origEl = null;
   const H = (x, y) => {
-    if (y < 25.3 && x < -2.55) { if (inStairs(x, y)) return stairZ(x); const g = ground(x, y); return g == null ? 0 : g; }
+    if (y < 25.3 && x < -2.55) { if (inStairs(x, y) && x >= S.x1) return stairZ(x); const g = ground(x, y); return g == null ? (inStairs(x, y) ? stairTop : 0) : g; }
     return origKr(x, y);
   };
   P.wrapGround((orig) => { origKr = orig; return H; });
@@ -472,6 +475,8 @@
       iron: new T.MeshStandardMaterial({ color: 0x2a2d2f, roughness: 0.55, metalness: 0.6 }),
       top: new T.MeshStandardMaterial({ color: 0xc4beb2, roughness: 0.7 }),
       stone: new T.MeshStandardMaterial({ color: 0x4f4c47, roughness: 0.95 }),
+      stone2: new T.MeshStandardMaterial({ color: 0x46433f, roughness: 0.95 }),
+      edge: new T.MeshStandardMaterial({ color: 0x7a766e, roughness: 0.9 }),
     };
 
     /* 草坪：沿著草坡的地形鋪一層草（只鋪在有土的地方） */
@@ -550,8 +555,8 @@
       const n = 4, w = S.y1 - S.y0, L = S.x0 - S.x1;
       for (let i = 0; i < n; i++) {
         const top = stairTop * (i + 1) / n, x = S.x0 - L * (i + 0.5) / n;
-        const st = box(L / n + 0.02, w, top + 0.3, x, (S.y0 + S.y1) / 2, (top - 0.3) / 2, M.stone, ve);
-        st.material = M.stone;
+        box(L / n + 0.02, w, top + 0.3, x, (S.y0 + S.y1) / 2, (top - 0.3) / 2, i % 2 ? M.stone : M.stone2, ve);
+        box(0.06, w, 0.03, x + L / n / 2 - 0.02, (S.y0 + S.y1) / 2, top + 0.005, M.edge, ve);   // 每一階前緣淺色的邊
       }
       // 石階兩側的矮石牆
       for (const yy of [S.y0 - 0.06, S.y1 + 0.06]) box(L + 0.1, 0.12, stairTop + 0.35, S.x0 - L / 2, yy, (stairTop + 0.35) / 2 - 0.1, M.stone, ve);
