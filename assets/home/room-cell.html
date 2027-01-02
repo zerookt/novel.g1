@@ -754,7 +754,8 @@ scene.traverse((o) => { if (o.isMesh) { o.castShadow = o !== floor && o !== ceil
 /* ---------------- 畫面處理：鏡頭變形、色差、邊緣模糊、調色、暗角、底片顆粒 ---------------- */
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
-const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), .4, .7, 1.1);
+/* 清晰一點、不要像夢境（組員要求）：光暈、色差、邊緣模糊、顆粒都調輕，暗角變淺，顏色多一點。原本的數值寫在註解裡 */
+const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), .2, .5, 1.15);   // 原本 .4, .7, 1.1
 composer.addPass(bloom);
 const lens = new ShaderPass({
   uniforms: { tDiffuse: { value: null }, time: { value: 0 }, asp: { value: innerWidth / innerHeight } },
@@ -763,15 +764,15 @@ const lens = new ShaderPass({
   float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
   void main(){
     vec2 c=vUv-.5;vec2 ca=c*vec2(asp,1.);float r2=dot(ca,ca);
-    vec2 uv=.5+c*(1.+.1*r2)*.955;
-    vec2 dir=uv-.5;float k=.0035*r2*3.;float br=.0016*r2*3.;/* 四周的模糊（原本 .003，調輕一點） */
+    vec2 uv=.5+c*(1.+.06*r2)*.972;/* 鏡頭變形（原本 .1 / .955） */
+    vec2 dir=uv-.5;float k=.0012*r2*3.;float br=.0004*r2*3.;/* 色差（原本 .0035）、四周的模糊（原本 .003） */
     vec3 col=vec3(0.);
     for(int i=0;i<8;i++){float a=float(i)*.785+.3;vec2 o=vec2(cos(a),sin(a))*br;
       col.r+=texture2D(tDiffuse,uv+o+dir*k).r;col.g+=texture2D(tDiffuse,uv+o).g;col.b+=texture2D(tDiffuse,uv+o-dir*k).b;}
     col/=8.;
-    float l=dot(col,vec3(.299,.587,.114));col=mix(vec3(l),col,.72)*vec3(.94,1.,1.07);
-    col*=mix(.18,1.,smoothstep(1.05,.22,length(ca*vec2(.88,1.12))));
-    float g=h(vUv*vec2(1731.,977.)+fract(time*7.3))-.5;col+=g*(.035+l*.12);
+    float l=dot(col,vec3(.299,.587,.114));col=mix(vec3(l),col,.88)*vec3(.97,1.,1.035);/* 飽和度（原本 .72）、偏藍（原本 .94,1,1.07） */
+    col*=mix(.42,1.,smoothstep(1.2,.35,length(ca*vec2(.88,1.12))));/* 暗角（原本 .18 / 1.05,.22） */
+    float g=h(vUv*vec2(1731.,977.)+fract(time*7.3))-.5;col+=g*(.016+l*.05);/* 顆粒（原本 .035+l*.12） */
     gl_FragColor=vec4(max(col,0.),1.);}`,
 });
 composer.addPass(lens);

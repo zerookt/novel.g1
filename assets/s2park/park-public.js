@@ -275,7 +275,7 @@
         const t = performance.now();   // 一直往對方身上擠超過 0.25 秒就會生氣
         if (t - (hit.bumpT || 0) > 400) hit.bumpStart = t;
         hit.bumpT = t;
-        if (hit.human && t - hit.bumpStart > 250) getAngry(hit);
+        if (hit.human && !auto && t - hit.bumpStart > 250) getAngry(hit);   // 自動走過去擠到人不算
         return false;
       }
       return true;
@@ -1130,7 +1130,9 @@
       const fur = pd < 6; if (a.furOn !== fur) { a.furOn = fur; a.shells.forEach((s) => (s.visible = fur)); }
       const happy = performance.now() < (a.petUntil || 0);
       if (a.g.userData.robodog) { animRoboDog(a.g, moving, a.phase, t, happy); if (happy) a.g.position.z += Math.abs(Math.sin(t * 9)) * 0.05; }   // 被摸的機器狗開心地跳
-      else animQuad(a.g, { moving, sit: !moving && a.sit, attend, look, phase: a.phase, purr: happy && a.animal !== 'robocat', tilt: happy && a.animal === 'robocat' }, t, dt);
+      const hov = performance.now() < (a.hoverUntil || 0);   // 被滑鼠指到
+      if (hov && !moving) { attend = true; look = ((faceTo(a.x, a.y, Ot[0], Ot[1]) - a.h + 540) % 360 - 180) / 60; }
+      if (a.g.userData.robodog) {} else animQuad(a.g, { moving, sit: !moving && a.sit, attend, look, phase: a.phase, purr: happy && a.animal !== 'robocat', tilt: happy && a.animal === 'robocat' }, t, dt);
     }
   }
   function beep() {
@@ -1367,11 +1369,31 @@
   addEventListener('keydown', (e) => {
     if (!P.ts || P.busy || e.repeat) return;
     if (e.code === 'KeyC') setCrouch(!crouchOn);
+    if (/^(Key[WASD]|Arrow)/.test(e.code)) auto = null;   // 自己走就取消自動走過去
     // E：原檔自己的白點沒出現時，才給動物用
     if (e.code === 'KeyE' && spotTarget && ![...document.querySelectorAll('#spots .spot:not(.hide)')].some((s) => s !== petSpot)) pet(spotTarget);
   });
 
-  let petCrouchUntil = 0, camTrack = null, hintShown = false;
+  let petCrouchUntil = 0, hintShown = false;
+
+  /* ---------- 鏡頭平滑轉向一個目標（緩動曲線，不會一下子甩過去） ---------- */
+  let cam = null;
+  function camTo(target, ms, until) {
+    const st = window.__dbg && window.__dbg.st ? window.__dbg.st() : null;
+    cam = { target, t0: performance.now(), dur: 750, until: performance.now() + ms, stop: until, y0: st ? st.yaw : null, p0: st ? st.pitch : null };
+  }
+  function tickCam(now) {
+    if (!cam) return;
+    if (now > cam.until || (cam.stop && cam.stop())) { cam = null; return; }
+    const [tx, ty, tz] = cam.target(), dx = tx - Ot[0], dy = ty - Ot[1], d = Math.max(0.3, Math.hypot(dx, dy));
+    const eye = H(Ot[0], Ot[1]) + 1.58 - 0.78 * crouchK;
+    let yaw = Math.atan2(-dx, dy) * 180 / Math.PI, pitch = clamp(Math.atan2(tz - eye, d) * 180 / Math.PI, -60, 10);
+    const k = clamp((now - cam.t0) / cam.dur, 0, 1), e = k * k * (3 - 2 * k);
+    if (cam.y0 != null && e < 1) { const dyaw = ((yaw - cam.y0 + 540) % 360 + 360) % 360 - 180; yaw = cam.y0 + dyaw * e; pitch = cam.p0 + (pitch - cam.p0) * e; }
+    P.look(yaw, pitch);
+  }
+  const aniTarget = (a) => () => [a.x, a.y, H(a.x, a.y) + (a.onBench || 0) + (a.animal === 'dog' || a.animal === 'robodog' ? 0.4 : 0.22)];
+  const mochiTarget = () => [P.cat.pos[0], P.cat.pos[1], (P.cat.z || 0) + 0.22];
   function sub(text, ms = 2800) {   // 用原檔的字幕位置（原檔正在講台詞時不蓋過去）
     const s = document.querySelector('#sub'); if (!s || P.line) return;
     s.textContent = text; s.classList.add('on');
@@ -1393,12 +1415,81 @@
   function pet(a) {
     const now = performance.now();
     a.petUntil = now + 3200; a.calmUntil = now + 10000; a.fleeing = false; a.tgt = null;
-    petCrouchUntil = now + 3200; camTrack = { a, until: now + 3200 };
+    petCrouchUntil = now + 3200; camTo(aniTarget(a), 3200);
     const lines = PET_LINES[a.animal] || PET_LINES.cat;
     sub(L(lines[(rnd() * lines.length) | 0]));
     if (a.animal === 'cat' || a.animal === 'dog') purr(a.animal === 'cat' ? 3 : 0.01); else chirp();
     if (a.owner) { a.owner.hold = 3.4; bubble(a.owner, L(OWNER_LINE), 2600); }
     spotTarget = null; petSpot.classList.add('hide');
+  }
+  /* ---------- 直接點動物（或麻糬）就能互動；滑鼠移到牠身上，牠會轉頭看你 ---------- */
+  // ✏️ 平常點麻糬時主角說的話（礦坑裡原檔自己的「摸摸麻糬」不受影響）
+  const MOCHI_PET = ['Mochi rubs his head against my hand.', '麻糬用頭蹭了蹭我的手。'];
+  let auto = null, mochiPetUntil = 0;   // auto：點了遠一點的動物，主角自己走過去
+  function walkTo(getPos, reach, onArrive) { auto = { getPos, reach, onArrive, t0: performance.now(), stuck: 0 }; }
+  function tickAuto(now, dt) {
+    if (!auto) return;
+    if (P.busy || now - auto.t0 > 6000) { auto = null; return; }
+    const [tx, ty] = auto.getPos(), dx = tx - Ot[0], dy = ty - Ot[1], d = Math.hypot(dx, dy);
+    if (d <= auto.reach) { const f = auto.onArrive; auto = null; f(); return; }
+    const st = Math.min(d - auto.reach + 0.02, 1.7 * dt), ux = Ot[0] + dx / d * st, uy = Ot[1] + dy / d * st;
+    let moved = false;
+    if (walkFn(ux, Ot[1])) { Ot[0] = ux; moved = true; }
+    if (walkFn(Ot[0], uy)) { Ot[1] = uy; moved = true; }
+    if (!moved && (auto.stuck += dt) > 0.6) { auto = null; return; }
+    P.look(Math.atan2(-dx, dy) * 180 / Math.PI, -10);
+  }
+  function petMochi() {
+    const now = performance.now();
+    if (now < mochiPetUntil) return;
+    // 礦坑裡原檔自己的「摸摸麻糬」白點出現時，就按它（劇情會往下走）
+    const label = L(['Pet Mochi', '摸摸麻糬']);
+    const own = [...document.querySelectorAll('#spots .spot:not(.hide)')].find((s) => s !== petSpot && s.textContent.trim() === label);
+    if (own) { own.click(); return; }
+    if (P.busy) return;
+    mochiPetUntil = now + 4000; petCrouchUntil = now + 2800; camTo(mochiTarget, 2800);
+    purr(2.6); sub(L(MOCHI_PET));
+  }
+  // 螢幕上 (px, py) 點到的是哪隻動物（或麻糬）：把牠們投影到畫面上，看離點的位置夠不夠近
+  function pickAt(px, py) {
+    if (!T || !P.ye) return null;
+    const v3 = new T.Vector3(), focal = innerHeight / 2 / Math.tan((P.ye.fov || 60) * Math.PI / 360);
+    let best = null, bs = 1e9;
+    const test = (x, y, z, size, hit) => {
+      const d = Math.hypot(x - Ot[0], y - Ot[1]); if (d > 7) return;
+      v3.set(x, y, z).project(P.ye); if (v3.z > 1) return;
+      const sx = (v3.x + 1) / 2 * innerWidth, sy = (1 - v3.y) / 2 * innerHeight, r = Math.max(34, size / Math.max(d, 0.3) * focal);
+      const dist = Math.hypot(sx - px, sy - py);
+      if (dist < r && dist / r < bs) { bs = dist / r; best = hit; }
+    };
+    for (const a of ANI) test(a.x, a.y, H(a.x, a.y) + (a.onBench || 0) + (a.animal === 'dog' || a.animal === 'robodog' ? 0.38 : 0.2), 0.34, { a });
+    if (P.cat && P.cat.pos) test(P.cat.pos[0], P.cat.pos[1], (P.cat.z || 0) + 0.2, 0.32, { mochi: true });
+    return best;
+  }
+  function tapAt(px, py) {
+    if (!P.ts) return;
+    const hit = pickAt(px, py); if (!hit) return;
+    const pos = hit.mochi ? () => [P.cat.pos[0], P.cat.pos[1]] : () => [hit.a.x, hit.a.y];
+    const act = hit.mochi ? petMochi : () => pet(hit.a);
+    const [x, y] = pos();
+    if (Math.hypot(x - Ot[0], y - Ot[1]) < 1.6) act(); else walkTo(pos, 1.1, act);
+  }
+  {
+    const cv = document.querySelector('#c');
+    let down = null;
+    if (cv) {
+      cv.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY, t: performance.now() }; });
+      cv.addEventListener('pointerup', (e) => {
+        if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 8 && performance.now() - down.t < 450) tapAt(e.clientX, e.clientY);   // 點一下（不是拖曳轉頭）
+        down = null;
+      });
+      cv.addEventListener('pointermove', (e) => {
+        if (e.buttons || e.pointerType !== 'mouse') return;
+        const hit = P.ts ? pickAt(e.clientX, e.clientY) : null;
+        cv.style.cursor = hit ? 'pointer' : '';
+        if (hit && hit.a) hit.a.hoverUntil = performance.now() + 400;   // 被滑鼠指到：轉頭看你
+      });
+    }
   }
   // 每一格：蹲下的高度、白點、鏡頭對準被摸的動物、第一次靠近動物的提示
   let lastOt = [Ot[0], Ot[1]], lastT = performance.now();
@@ -1406,10 +1497,14 @@
     const dt = Math.max(1e-3, (now - lastT) / 1000); lastT = now;
     const sp = Math.hypot(Ot[0] - lastOt[0], Ot[1] - lastOt[1]) / dt; lastOt = [Ot[0], Ot[1]];
     playerSpeed += (Math.min(sp, 5) - playerSpeed) * Math.min(1, dt * 6);
-    const inPark = P.ts && !P.busy && Ot[1] < 25.3 && !document.body.classList.contains('hold');
-    const want = inPark && (crouchOn || now < petCrouchUntil) ? 1 : 0;
+    const free = P.ts && !P.busy && !document.body.classList.contains('hold');   // 礦坑裡也可以蹲
+    const inPark = free && Ot[1] < 25.3;
+    if (P.line === 'pet' || P.line === 'leave') petCrouchUntil = now + 500;   // 摸麻糬、牠留下逗貓棒：蹲下來
+    const want = (crouchOn && free) || now < petCrouchUntil ? 1 : 0;
     crouchK += (want - crouchK) * Math.min(1, dt * 6);
-    crouchBtn.classList.toggle('hide', !inPark);
+    crouchBtn.classList.toggle('hide', !free);
+    tickAuto(now, dt);
+    tickCam(now);
     crouchBtn.textContent = L(crouchOn ? ['Stand up', '站起來'] : ['Crouch', '蹲下']) + (TOUCH ? '' : ' (C)');
     // 最近、在前方的動物 → 白點
     spotTarget = null;
@@ -1433,12 +1528,6 @@
       }
     }
     petSpot.classList.toggle('hide', !spotTarget);
-    // 摸的時候鏡頭對準牠
-    if (camTrack && now < camTrack.until) {
-      const a = camTrack.a, dx = a.x - Ot[0], dy = a.y - Ot[1], d = Math.max(0.3, Math.hypot(dx, dy));
-      const eye = H(Ot[0], Ot[1]) + 1.58 - 0.78 * crouchK, tz = H(a.x, a.y) + (a.onBench || 0) + (a.animal === 'dog' || a.animal === 'robodog' ? 0.4 : 0.22);
-      P.look(Math.atan2(-dx, dy) * 180 / Math.PI, clamp(Math.atan2(tz - eye, d) * 180 / Math.PI, -60, 10));
-    } else camTrack = null;
   }
   setInterval(() => tickInteract(performance.now()), 33);
   /* =====================================================================
@@ -1459,21 +1548,18 @@
     for (const k in files) mine[k] = await P.audio.decodeAudioData(files[k]);
   })();
 
-  // 說到麻糬的台詞（開場、麻糬閃爍、牠不能再往前、摸牠、牠留下逗貓棒）：鏡頭自動轉向麻糬
-  const MOCHI_LINES = { start: 1, glitch: 1, stop: 1, pet: 1, leave: 1 };
-  let lastLine = null, trackUntil = 0;
-  function watchMochi(now) {
+  // 說到麻糬的台詞：鏡頭用緩動曲線轉向麻糬（開場、麻糬閃爍各 1.8 秒；牠不能再往前、摸牠：整句都看著牠）
+  // 「牠留下逗貓棒」那句不管：原檔自己會把鏡頭轉回前方的出口
+  const MOCHI_LINES = { start: 1800, glitch: 1800, stop: 0, pet: 0 };
+  let lastLine = null;
+  setInterval(() => {
     const ln = P.line;
-    if (ln !== lastLine) { lastLine = ln; if (ln && MOCHI_LINES[ln]) trackUntil = now + 1600; }
-    if (now > trackUntil || !P.cat || !P.cat.pos) return;
-    const c = P.cat, dx = c.pos[0] - Ot[0], dy = c.pos[1] - Ot[1], d = Math.hypot(dx, dy);
-    if (d < 0.05) return;
-    const yaw = Math.atan2(-dx, dy) * 180 / Math.PI;
-    const eye = H(Ot[0], Ot[1]) + 1.58, catZ = (c.z || 0) + 0.2;
-    const pitch = clamp(Math.atan2(catZ - eye, d) * 180 / Math.PI, -55, 10);
-    P.look(yaw, pitch);
-  }
-  setInterval(() => watchMochi(performance.now()), 50);
+    if (ln === lastLine) return;
+    lastLine = ln;
+    if (!ln || !(ln in MOCHI_LINES) || !P.cat || !P.cat.pos) return;
+    const ms = MOCHI_LINES[ln];
+    camTo(mochiTarget, ms || 8000, ms ? null : () => P.line !== ln);
+  }, 50);
   requestAnimationFrame(frame);
 
   load().catch((e) => console.warn('[park] 遊客載入失敗（需要網路）', e));
