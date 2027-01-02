@@ -180,6 +180,8 @@ window.addEventListener('message', (e) => {
 });
 async function s0OnRoom(d) {
   if (d.room === 'lang') {
+    // 遊戲裡語言由大廳決定，房間回報的（可能是舊的 room-lang）不覆蓋；只有單獨預覽 s0 時才聽房間的
+    if (window.GAME_SETTINGS && window.GAME_SETTINGS.lang) { if (d.lang !== S0.lang) s0Send({ room: 'lang', lang: S0.lang }); return; }
     S0.lang = d.lang === 'en' ? 'en' : 'zh';
     Game.flags.lang = S0.lang;
     s0ApplyLang();
@@ -211,7 +213,7 @@ Game.scene('s0', {
   title: '家裡',
   en: 'HOME',
   color: '#c9b89a',
-  tip: '先選中文或 EN；拖曳畫面轉頭，點白色圓點查看；起身後可以用 W A S D 走動。',
+  tip: '拖曳畫面轉頭，點白色圓點查看；起身後可以用 W A S D 走動。',
   objective: '',
   ownRevisit: true,   // 從街區回家由下面的 enter 自己處理（房間維持原狀）
 
